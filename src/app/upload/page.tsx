@@ -46,11 +46,11 @@ export default function UploadPage() {
         video.preload = 'metadata';
         video.onloadedmetadata = () => {
           window.URL.revokeObjectURL(video.src);
-          if (video.duration > 10) {
+          if (video.duration > 15) {
             toast({
               variant: 'destructive',
               title: 'Upload Error',
-              description: 'Video is too long. Please upload a clip that is 10 seconds or less.',
+              description: 'Video is too long. Please upload a clip that is 15 seconds or less.',
             });
             setFile(null);
             setPreview(null);
@@ -185,7 +185,7 @@ export default function UploadPage() {
                       </div>
                       <p className="font-semibold text-lg">Choose a file or drag and drop it here</p>
                       <p className="text-sm text-gray-500 px-6">
-                        We recommend using high-quality .jpg files less than 20MB or .mp4 files less than 200MB (10 seconds max).
+                        We recommend using high-quality .jpg files less than 20MB or .mp4 files less than 200MB (15 seconds max).
                       </p>
                     </div>
                   )}
@@ -236,5 +236,3 @@ export default function UploadPage() {
     </div>
   );
 }
-
-    
