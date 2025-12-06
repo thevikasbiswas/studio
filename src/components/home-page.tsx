@@ -73,7 +73,7 @@ export default function HomePage() {
   return (
     <div>
       <Tabs defaultValue="all" onValueChange={handleTabChange} className="w-full">
-        <div className="flex justify-center py-4 border-b">
+        <div className="flex justify-center py-0 border-b">
             <TabsList className="bg-transparent p-0">
               <TabsTrigger value="all" className="text-base data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">All</TabsTrigger>
               <TabsTrigger value="foryou" className="text-base data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">For You</TabsTrigger>
