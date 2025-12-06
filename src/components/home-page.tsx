@@ -4,12 +4,13 @@
 import { useState, useTransition, useMemo } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ImageGrid from '@/components/image-grid';
-import { PlaceHolderImages, type ImagePlaceholder } from '@/lib/placeholder-images';
+import { type ImagePlaceholder } from '@/lib/placeholder-images';
 import { Skeleton } from '@/components/ui/skeleton';
 import { recommendImages } from '@/ai/flows/image-recommendations';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { useFirestore } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
+import ImageDetailModal from '@/components/image-detail-modal';
 
 function ImageGridSkeleton() {
     return (
@@ -26,6 +27,7 @@ function ImageGridSkeleton() {
 export default function HomePage() {
   const [isPending, startTransition] = useTransition();
   const [recommendedImagesResult, setRecommendedImagesResult] = useState<ImagePlaceholder[]>([]);
+  const [selectedImage, setSelectedImage] = useState<ImagePlaceholder | null>(null);
   
   const firestore = useFirestore();
   const imagesQuery = useMemo(() => {
@@ -46,12 +48,21 @@ export default function HomePage() {
     }
   };
 
+  const handleImageClick = (image: ImagePlaceholder) => {
+    setSelectedImage(image);
+  };
+
+  const handleModalClose = () => {
+    setSelectedImage(null);
+  };
+
   const allImages = useMemo(() => {
     if (!images) return [];
     // The ImageCard component expects `description`, but our firestore doc has `title`.
     // We also need to add placeholder width/height for the masonry grid.
     return images.map(image => ({
       ...image,
+      id: image.id,
       description: image.title,
       width: 500, // Placeholder width
       height: Math.floor(Math.random() * (800 - 300 + 1) + 300), // Random height for masonry effect
@@ -69,12 +80,20 @@ export default function HomePage() {
             </TabsList>
         </div>
         <TabsContent value="all" className="mt-0">
-           {imagesLoading ? <ImageGridSkeleton /> : <ImageGrid images={allImages} />}
+           {imagesLoading ? <ImageGridSkeleton /> : <ImageGrid images={allImages} onImageClick={handleImageClick} />}
         </TabsContent>
         <TabsContent value="foryou" className="mt-0">
-          {isPending ? <ImageGridSkeleton /> : <ImageGrid images={recommendedImagesResult} />}
+          {isPending ? <ImageGridSkeleton /> : <ImageGrid images={recommendedImagesResult} onImageClick={handleImageClick} />}
         </TabsContent>
       </Tabs>
+      
+      {selectedImage && (
+        <ImageDetailModal 
+          image={selectedImage}
+          isOpen={!!selectedImage}
+          onClose={handleModalClose}
+        />
+      )}
     </div>
   );
 }
