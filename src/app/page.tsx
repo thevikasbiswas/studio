@@ -153,15 +153,19 @@ const BATCH_SIZE = 10;
 
 export default function HomePage() {
   const [allPins, setAllPins] = useState([]);
-  const [pins, setPins] = useState([]);
+  const [pinsToDisplay, setPinsToDisplay] = useState([]);
+  const [pinsForInfiniteScroll, setPinsForInfiniteScroll] = useState([]);
+
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const pinsLoadedCount = useRef(0);
+  const [searchQuery, setSearchQuery] = useState('');
   
   useEffect(() => {
     const pinsData = getInitialPins();
     setAllPins(pinsData);
-    setPins(pinsData.slice(0, INITIAL_LOAD_COUNT));
+    setPinsForInfiniteScroll(pinsData);
+    setPinsToDisplay(pinsData.slice(0, INITIAL_LOAD_COUNT));
     pinsLoadedCount.current = INITIAL_LOAD_COUNT;
     if (pinsData.length <= INITIAL_LOAD_COUNT) {
         setHasMore(false);
@@ -170,25 +174,25 @@ export default function HomePage() {
 
 
   const loadMorePins = useCallback(() => {
-    if (loading || !hasMore) return;
+    if (loading || !hasMore || searchQuery) return;
 
     setLoading(true);
     
     setTimeout(() => {
       const start = pinsLoadedCount.current;
       const end = start + BATCH_SIZE;
-      const newPins = allPins.slice(start, end);
+      const newPins = pinsForInfiniteScroll.slice(start, end);
 
       if (newPins.length === 0) {
         setHasMore(false);
       } else {
-        setPins(prevPins => [...prevPins, ...newPins]);
+        setPinsToDisplay(prevPins => [...prevPins, ...newPins]);
         pinsLoadedCount.current = end;
       }
       
       setLoading(false);
     }, 800);
-  }, [loading, hasMore, allPins]);
+  }, [loading, hasMore, pinsForInfiniteScroll, searchQuery]);
 
   const handleScroll = useCallback((e) => {
     const { scrollTop, scrollHeight, clientHeight } = e.target;
@@ -199,6 +203,33 @@ export default function HomePage() {
       loadMorePins();
     }
   }, [loadMorePins]); 
+
+
+  useEffect(() => {
+    const performSearch = () => {
+      if (searchQuery.trim() === '') {
+        // Reset to initial infinite scroll state
+        pinsLoadedCount.current = INITIAL_LOAD_COUNT;
+        setPinsForInfiniteScroll(allPins);
+        setPinsToDisplay(allPins.slice(0, INITIAL_LOAD_COUNT));
+        setHasMore(allPins.length > INITIAL_LOAD_COUNT);
+      } else {
+        const lowerCaseQuery = searchQuery.toLowerCase();
+        const filtered = allPins.filter(pin => {
+          const titleMatch = pin.title.toLowerCase().includes(lowerCaseQuery);
+          const descriptionMatch = pin.description.toLowerCase().includes(lowerCaseQuery);
+          const tagsMatch = pin.tags.some(tag => tag.toLowerCase().includes(lowerCaseQuery));
+          return titleMatch || descriptionMatch || tagsMatch;
+        });
+        setPinsToDisplay(filtered);
+        setHasMore(false); // Disable infinite scroll during search
+      }
+    };
+    
+    const debounceTimer = setTimeout(performSearch, 300);
+    return () => clearTimeout(debounceTimer);
+  }, [searchQuery, allPins]);
+
 
   return (
     <div className="flex h-screen w-full bg-white font-sans text-gray-900 overflow-hidden">
@@ -233,6 +264,8 @@ export default function HomePage() {
                 type="text" 
                 placeholder="Search" 
                 className="bg-transparent border-none outline-none w-full text-base placeholder-gray-500 font-normal"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
             
@@ -241,10 +274,16 @@ export default function HomePage() {
 
         <div className="px-4 pb-12">
           <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 space-y-4">
-            {pins.map((pin) => (
+            {pinsToDisplay.map((pin) => (
               <PinCard key={pin.id} pin={pin} />
             ))}
           </div>
+
+          {searchQuery && pinsToDisplay.length === 0 && (
+             <div className="py-8 text-center text-gray-500">
+                No results found for &quot;{searchQuery}&quot;. Try a different keyword.
+             </div>
+          )}
           
           {loading && (
             <div className="py-8 flex justify-center">
@@ -252,7 +291,7 @@ export default function HomePage() {
             </div>
           )}
           
-          {!hasMore && (
+          {!hasMore && !searchQuery && (
             <div className="py-8 text-center text-gray-500 text-sm italic">
               — You've reached the end of the Clipik feed. —
             </div>
@@ -274,5 +313,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-    
