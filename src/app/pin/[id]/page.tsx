@@ -130,39 +130,39 @@ export default function PinPage() {
   };
 
   return (
-    <>
-      <div className="min-h-screen bg-white flex flex-col items-center justify-start">
-        <header className="sticky top-0 z-40 bg-white p-4 w-full border-b">
-          <div className="flex items-center gap-4 w-full">
-            <Link href="/" passHref>
-              <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
-                <img 
-                  src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
-                  alt="Clipik Logo" 
-                  className="h-12 w-auto object-contain"
-                  onError={(e: any) => {
-                    e.target.onerror = null; 
-                    e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Clipik"
-                  }}
-                />
-              </div>
-            </Link>
+    <div className="min-h-screen bg-white">
+      <header className="sticky top-0 z-40 bg-white p-4 w-full border-b">
+        <div className="flex items-center gap-4 w-full max-w-7xl mx-auto">
+          <Link href="/" passHref>
+            <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
+              <img 
+                src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
+                alt="Clipik Logo" 
+                className="h-12 w-auto object-contain"
+                onError={(e: any) => {
+                  e.target.onerror = null; 
+                  e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Clipik"
+                }}
+              />
+            </div>
+          </Link>
 
-            <form onSubmit={handleSearchSubmit} className="flex-1">
-              <div className="flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
-                <Search className="text-gray-500" size={20} />
-                <input 
-                  type="text" 
-                  placeholder="Search" 
-                  className="bg-transparent border-none outline-none w-full text-base placeholder-gray-500 font-normal"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </div>
-            </form>
-          </div>
-        </header>
+          <form onSubmit={handleSearchSubmit} className="flex-1">
+            <div className="flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
+              <Search className="text-gray-500" size={20} />
+              <input 
+                type="text" 
+                placeholder="Search" 
+                className="bg-transparent border-none outline-none w-full text-base placeholder-gray-500 font-normal"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+          </form>
+        </div>
+      </header>
 
+      <main className="w-full">
         <div className="w-full max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden mt-8">
           <div className="grid grid-cols-1 md:grid-cols-2">
             {/* Media Side */}
@@ -207,16 +207,17 @@ export default function PinPage() {
             </div>
           </div>
         </div>
-      </div>
-      {relatedPins.length > 0 && (
-        <div className="w-full px-4 pt-0 pb-12 bg-white">
-          <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 max-w-7xl mx-auto">
-            {relatedPins.map((relatedPin) => (
-              <PinCard key={relatedPin.id} pin={relatedPin} />
-            ))}
+        
+        {relatedPins.length > 0 && (
+          <div className="w-full px-4 pt-0 pb-12">
+            <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 max-w-7xl mx-auto mt-8">
+              {relatedPins.map((relatedPin) => (
+                <PinCard key={relatedPin.id} pin={relatedPin} />
+              ))}
+            </div>
           </div>
-        </div>
-      )}
-    </>
+        )}
+      </main>
+    </div>
   );
 }
