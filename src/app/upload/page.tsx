@@ -11,22 +11,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
-import { promises as fs } from 'fs';
-import path from 'path';
-
-// This function will now be responsible for writing to a JSON file.
-// In a real app, this would be an API call to a server.
-async function savePin(newPin) {
-  // We can't directly write to the file system from the client.
-  // This logic is now conceptual. The saving happens via localStorage.
-  // In a full-stack Next.js app, we'd create an API route to handle this.
-  console.log("Saving pin (conceptual):", newPin);
-  
-  // For now, we continue using localStorage for client-side persistence.
-  const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
-  localStorage.setItem('userPins', JSON.stringify([newPin, ...existingPins]));
-}
-
 
 export default function UploadPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -104,13 +88,9 @@ export default function UploadPage() {
                 mediaType: file.type.startsWith('video/') ? 'video' : 'image',
             };
 
-            // Continue using localStorage for immediate client-side update
             const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
             localStorage.setItem('userPins', JSON.stringify([newPin, ...existingPins]));
 
-            // Conceptually, you would also save this to your backend/db here.
-            // await savePinToServer(newPin);
-            
             toast({
               title: "Pin Published!",
               description: "Your new pin is now live on the homepage.",
@@ -136,7 +116,7 @@ export default function UploadPage() {
     if (!preview) return null;
 
     if (file?.type.startsWith('video/')) {
-      return <video src={preview} controls className="w-full h-full object-contain rounded-lg" />;
+      return <video src={preview} controls muted className="w-full h-full object-contain rounded-lg" />;
     }
     return <img src={preview} alt="Preview" className="w-full h-full object-contain rounded-lg" />;
   };
@@ -167,7 +147,6 @@ export default function UploadPage() {
           <form id="upload-form" onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-lg p-6 sm:p-8 md:p-10">
             <div className="grid md:grid-cols-2 gap-8">
               
-              {/* Left side - File Upload */}
               <div className="flex flex-col space-y-4">
                 <div
                   {...getRootProps()}
@@ -185,14 +164,13 @@ export default function UploadPage() {
                       </div>
                       <p className="font-semibold text-lg">Choose a file or drag and drop it here</p>
                       <p className="text-sm text-gray-500 px-6">
-                        We recommend using high-quality .jpg files less than 20MB or .mp4 files less than 200MB (15 seconds max).
+                        We recommend using high-quality .jpg files less than 20MB or .mp4 files of 15 seconds or less.
                       </p>
                     </div>
                   )}
                 </div>
               </div>
 
-              {/* Right side - Form Fields */}
               <div className="space-y-6 flex flex-col">
                 <div>
                   <Label htmlFor="title" className="text-sm font-medium text-gray-700">Title</Label>
