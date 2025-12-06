@@ -10,6 +10,9 @@ interface ImageCardProps {
 }
 
 export default function ImageCard({ image }: ImageCardProps) {
+  const randomUserId = `user_${Math.floor(Math.random() * 100)}`;
+  const randomUserName = `User ${Math.floor(Math.random() * 100)}`;
+
   return (
     <div className="mb-4 break-inside-avoid rounded-lg overflow-hidden group relative shadow-md hover:shadow-xl transition-shadow duration-300">
        <Image
@@ -28,12 +31,12 @@ export default function ImageCard({ image }: ImageCardProps) {
           </Button>
         </div>
         <div className="flex items-center justify-between">
-          <Link href="/profile/username" className="flex items-center gap-2 group/avatar">
+          <Link href={`/profile/${randomUserId}`} className="flex items-center gap-2 group/avatar">
             <Avatar className="h-8 w-8 border-2 border-white">
               <AvatarImage src={`https://i.pravatar.cc/40?u=${image.id}`} />
               <AvatarFallback>U</AvatarFallback>
             </Avatar>
-            <span className="text-white text-sm font-medium group-hover/avatar:underline">User Name</span>
+            <span className="text-white text-sm font-medium group-hover/avatar:underline">{randomUserName}</span>
           </Link>
           <Button size="icon" variant="secondary" className="bg-white/80 hover:bg-white">
             <ArrowDownToLine className="w-5 h-5 text-gray-700" />
