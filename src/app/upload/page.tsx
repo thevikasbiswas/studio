@@ -18,6 +18,7 @@ import { UploadCloud } from 'lucide-react';
 import Image from 'next/image';
 import { useUser } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
+import { uploadImageAndCreatePost } from '@/firebase/firestore/image';
 
 export default function UploadPage() {
   const { user, status } = useUser();
@@ -73,23 +74,30 @@ export default function UploadPage() {
     }
 
     setIsSubmitting(true);
-    // In the next step, we will implement the actual upload logic here.
-    // This will involve uploading the file to Firebase Storage and then
-    // creating a document in Firestore with the image metadata.
-    console.log({
-        file,
+    try {
+      await uploadImageAndCreatePost(file, {
         title,
         description,
         tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
         ownerId: user.uid,
-    });
-    
-     toast({
-        title: 'Upload not implemented',
-        description: 'We are working on this feature. Please check back later.',
       });
 
-    setIsSubmitting(false);
+      toast({
+        title: 'Upload successful!',
+        description: 'Your image has been shared with the community.',
+      });
+
+      router.push('/');
+
+    } catch (error: any) {
+       toast({
+        variant: 'destructive',
+        title: 'Upload Failed',
+        description: error.message || 'Could not upload your image. Please try again.',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (status === 'loading') {
@@ -125,7 +133,7 @@ export default function UploadPage() {
                 >
                   {previewUrl ? (
                      <div className="relative w-full h-full">
-                       <Image src={previewUrl} alt="Image preview" layout="fill" objectFit="contain" className="rounded-lg" />
+                       <Image src={previewUrl} alt="Image preview" fill={true} objectFit="contain" className="rounded-lg" />
                      </div>
                   ) : (
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
