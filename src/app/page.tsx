@@ -33,18 +33,18 @@ const getInitialPins = () => {
         }
     }
     
-    // Duplicate MOCK_PINS to create a large dataset for infinite scroll simulation
-    const BASE_PINS = [...allPins];
-    const ALL_PINS_DATA = [];
-    const NUM_DUPLICATES = 5; 
-    for (let i = 0; i < NUM_DUPLICATES; i++) {
-      ALL_PINS_DATA.push(...BASE_PINS.map(pin => ({
-        ...pin,
-        id: `${pin.id}-${i}`,
-        title: i > 0 ? `${pin.title}` : pin.title,
-      })));
+    // De-duplicate pins by original id, giving priority to user pins.
+    const uniquePins = [];
+    const seenIds = new Set();
+    for (const pin of allPins) {
+        const originalId = pin.id.split('-')[0];
+        if (!seenIds.has(originalId)) {
+            uniquePins.push(pin);
+            seenIds.add(originalId);
+        }
     }
-    return ALL_PINS_DATA;
+    
+    return uniquePins;
 }
 
 
