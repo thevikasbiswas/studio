@@ -39,21 +39,37 @@ export default function UploadPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file) {
+    if (!file || !preview) {
       alert('Please select a file to upload.');
       return;
     }
     setIsUploading(true);
 
-    // TODO: Implement actual upload logic
-    console.log('Uploading:', { title, description, tags, file: file.name });
+    try {
+        const newPin = {
+            id: `user-${Date.now()}`,
+            title,
+            description,
+            tags: tags.split(',').map(tag => tag.trim()),
+            imageUrl: preview,
+            mediaType: file.type.startsWith('video/') ? 'video' : 'image',
+            // Assign a random-ish height for variety in the layout
+            height: ['h-64', 'h-72', 'h-80', 'h-96'][Math.floor(Math.random() * 4)],
+        };
 
-    // Simulate upload
-    await new Promise(resolve => setTimeout(resolve, 1500));
+        const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
+        localStorage.setItem('userPins', JSON.stringify([newPin, ...existingPins]));
 
-    setIsUploading(false);
-    alert('Upload successful! (simulation)');
-    router.push('/');
+        // Simulate upload time
+        await new Promise(resolve => setTimeout(resolve, 1000));
+
+        router.push('/');
+    } catch (error) {
+        console.error("Failed to save pin to localStorage", error);
+        alert('There was an error saving your pin. Please try again.');
+    } finally {
+        setIsUploading(false);
+    }
   };
 
   const renderPreview = () => {

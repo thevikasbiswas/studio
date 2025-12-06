@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import { 
   Plus, 
@@ -127,37 +127,45 @@ const MOCK_PINS = [
   }
 ];
 
-// Duplicate MOCK_PINS 5 times to create a large dataset for infinite scroll simulation
-const BASE_PINS = [...MOCK_PINS];
-const ALL_PINS = [];
-const NUM_DUPLICATES = 5; 
-for (let i = 0; i < NUM_DUPLICATES; i++) {
-  ALL_PINS.push(...BASE_PINS.map(pin => ({
-    ...pin,
-    // Ensure unique IDs across all duplicated items
-    id: pin.id + i * BASE_PINS.length,
-    title: `${pin.title} (Page ${i + 1})`
-  })));
+const getInitialPins = () => {
+    let allPins = [...MOCK_PINS];
+    if (typeof window !== 'undefined') {
+        try {
+            const userPins = JSON.parse(localStorage.getItem('userPins') || '[]');
+            // Prepend user pins so they appear first
+            allPins = [...userPins, ...allPins];
+        } catch (error) {
+            console.error("Failed to parse user pins from localStorage", error);
+        }
+    }
+    
+    // Duplicate MOCK_PINS to create a large dataset for infinite scroll simulation
+    const BASE_PINS = [...allPins];
+    const ALL_PINS_DATA = [];
+    const NUM_DUPLICATES = 5; 
+    for (let i = 0; i < NUM_DUPLICATES; i++) {
+      ALL_PINS_DATA.push(...BASE_PINS.map(pin => ({
+        ...pin,
+        id: pin.id + i * BASE_PINS.length,
+        title: i > 0 ? `${pin.title} (Page ${i + 1})` : pin.title,
+      })));
+    }
+    return ALL_PINS_DATA;
 }
+
 
 const PinCard = ({ pin }) => {
   const [hovered, setHovered] = useState(false);
   const videoRef = useRef(null);
   
-  // Implemented actual file download logic
   const handleDownload = () => {
-    // Determine the correct file extension
     const fileExtension = pin.mediaType === 'video' ? '.mp4' : '.jpg';
-    
-    // Create a user-friendly filename (replace spaces with underscores)
     const filename = `${pin.title.replace(/\s+/g, '_')}${fileExtension}`;
 
-    // Create a temporary link element
     const link = document.createElement('a');
     link.href = pin.imageUrl;
-    link.download = filename; // This attribute forces download and sets the file name
+    link.download = filename; 
     
-    // Programmatically click the link
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -167,7 +175,6 @@ const PinCard = ({ pin }) => {
 
   const handleMouseEnter = () => {
     setHovered(true);
-    // If it's a video, attempt to play it on hover
     if (pin.mediaType === 'video' && videoRef.current) {
       setTimeout(() => {
         videoRef.current.play().catch(error => {
@@ -181,20 +188,19 @@ const PinCard = ({ pin }) => {
 
   const handleMouseLeave = () => {
     setHovered(false);
-    // If it's a video, pause it on mouse out
     if (pin.mediaType === 'video' && videoRef.current) {
       videoRef.current.pause();
     }
   };
 
   const MediaElement = () => {
-    const heightClass = pin.height;
+    const heightClass = pin.height || 'h-80'; // Default height if not provided
 
     if (pin.mediaType === 'video') {
       return (
         <div className={`w-full ${heightClass} flex items-center justify-center overflow-hidden`}>
           <video 
-            ref={videoRef} // Attach ref here
+            ref={videoRef}
             src={pin.imageUrl} 
             className="w-full h-full object-cover" 
             preload="auto"
@@ -222,22 +228,16 @@ const PinCard = ({ pin }) => {
 
   return (
     <div 
-      // Changed cursor-zoom-in to cursor-default (arrow)
       className="mb-4 relative break-inside-avoid rounded-2xl overflow-hidden cursor-default group" 
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      {/* Media Element (Image or Video) */}
       <MediaElement />
 
-      {/* Hover Overlay: Only shows the download button */}
       {hovered && (
         <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3">
-          
-          {/* Download Button (Top Right) */}
           <div className="flex justify-end">
             <button 
-              // Added cursor-pointer (hyperlink finger) explicitly
               className="bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-red-700 transition-colors shadow-lg cursor-pointer"
               onClick={handleDownload} 
               title={`Download ${pin.mediaType === 'video' ? 'Video' : 'Image'}`}
@@ -251,28 +251,36 @@ const PinCard = ({ pin }) => {
   );
 };
 
-// Configuration for infinite scroll
 const INITIAL_LOAD_COUNT = 15;
 const BATCH_SIZE = 10;
 
 export default function HomePage() {
-  const [pins, setPins] = useState(ALL_PINS.slice(0, INITIAL_LOAD_COUNT));
+  const [allPins, setAllPins] = useState([]);
+  const [pins, setPins] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [hasMore, setHasMore] = useState(ALL_PINS.length > INITIAL_LOAD_COUNT);
-  const pinsLoadedCount = useRef(INITIAL_LOAD_COUNT);
-  // Removed isAdmin state and related toggle logic.
+  const [hasMore, setHasMore] = useState(true);
+  const pinsLoadedCount = useRef(0);
+  
+  useEffect(() => {
+    const pinsData = getInitialPins();
+    setAllPins(pinsData);
+    setPins(pinsData.slice(0, INITIAL_LOAD_COUNT));
+    pinsLoadedCount.current = INITIAL_LOAD_COUNT;
+    if (pinsData.length <= INITIAL_LOAD_COUNT) {
+        setHasMore(false);
+    }
+  }, []);
+
 
   const loadMorePins = useCallback(() => {
-    // Prevent multiple simultaneous loads or loading if no more content exists
     if (loading || !hasMore) return;
 
     setLoading(true);
     
-    // Simulate network delay for fetching new data
     setTimeout(() => {
       const start = pinsLoadedCount.current;
       const end = start + BATCH_SIZE;
-      const newPins = ALL_PINS.slice(start, end);
+      const newPins = allPins.slice(start, end);
 
       if (newPins.length === 0) {
         setHasMore(false);
@@ -282,13 +290,12 @@ export default function HomePage() {
       }
       
       setLoading(false);
-    }, 800); // 800ms delay to clearly show the loading spinner
-  }, [loading, hasMore]);
+    }, 800);
+  }, [loading, hasMore, allPins]);
 
   const handleScroll = useCallback((e) => {
     const { scrollTop, scrollHeight, clientHeight } = e.target;
     
-    // Trigger load when the user scrolls within 500px of the bottom
     const isNearBottom = scrollTop + clientHeight >= scrollHeight - 500;
 
     if (isNearBottom) {
@@ -299,39 +306,30 @@ export default function HomePage() {
   return (
     <div className="flex h-screen w-full bg-white font-sans text-gray-900 overflow-hidden">
       
-      {/* --- Main Content Area (Scrollable) --- */}
       <main 
         className="flex-1 h-full overflow-y-auto" 
-        onScroll={handleScroll} // Attach scroll handler here
+        onScroll={handleScroll}
       >
         
-        {/* Sticky Header - Contains Logo and Full-Width Search Bar */}
         <header className="sticky top-0 z-40 bg-white p-4">
           
-          {/* Top Bar: Logo and Search */}
           <div className="flex items-center gap-4 w-full">
             
-            {/* Logo - Size h-12, container w-32 h-14, centered */}
             <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
-              {/* Logo source updated to the new URL */}
               <img 
                 src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
                 alt="Clipik Logo" 
                 className="h-12 w-auto object-contain"
-                // Fallback to text if the image asset is not available
                 onError={(e) => {
                   e.target.onerror = null; 
                   e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Clipik"
                 }}
               />
-              {/* Text Fallback (hidden by default) */}
-              {/* Note: The image fallback now uses a placeholder image URL instead of the text fallback to maintain layout size */}
               <div className="hidden h-14 items-center justify-center text-red-600 font-extrabold text-xl tracking-tighter italic leading-none" style={{display: 'none'}}>
                 Clipik
               </div>
             </div>
 
-            {/* The search bar takes all available space */}
             <div className="flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
               <Search className="text-gray-500" size={20} />
               <input 
@@ -344,24 +342,19 @@ export default function HomePage() {
           </div>
         </header>
 
-        {/* Masonry Grid Content */}
         <div className="px-4 pb-12">
           <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 space-y-4">
-            {/* Render items from the state */}
             {pins.map((pin) => (
               <PinCard key={pin.id} pin={pin} />
             ))}
           </div>
           
-          {/* Loading Indicator */}
           {loading && (
             <div className="py-8 flex justify-center">
-              {/* Simple spinner */}
               <div className="animate-spin rounded-full h-8 w-8 border-b-4 border-red-600 border-t-transparent"></div>
             </div>
           )}
           
-          {/* End of content message */}
           {!hasMore && (
             <div className="py-8 text-center text-gray-500 text-sm italic">
               — You've reached the end of the Clipik feed. —
@@ -371,7 +364,6 @@ export default function HomePage() {
 
       </main>
 
-      {/* Floating Upload Button (Bottom Right - Always visible) */}
       <div className="fixed bottom-6 right-6 z-50">
         <Link href="/upload" passHref>
           <button 
