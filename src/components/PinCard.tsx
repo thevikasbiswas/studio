@@ -81,7 +81,7 @@ export const PinCard = ({ pin }) => {
   return (
     <Link href={`/pin/${pin.id.split('-')[0]}`} passHref>
       <div 
-        className="mb-4 relative break-inside-avoid rounded-2xl overflow-hidden cursor-pointer group" 
+        className="relative break-inside-avoid rounded-2xl overflow-hidden cursor-pointer group" 
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >

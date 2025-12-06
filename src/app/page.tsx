@@ -168,9 +168,11 @@ function HomePageContent() {
         </header>
 
         <div className="px-4 pt-8 pb-12">
-          <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 space-y-4">
+          <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4">
             {pinsToDisplay.map((pin) => (
-              <PinCard key={pin.id} pin={pin} />
+              <div key={pin.id} className="mb-4 break-inside-avoid">
+                <PinCard pin={pin} />
+              </div>
             ))}
           </div>
 
