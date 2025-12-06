@@ -1,0 +1,45 @@
+import Image from 'next/image';
+import type { ImagePlaceholder } from '@/lib/placeholder-images';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { ArrowDownToLine, Heart } from 'lucide-react';
+import Link from 'next/link';
+
+interface ImageCardProps {
+  image: ImagePlaceholder;
+}
+
+export default function ImageCard({ image }: ImageCardProps) {
+  return (
+    <div className="mb-4 break-inside-avoid rounded-lg overflow-hidden group relative shadow-md hover:shadow-xl transition-shadow duration-300">
+       <Image
+          src={image.imageUrl}
+          alt={image.description}
+          width={image.width}
+          height={image.height}
+          className="w-full h-auto"
+          data-ai-hint={image.imageHint}
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+        />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4">
+        <div className="flex justify-end">
+          <Button size="icon" variant="secondary" className="bg-white/80 hover:bg-white text-rose-500">
+            <Heart className="w-5 h-5" />
+          </Button>
+        </div>
+        <div className="flex items-center justify-between">
+          <Link href="/profile/username" className="flex items-center gap-2 group/avatar">
+            <Avatar className="h-8 w-8 border-2 border-white">
+              <AvatarImage src={`https://i.pravatar.cc/40?u=${image.id}`} />
+              <AvatarFallback>U</AvatarFallback>
+            </Avatar>
+            <span className="text-white text-sm font-medium group-hover/avatar:underline">User Name</span>
+          </Link>
+          <Button size="icon" variant="secondary" className="bg-white/80 hover:bg-white">
+            <ArrowDownToLine className="w-5 h-5 text-gray-700" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
