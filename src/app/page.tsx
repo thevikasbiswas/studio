@@ -167,7 +167,7 @@ function HomePageContent() {
           </div>
         </header>
 
-        <div className="px-4 pb-12">
+        <div className="px-4 pt-8 pb-12">
           <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 space-y-4">
             {pinsToDisplay.map((pin) => (
               <PinCard key={pin.id} pin={pin} />
@@ -216,4 +216,3 @@ export default function HomePage() {
     </React.Suspense>
   );
 }
-
