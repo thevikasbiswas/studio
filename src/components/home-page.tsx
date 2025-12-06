@@ -1,13 +1,15 @@
 
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useMemo } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ImageGrid from '@/components/image-grid';
 import { PlaceHolderImages, type ImagePlaceholder } from '@/lib/placeholder-images';
 import { Skeleton } from '@/components/ui/skeleton';
 import { recommendImages } from '@/ai/flows/image-recommendations';
-
+import { useCollection } from '@/firebase/firestore/use-collection';
+import { useFirestore } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
 
 function ImageGridSkeleton() {
     return (
@@ -25,6 +27,14 @@ export default function HomePage() {
   const [isPending, startTransition] = useTransition();
   const [recommendedImagesResult, setRecommendedImagesResult] = useState<ImagePlaceholder[]>([]);
   
+  const firestore = useFirestore();
+  const imagesQuery = useMemo(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'images'), orderBy('createdAt', 'desc'));
+  }, [firestore]);
+
+  const { data: images, isLoading: imagesLoading } = useCollection(imagesQuery);
+
   const handleTabChange = (value: string) => {
     if (value === 'foryou' && recommendedImagesResult.length === 0) {
       startTransition(async () => {
@@ -36,6 +46,19 @@ export default function HomePage() {
     }
   };
 
+  const allImages = useMemo(() => {
+    if (!images) return [];
+    // The ImageCard component expects `description`, but our firestore doc has `title`.
+    // We also need to add placeholder width/height for the masonry grid.
+    return images.map(image => ({
+      ...image,
+      description: image.title,
+      width: 500, // Placeholder width
+      height: Math.floor(Math.random() * (800 - 300 + 1) + 300), // Random height for masonry effect
+      imageHint: image.tags?.join(' ') || '',
+    })) as ImagePlaceholder[];
+  }, [images]);
+
   return (
     <div>
       <Tabs defaultValue="all" onValueChange={handleTabChange} className="w-full">
@@ -46,7 +69,7 @@ export default function HomePage() {
             </TabsList>
         </div>
         <TabsContent value="all" className="mt-0">
-          <ImageGrid images={PlaceHolderImages} />
+           {imagesLoading ? <ImageGridSkeleton /> : <ImageGrid images={allImages} />}
         </TabsContent>
         <TabsContent value="foryou" className="mt-0">
           {isPending ? <ImageGridSkeleton /> : <ImageGrid images={recommendedImagesResult} />}

@@ -13,11 +13,16 @@ export default function ImageCard({ image }: ImageCardProps) {
   const randomUserId = `user_${Math.floor(Math.random() * 100)}`;
   const randomUserName = `User ${Math.floor(Math.random() * 100)}`;
 
+  // The component expects a description, but our Firestore data might just have a title.
+  // We'll use the description if available, otherwise fall back to the title.
+  const displayDescription = image.description || (image as any).title || 'Untitled';
+
+
   return (
     <div className="mb-4 break-inside-avoid rounded-lg overflow-hidden group relative shadow-md hover:shadow-xl transition-shadow duration-300">
        <Image
           src={image.imageUrl}
-          alt={image.description}
+          alt={displayDescription}
           width={image.width}
           height={image.height}
           className="w-full h-auto"
