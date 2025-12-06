@@ -53,8 +53,6 @@ export default function UploadPage() {
             tags: tags.split(',').map(tag => tag.trim()),
             imageUrl: preview,
             mediaType: file.type.startsWith('video/') ? 'video' : 'image',
-            // Assign a random-ish height for variety in the layout
-            height: ['h-64', 'h-72', 'h-80', 'h-96'][Math.floor(Math.random() * 4)],
         };
 
         const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');

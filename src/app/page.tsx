@@ -194,7 +194,8 @@ const PinCard = ({ pin }) => {
   };
 
   const MediaElement = () => {
-    const heightClass = pin.height || 'h-80'; // Default height if not provided
+    // For mock data that has a height class, use it. For user-uploaded content, don't apply a height class.
+    const heightClass = pin.height ? pin.height : ''; 
 
     if (pin.mediaType === 'video') {
       return (
