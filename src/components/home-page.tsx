@@ -6,15 +6,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ImageGrid from '@/components/image-grid';
 import { PlaceHolderImages, type ImagePlaceholder } from '@/lib/placeholder-images';
 import { Skeleton } from '@/components/ui/skeleton';
+import { recommendImages } from '@/ai/flows/image-recommendations';
 
-const forYouImages: ImagePlaceholder[] = [
-    { id: 'ai-1', description: 'AI image', imageUrl: 'https://picsum.photos/seed/ai1/500/750', width: 500, height: 750, imageHint: 'abstract color' },
-    { id: 'ai-2', description: 'AI image', imageUrl: 'https://picsum.photos/seed/ai2/500/300', width: 500, height: 300, imageHint: 'minimalist architecture' },
-    { id: 'ai-3', description: 'AI image', imageUrl: 'https://picsum.photos/seed/ai3/500/500', width: 500, height: 500, imageHint: 'portrait woman' },
-    { id: 'ai-4', description: 'AI image', imageUrl: 'https://picsum.photos/seed/ai4/500/800', width: 500, height: 800, imageHint: 'forest path' },
-    { id: 'ai-5', description: 'AI image', imageUrl: 'https://picsum.photos/seed/ai5/500/400', width: 500, height: 400, imageHint: 'ocean wave' },
-    { id: 'ai-6', description: 'AI image', imageUrl: 'https://picsum.photos/seed/ai6/500/650', width: 500, height: 650, imageHint: 'cityscape building' },
-];
 
 function ImageGridSkeleton() {
     return (
@@ -34,11 +27,11 @@ export default function HomePage() {
   
   const handleTabChange = (value: string) => {
     if (value === 'foryou' && recommendedImagesResult.length === 0) {
-      startTransition(() => {
-        // Simulate network delay for fetching AI-powered recommendations
-        setTimeout(() => {
-          setRecommendedImagesResult(forYouImages);
-        }, 1200);
+      startTransition(async () => {
+        const result = await recommendImages({ userActivity: "User likes landscapes and modern architecture" });
+        if (result.recommendedImages) {
+          setRecommendedImagesResult(result.recommendedImages);
+        }
       });
     }
   };
@@ -56,7 +49,7 @@ export default function HomePage() {
           <ImageGrid images={PlaceHolderImages} />
         </TabsContent>
         <TabsContent value="foryou" className="mt-0">
-          {isPending || recommendedImagesResult.length === 0 ? <ImageGridSkeleton /> : <ImageGrid images={recommendedImagesResult} />}
+          {isPending ? <ImageGridSkeleton /> : <ImageGrid images={recommendedImagesResult} />}
         </TabsContent>
       </Tabs>
     </div>

@@ -1,7 +1,7 @@
 
 'use client';
 import Link from 'next/link';
-import { Camera, Search, User, Plus } from 'lucide-react';
+import { Search, User, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
+import { ClipikLogo } from '@/components/clipik-logo';
 
 export default function Header() {
   const isAuthenticated = false; // Mock authentication state
@@ -20,16 +21,13 @@ export default function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center px-4 md:px-6">
         <Link href="/" className="flex items-center gap-2 mr-6">
-          <Camera className="h-6 w-6 text-primary-foreground bg-primary p-0.5 rounded-md" />
-          <span className="font-bold text-lg hidden sm:inline-block">
-            Pinxel Gallery
-          </span>
+          <ClipikLogo className="h-8 w-auto text-primary" />
         </Link>
         <div className="flex-1 flex items-center gap-4">
-          <div className="relative w-full">
+          <div className="relative w-full max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search for images..."
+              placeholder="Search for images and videos..."
               className="pl-10 w-full"
             />
           </div>

@@ -24,8 +24,17 @@ export type RecommendImagesInput = z.infer<typeof RecommendImagesInputSchema>;
 
 const RecommendImagesOutputSchema = z.object({
   recommendedImages: z
-    .array(z.string())
-    .describe('An array of URLs for recommended images.'),
+    .array(
+      z.object({
+        id: z.string(),
+        description: z.string(),
+        imageUrl: z.string().url(),
+        width: z.number(),
+        height: z.number(),
+        imageHint: z.string(),
+      })
+    )
+    .describe('An array of recommended image objects.'),
 });
 export type RecommendImagesOutput = z.infer<typeof RecommendImagesOutputSchema>;
 
@@ -45,7 +54,7 @@ Based on the user's past activity, recommend relevant images.
 
 User Activity: {{{userActivity}}}
 
-Return an array of image URLs that the user might be interested in.
+Return an array of image objects that the user might be interested in. Each object should include an id, description, imageUrl, width, height, and a two-word imageHint for AI search.
 `,
 });
 
@@ -56,7 +65,24 @@ const recommendImagesFlow = ai.defineFlow(
     outputSchema: RecommendImagesOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    // In a real app, you'd fetch user activity data here.
+    // For now, we'll use a mock response.
+    const mockOutput: RecommendImagesOutput = {
+      recommendedImages: [
+        { id: 'ai-1', description: 'AI generated abstract color', imageUrl: 'https://picsum.photos/seed/ai1/500/750', width: 500, height: 750, imageHint: 'abstract color' },
+        { id: 'ai-2', description: 'AI generated minimalist architecture', imageUrl: 'https://picsum.photos/seed/ai2/500/300', width: 500, height: 300, imageHint: 'minimalist architecture' },
+        { id: 'ai-3', description: 'AI generated portrait of a woman', imageUrl: 'https://picsum.photos/seed/ai3/500/500', width: 500, height: 500, imageHint: 'portrait woman' },
+        { id: 'ai-4', description: 'AI generated forest path', imageUrl: 'https://picsum.photos/seed/ai4/500/800', width: 500, height: 800, imageHint: 'forest path' },
+        { id: 'ai-5', description: 'AI generated ocean wave', imageUrl: 'https://picsum.photos/seed/ai5/500/400', width: 500, height: 400, imageHint: 'ocean wave' },
+        { id: 'ai-6', description: 'AI generated cityscape building', imageUrl: 'https://picsum.photos/seed/ai6/500/650', width: 500, height: 650, imageHint: 'cityscape building' },
+      ],
+    };
+
+    // In a real implementation, you would use the AI prompt.
+    // const {output} = await prompt(input);
+    // return output!;
+
+    // Using mock data for now.
+    return mockOutput;
   }
 );
