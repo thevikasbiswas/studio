@@ -99,9 +99,13 @@ export default function PinPage() {
     <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4 sm:p-8">
       <div className="fixed top-4 left-4 z-10">
         <Link href="/" passHref>
-          <button className="bg-white p-3 rounded-full shadow-md hover:bg-gray-200 transition-colors">
-            <ArrowLeft size={24} />
-          </button>
+           <div className="w-12 h-12 flex items-center justify-center cursor-pointer flex-shrink-0">
+              <img 
+                src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
+                alt="Clipik Logo" 
+                className="h-10 w-auto object-contain"
+              />
+            </div>
         </Link>
       </div>
       <div className="w-full max-w-5xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden">
