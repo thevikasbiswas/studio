@@ -6,6 +6,7 @@ import Header from '@/components/header';
 import { cn } from '@/lib/utils';
 import { Inter } from 'next/font/google';
 import { usePathname } from 'next/navigation';
+import { FirebaseClientProvider } from '@/firebase';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -27,9 +28,11 @@ export default function RootLayout({
         <meta name="description" content="A modern, high-performance visual discovery platform." />
       </head>
       <body className={cn('min-h-screen bg-background font-body antialiased')}>
-        {!noHeader && <Header />}
-        <main>{children}</main>
-        <Toaster />
+        <FirebaseClientProvider>
+          {!noHeader && <Header />}
+          <main>{children}</main>
+          <Toaster />
+        </FirebaseClientProvider>
       </body>
     </html>
   );
