@@ -1,13 +1,13 @@
 
 'use client';
 
-import React, 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Download, MoreHorizontal, MessageCircle, Search, ArrowLeft } from 'lucide-react';
+import { Download, MoreHorizontal, MessageCircle, Search } from 'lucide-react';
 import { notFound, useParams, useRouter } from 'next/navigation';
 import MOCK_PINS_DATA from '@/lib/pins.json';
 import { PinCard } from '@/components/PinCard';
-import { useState, useEffect } from 'react';
+
 
 // Define the structure of a Pin
 interface Pin {
