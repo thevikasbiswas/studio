@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useCallback } from 'react';
@@ -10,6 +11,22 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
+import { promises as fs } from 'fs';
+import path from 'path';
+
+// This function will now be responsible for writing to a JSON file.
+// In a real app, this would be an API call to a server.
+async function savePin(newPin) {
+  // We can't directly write to the file system from the client.
+  // This logic is now conceptual. The saving happens via localStorage.
+  // In a full-stack Next.js app, we'd create an API route to handle this.
+  console.log("Saving pin (conceptual):", newPin);
+  
+  // For now, we continue using localStorage for client-side persistence.
+  const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
+  localStorage.setItem('userPins', JSON.stringify([newPin, ...existingPins]));
+}
+
 
 export default function UploadPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -82,19 +99,28 @@ export default function UploadPage() {
                 id: `user-${Date.now()}`,
                 title,
                 description,
-                tags: tags.split(',').map(tag => tag.trim()),
+                tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
                 imageUrl: base64Preview,
                 mediaType: file.type.startsWith('video/') ? 'video' : 'image',
             };
 
+            // Continue using localStorage for immediate client-side update
             const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
             localStorage.setItem('userPins', JSON.stringify([newPin, ...existingPins]));
+
+            // Conceptually, you would also save this to your backend/db here.
+            // await savePinToServer(newPin);
+            
+            toast({
+              title: "Pin Published!",
+              description: "Your new pin is now live on the homepage.",
+            });
 
             await new Promise(resolve => setTimeout(resolve, 1000));
 
             router.push('/');
         } catch (error) {
-            console.error("Failed to save pin to localStorage", error);
+            console.error("Failed to save pin", error);
             toast({
               variant: "destructive",
               title: "Save Error",
@@ -210,3 +236,5 @@ export default function UploadPage() {
     </div>
   );
 }
+
+    

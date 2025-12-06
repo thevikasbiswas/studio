@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
@@ -7,125 +8,18 @@ import {
   Search, 
   Download
 } from 'lucide-react';
+import MOCK_PINS_DATA from '@/lib/pins.json';
 
 // Using a reliable, common video format/source for placeholders to avoid codec errors.
 const RELIABLE_VIDEO_URL = "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4";
 
 // Base Mock Data
-const MOCK_PINS = [
-  {
-    id: 1,
-    title: "Krishna Art",
-    imageUrl: "https://images.unsplash.com/photo-1583089892943-e02e5b017b6a?auto=format&fit=crop&q=80&w=600",
-    height: "h-96", // Tall
-    color: "bg-blue-900",
-    mediaType: 'image'
-  },
-  {
-    id: 2,
-    title: "Purple Icon App Video (Reel)",
-    imageUrl: RELIABLE_VIDEO_URL, 
-    height: "h-[480px]", // <-- Reel Size (Ultra Tall)
-    color: "bg-purple-200",
-    mediaType: 'video' 
-  },
-  {
-    id: 3,
-    title: "Client Roadmap",
-    imageUrl: "https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&q=80&w=600",
-    height: "h-72",
-    color: "bg-blue-800",
-    mediaType: 'image'
-  },
-  {
-    id: 4,
-    title: "Wood Octopus",
-    imageUrl: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&q=80&w=600",
-    height: "h-80", // Tall
-    color: "bg-orange-100",
-    mediaType: 'image'
-  },
-  {
-    id: 5,
-    title: "Blue Landscape",
-    imageUrl: "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?auto=format&fit=crop&q=80&w=600",
-    height: "h-48", // Short landscape
-    color: "bg-blue-300",
-    mediaType: 'image'
-  },
-  {
-    id: 6,
-    title: "Traveller Poster Video (Reel)",
-    imageUrl: RELIABLE_VIDEO_URL, 
-    height: "h-[480px]", // <-- Reel Size (Ultra Tall)
-    color: "bg-teal-600",
-    mediaType: 'video' 
-  },
-  {
-    id: 7,
-    title: "Classic T-Shirt Gym",
-    imageUrl: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&q=80&w=600",
-    height: "h-96",
-    color: "bg-gray-800",
-    mediaType: 'image'
-  },
-  {
-    id: 8,
-    title: "Industrial Ceiling",
-    imageUrl: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&q=80&w=600",
-    height: "h-80",
-    color: "bg-gray-200",
-    mediaType: 'image'
-  },
-  {
-    id: 9,
-    title: "Planters LED",
-    imageUrl: "https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&q=80&w=600",
-    height: "h-88",
-    color: "bg-green-900",
-    mediaType: 'image'
-  },
-  {
-    id: 10,
-    title: "Business Card Mockup",
-    imageUrl: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&q=80&w=600",
-    height: "h-64",
-    color: "bg-white",
-    mediaType: 'image'
-  },
-  {
-    id: 11,
-    title: "Abstract Art",
-    imageUrl: "https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&q=80&w=600",
-    height: "h-72",
-    color: "bg-pink-200",
-    mediaType: 'image'
-  },
-  {
-    id: 12,
-    title: "Minimal Interior",
-    imageUrl: "https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&q=80&w=600",
-    height: "h-96",
-    color: "bg-white",
-    mediaType: 'image'
-  },
-   {
-    id: 13,
-    title: "Forest Walk",
-    imageUrl: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&q=80&w=600",
-    height: "h-64",
-    color: "bg-green-800",
-    mediaType: 'image'
-  },
-  {
-    id: 14,
-    title: "Modern Architecture",
-    imageUrl: "https://images.unsplash.com/photo-1486325212027-8081e485255e?auto=format&fit=crop&q=80&w=600",
-    height: "h-80",
-    color: "bg-blue-100",
-    mediaType: 'image'
-  }
-];
+const MOCK_PINS = MOCK_PINS_DATA.map(pin => ({
+  ...pin,
+  // Ensure videos in mock data use a reliable source if needed
+  imageUrl: pin.mediaType === 'video' ? RELIABLE_VIDEO_URL : pin.imageUrl,
+}))
+
 
 const getInitialPins = () => {
     let allPins = [...MOCK_PINS];
@@ -146,8 +40,8 @@ const getInitialPins = () => {
     for (let i = 0; i < NUM_DUPLICATES; i++) {
       ALL_PINS_DATA.push(...BASE_PINS.map(pin => ({
         ...pin,
-        id: pin.id + i * BASE_PINS.length,
-        title: i > 0 ? `${pin.title} (Page ${i + 1})` : pin.title,
+        id: `${pin.id}-${i}`,
+        title: i > 0 ? `${pin.title}` : pin.title,
       })));
     }
     return ALL_PINS_DATA;
@@ -158,7 +52,10 @@ const PinCard = ({ pin }) => {
   const [hovered, setHovered] = useState(false);
   const videoRef = useRef(null);
   
-  const handleDownload = () => {
+  const handleDownload = (e) => {
+    e.preventDefault(); // Stop Link navigation
+    e.stopPropagation(); // Stop Link navigation
+
     const fileExtension = pin.mediaType === 'video' ? '.mp4' : '.jpg';
     const filename = `${pin.title.replace(/\s+/g, '_')}${fileExtension}`;
 
@@ -194,12 +91,9 @@ const PinCard = ({ pin }) => {
   };
 
   const MediaElement = () => {
-    // For mock data that has a height class, use it. For user-uploaded content, don't apply a height class.
-    const heightClass = pin.height ? pin.height : ''; 
-
     if (pin.mediaType === 'video') {
       return (
-        <div className={`w-full ${heightClass} flex items-center justify-center overflow-hidden`}>
+        <div className={`w-full flex items-center justify-center overflow-hidden`}>
           <video 
             ref={videoRef}
             src={pin.imageUrl} 
@@ -221,34 +115,36 @@ const PinCard = ({ pin }) => {
       <img 
         src={pin.imageUrl} 
         alt={pin.title}
-        className={`w-full ${heightClass} object-cover`}
+        className={`w-full object-cover`}
         style={{ display: 'block' }}
       />
     );
   };
 
   return (
-    <div 
-      className="mb-4 relative break-inside-avoid rounded-2xl overflow-hidden cursor-default group" 
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-    >
-      <MediaElement />
+    <Link href={`/pin/${pin.id.split('-')[0]}`} passHref>
+      <div 
+        className="mb-4 relative break-inside-avoid rounded-2xl overflow-hidden cursor-pointer group" 
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
+        <MediaElement />
 
-      {hovered && (
-        <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3">
-          <div className="flex justify-end">
-            <button 
-              className="bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-red-700 transition-colors shadow-lg cursor-pointer"
-              onClick={handleDownload} 
-              title={`Download ${pin.mediaType === 'video' ? 'Video' : 'Image'}`}
-            >
-              <Download size={20} />
-            </button>
+        {hovered && (
+          <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3">
+            <div className="flex justify-end">
+              <button 
+                className="bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-red-700 transition-colors shadow-lg"
+                onClick={handleDownload} 
+                title={`Download ${pin.mediaType === 'video' ? 'Video' : 'Image'}`}
+              >
+                <Download size={20} />
+              </button>
+            </div>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </Link>
   );
 };
 
@@ -378,3 +274,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+    
