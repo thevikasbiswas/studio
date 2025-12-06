@@ -1,12 +1,13 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, 'react';
 import Link from 'next/link';
-import { Download, MoreHorizontal, MessageCircle, Search } from 'lucide-react';
+import { Download, MoreHorizontal, MessageCircle, Search, ArrowLeft } from 'lucide-react';
 import { notFound, useParams, useRouter } from 'next/navigation';
 import MOCK_PINS_DATA from '@/lib/pins.json';
 import { PinCard } from '@/components/PinCard';
+import { useState, useEffect } from 'react';
 
 // Define the structure of a Pin
 interface Pin {
@@ -18,7 +19,6 @@ interface Pin {
   mediaType: 'image' | 'video';
 }
 
-// Function to fetch a single pin by ID from all sources
 function getAllPins(): Pin[] {
   let allPins: Pin[] = [...MOCK_PINS_DATA];
   
@@ -31,7 +31,6 @@ function getAllPins(): Pin[] {
     }
   }
   
-  // De-duplicate pins by original id, giving priority to user pins.
   const uniquePins: Pin[] = [];
   const seenIds = new Set<string>();
   for (const pin of allPins) {
@@ -71,7 +70,7 @@ export default function PinPage() {
 
         // Find related pins
         const related = allPins.filter(p => {
-          if (p.id === foundPin.id) return false;
+          if (p.id.split('-')[0] === foundPin.id.split('-')[0]) return false;
           // Simple tag-based relation
           return p.tags.some(tag => foundPin.tags.includes(tag));
         });
@@ -210,8 +209,8 @@ export default function PinPage() {
         </div>
       </div>
       {relatedPins.length > 0 && (
-        <div className="w-full px-4 pt-4 pb-12 bg-white">
-          <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 space-y-4 max-w-7xl mx-auto">
+        <div className="w-full px-4 pt-0 pb-12 bg-white">
+          <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 max-w-7xl mx-auto">
             {relatedPins.map((relatedPin) => (
               <PinCard key={relatedPin.id} pin={relatedPin} />
             ))}
