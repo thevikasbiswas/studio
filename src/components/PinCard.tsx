@@ -1,0 +1,106 @@
+
+'use client';
+
+import React, { useState, useRef } from 'react';
+import Link from 'next/link';
+import { Download } from 'lucide-react';
+
+export const PinCard = ({ pin }) => {
+  const [hovered, setHovered] = useState(false);
+  const videoRef = useRef(null);
+  
+  const handleDownload = (e) => {
+    e.preventDefault(); // Stop Link navigation
+    e.stopPropagation(); // Stop Link navigation
+
+    const fileExtension = pin.mediaType === 'video' ? '.mp4' : '.jpg';
+    const filename = `${pin.title.replace(/\s+/g, '_')}${fileExtension}`;
+
+    const link = document.createElement('a');
+    link.href = pin.imageUrl;
+    link.download = filename; 
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    console.log(`Download triggered for: ${filename}`);
+  };
+
+  const handleMouseEnter = () => {
+    setHovered(true);
+    if (pin.mediaType === 'video' && videoRef.current) {
+      setTimeout(() => {
+        videoRef.current.play().catch(error => {
+          if (error.name !== 'NotAllowedError') {
+            console.error("Video playback error:", error);
+          }
+        });
+      }, 100); 
+    }
+  };
+
+  const handleMouseLeave = () => {
+    setHovered(false);
+    if (pin.mediaType === 'video' && videoRef.current) {
+      videoRef.current.pause();
+    }
+  };
+
+  const MediaElement = () => {
+    if (pin.mediaType === 'video') {
+      return (
+        <div className={`w-full flex items-center justify-center overflow-hidden`}>
+          <video 
+            ref={videoRef}
+            src={pin.imageUrl} 
+            className="w-full h-full object-cover" 
+            preload="auto"
+            loop 
+            muted 
+            playsInline
+            style={{ display: 'block' }}
+            onError={(e) => {
+              console.error("Video loading failed:", e.target.error, e.target.src);
+            }}
+          />
+        </div>
+      );
+    }
+    
+    return (
+      <img 
+        src={pin.imageUrl} 
+        alt={pin.title}
+        className={`w-full object-cover`}
+        style={{ display: 'block' }}
+      />
+    );
+  };
+
+  return (
+    <Link href={`/pin/${pin.id.split('-')[0]}`} passHref>
+      <div 
+        className="mb-4 relative break-inside-avoid rounded-2xl overflow-hidden cursor-pointer group" 
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
+        <MediaElement />
+
+        {hovered && (
+          <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3">
+            <div className="flex justify-end">
+              <button 
+                className="bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-red-700 transition-colors shadow-lg"
+                onClick={handleDownload} 
+                title={`Download ${pin.mediaType === 'video' ? 'Video' : 'Image'}`}
+              >
+                <Download size={20} />
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </Link>
+  );
+};
