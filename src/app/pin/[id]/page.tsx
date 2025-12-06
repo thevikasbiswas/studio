@@ -164,7 +164,7 @@ export default function PinPage() {
           </div>
         </header>
 
-        <div className="w-full max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden">
+        <div className="w-full max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden mt-8">
           <div className="grid grid-cols-1 md:grid-cols-2">
             {/* Media Side */}
             <div className="bg-black flex items-center justify-center max-h-[85vh]">
