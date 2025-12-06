@@ -2,7 +2,8 @@
 
 import React, { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { Upload, ArrowLeft, ChevronDown } from 'lucide-react';
+import Link from 'next/link';
+import { Upload } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,7 +15,7 @@ export default function UploadPage() {
   const [preview, setPreview] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [link, setLink] = useState('');
+  const [tags, setTags] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const router = useRouter();
 
@@ -45,17 +46,13 @@ export default function UploadPage() {
     setIsUploading(true);
 
     // TODO: Implement actual upload logic
-    console.log('Uploading:', { title, description, link, file: file.name });
+    console.log('Uploading:', { title, description, tags, file: file.name });
 
     // Simulate upload
     await new Promise(resolve => setTimeout(resolve, 1500));
 
     setIsUploading(false);
     alert('Upload successful! (simulation)');
-    router.push('/');
-  };
-
-  const handleBack = () => {
     router.push('/');
   };
 
@@ -70,10 +67,14 @@ export default function UploadPage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-100 font-sans p-4 sm:p-8">
-       <header className="fixed top-0 left-0 w-full z-20 flex items-center justify-between p-4 bg-gray-100">
-        <Button variant="ghost" size="icon" onClick={handleBack} className="rounded-full hover:bg-gray-200">
-          <ArrowLeft className="h-6 w-6" />
-        </Button>
+       <header className="fixed top-0 left-0 w-full z-20 flex items-center justify-between p-4 bg-white shadow-sm">
+        <Link href="/" className="flex items-center gap-2">
+            <img 
+                src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
+                alt="Clipik Logo" 
+                className="h-10 w-auto object-contain"
+            />
+        </Link>
         <div className="flex-grow"></div>
         <Button 
           type="submit" 
@@ -85,7 +86,7 @@ export default function UploadPage() {
         </Button>
       </header>
 
-      <main className="flex-1 flex items-center justify-center pt-16">
+      <main className="flex-1 flex items-center justify-center pt-20">
         <div className="w-full max-w-5xl">
           <form id="upload-form" onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-lg p-6 sm:p-8 md:p-10">
             <div className="grid md:grid-cols-2 gap-8">
@@ -113,9 +114,6 @@ export default function UploadPage() {
                     </div>
                   )}
                 </div>
-                <Button variant="secondary" className="w-full bg-gray-200 text-black font-bold hover:bg-gray-300 py-3 rounded-lg">
-                  Save from URL
-                </Button>
               </div>
 
               {/* Right side - Form Fields */}
@@ -144,47 +142,15 @@ export default function UploadPage() {
                   />
                 </div>
                  <div>
-                  <Label htmlFor="link" className="text-sm font-medium text-gray-700">Link</Label>
+                  <Label htmlFor="tags" className="text-sm font-medium text-gray-700">Tags</Label>
                   <Input
-                    id="link"
-                    type="url"
-                    placeholder="Add a link"
-                    value={link}
-                    onChange={(e) => setLink(e.target.value)}
+                    id="tags"
+                    type="text"
+                    placeholder="Add tags (e.g. art, design, nature)"
+                    value={tags}
+                    onChange={(e) => setTags(e.target.value)}
                     className="mt-2 text-base p-4 bg-gray-100 rounded-xl border-none placeholder:text-gray-500 focus:ring-2 focus:ring-red-400"
                   />
-                </div>
-                
-                <div className="flex-grow"></div>
-
-                <div className="space-y-4 pt-4 border-t border-gray-200">
-                  <div>
-                    <Label className="text-sm font-medium text-gray-700">Board</Label>
-                     <Button variant="secondary" className="w-full justify-between mt-2 text-base p-4 bg-gray-100 rounded-xl border-none hover:bg-gray-200 text-gray-500 font-normal">
-                      <span>Choose a board</span>
-                      <ChevronDown className="h-5 w-5" />
-                    </Button>
-                  </div>
-                  <div>
-                    <Label htmlFor="tags" className="text-sm font-medium text-gray-700">Tagged topics (0)</Label>
-                    <Input
-                      id="tags"
-                      type="text"
-                      placeholder="Search for a tag"
-                      className="mt-2 text-base p-4 bg-gray-100 rounded-xl border-none placeholder:text-gray-500 focus:ring-2 focus:ring-red-400"
-                    />
-                  </div>
-                   <div>
-                    <Label className="text-sm font-medium text-gray-700">Tag products</Label>
-                    <Button variant="secondary" className="mt-2 bg-gray-200 hover:bg-gray-300 text-black font-semibold">
-                      Add products
-                    </Button>
-                  </div>
-                  <div className="text-center">
-                    <Button variant="ghost" className="text-sm text-gray-600 hover:text-black">
-                      More options <ChevronDown className="h-4 w-4 ml-1" />
-                    </Button>
-                  </div>
                 </div>
               </div>
             </div>
