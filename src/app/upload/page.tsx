@@ -2,7 +2,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { UploadCloud, ArrowLeft } from 'lucide-react';
+import { Upload, ArrowLeft, ChevronDown } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,7 @@ export default function UploadPage() {
   const [preview, setPreview] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [link, setLink] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const router = useRouter();
 
@@ -28,7 +29,7 @@ export default function UploadPage() {
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    accept: { 'image/*': [] },
+    accept: { 'image/*': [], 'video/*': [] },
     multiple: false,
   });
 
@@ -40,10 +41,9 @@ export default function UploadPage() {
     }
     setIsUploading(true);
 
-    // TODO: Implement actual upload logic to Firebase Storage and Firestore
-    console.log('Uploading:', { title, description, file: file.name });
+    // TODO: Implement actual upload logic
+    console.log('Uploading:', { title, description, link, file: file.name });
 
-    // Simulate upload delay
     await new Promise(resolve => setTimeout(resolve, 1500));
 
     setIsUploading(false);
@@ -52,81 +52,134 @@ export default function UploadPage() {
   };
 
   const handleBack = () => {
-    router.back();
+    router.push('/');
   };
 
   return (
-    <div className="flex flex-col h-screen bg-gray-100">
-      <header className="sticky top-0 z-10 flex items-center justify-between p-4 bg-white border-b">
-        <Button variant="ghost" size="icon" onClick={handleBack}>
+    <div className="flex flex-col min-h-screen bg-gray-100 font-sans">
+      <header className="fixed top-0 left-0 w-full z-20 flex items-center justify-between p-4 bg-gray-100">
+        <Button variant="ghost" size="icon" onClick={handleBack} className="rounded-full hover:bg-gray-200">
           <ArrowLeft className="h-6 w-6" />
         </Button>
-        <h1 className="text-xl font-bold">Create Pin</h1>
-        <div className="w-10"></div>
+        <div className="flex-grow"></div>
+        <Button 
+          type="submit" 
+          form="upload-form"
+          className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-full"
+          disabled={isUploading || !file}
+        >
+          {isUploading ? 'Publishing...' : 'Publish'}
+        </Button>
       </header>
-
-      <div className="flex-1 overflow-y-auto p-4 md:p-8">
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-lg p-6 max-w-4xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* Left side - File Upload */}
-            <div
-              {...getRootProps()}
-              className={`flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-lg cursor-pointer h-full min-h-[300px] text-center
-                ${isDragActive ? 'border-red-500 bg-red-50' : 'border-gray-300'}
-                ${preview ? 'p-0' : ''}`}
-            >
-              <input {...getInputProps()} />
-              {preview ? (
-                <img src={preview} alt="Preview" className="w-full h-full object-contain rounded-lg" />
-              ) : (
-                <div className="flex flex-col items-center gap-2 text-gray-500">
-                  <UploadCloud className="h-12 w-12" />
-                  <p className="font-semibold">
-                    {isDragActive ? 'Drop the file here ...' : 'Drag and drop or click to upload'}
-                  </p>
-                  <p className="text-sm">Recommendation: Use high-quality .jpg files less than 20MB</p>
-                </div>
-              )}
-            </div>
-
-            {/* Right side - Form Fields */}
-            <div className="space-y-6">
-              <div>
-                <Label htmlFor="title" className="text-lg font-semibold">Title</Label>
-                <Input
-                  id="title"
-                  type="text"
-                  placeholder="Add a title"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="mt-2 text-base"
-                  required
-                />
-              </div>
-              <div>
-                <Label htmlFor="description" className="text-lg font-semibold">Description</Label>
-                <Textarea
-                  id="description"
-                  placeholder="Tell everyone what your Pin is about"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="mt-2 text-base"
-                  rows={5}
-                />
-              </div>
-              <div className="flex justify-end">
-                <Button 
-                  type="submit" 
-                  className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-full"
-                  disabled={isUploading || !file}
+      
+      <main className="flex-1 flex items-center justify-center pt-20 pb-8 px-4 md:px-8">
+        <div className="w-full max-w-4xl">
+          <form id="upload-form" onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-xl p-8">
+            <div className="grid md:grid-cols-2 gap-8">
+              
+              {/* Left side - File Upload */}
+              <div className="flex flex-col space-y-4">
+                <div
+                  {...getRootProps()}
+                  className={`flex flex-col items-center justify-center p-4 border-2 border-dashed rounded-2xl cursor-pointer h-full min-h-[400px] text-center bg-gray-50
+                    ${isDragActive ? 'border-red-500' : 'border-gray-300'}
+                    ${preview ? 'p-0' : ''}`}
                 >
-                  {isUploading ? 'Publishing...' : 'Publish'}
+                  <input {...getInputProps()} />
+                  {preview ? (
+                    <img src={preview} alt="Preview" className="w-full h-full object-contain rounded-lg" />
+                  ) : (
+                    <div className="flex flex-col items-center gap-4 text-gray-600">
+                      <div className="flex items-center justify-center w-12 h-12 bg-gray-200 rounded-full">
+                        <Upload className="h-6 w-6" />
+                      </div>
+                      <p className="font-semibold">Choose a file or drag and drop it here</p>
+                      <p className="text-xs text-gray-500">
+                        We recommend using high-quality .jpg files less than 20MB or .mp4 files less than 200MB.
+                      </p>
+                    </div>
+                  )}
+                </div>
+                <Button variant="secondary" className="w-full bg-gray-200 text-black font-bold hover:bg-gray-300">
+                  Save from URL
                 </Button>
               </div>
+
+              {/* Right side - Form Fields */}
+              <div className="space-y-4 flex flex-col">
+                <div>
+                  <Label htmlFor="title" className="text-xs text-gray-500 px-1">Title</Label>
+                  <Input
+                    id="title"
+                    type="text"
+                    placeholder="Add a title"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    className="mt-1 text-2xl font-bold p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="description" className="text-xs text-gray-500 px-1">Description</Label>
+                  <Textarea
+                    id="description"
+                    placeholder="Add a detailed description"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    className="mt-1 text-base p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
+                    rows={4}
+                  />
+                </div>
+                 <div>
+                  <Label htmlFor="link" className="text-xs text-gray-500 px-1">Link</Label>
+                  <Input
+                    id="link"
+                    type="url"
+                    placeholder="Add a link"
+                    value={link}
+                    onChange={(e) => setLink(e.target.value)}
+                    className="mt-1 text-base p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
+                  />
+                </div>
+                
+                <div className="flex-grow"></div>
+
+                <div className="space-y-4">
+                  <div>
+                    <Label className="text-xs text-gray-500 px-1">Board</Label>
+                     <Button variant="secondary" className="w-full justify-between mt-1 text-base p-3 bg-gray-100 rounded-xl border-none hover:bg-gray-200 text-gray-500 font-normal">
+                      <span>Choose a board</span>
+                      <ChevronDown className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <div>
+                    <Label htmlFor="tags" className="text-xs text-gray-500 px-1">Tagged topics (0)</Label>
+                    <Input
+                      id="tags"
+                      type="text"
+                      placeholder="Search for a tag"
+                      className="mt-1 text-base p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
+                    />
+                  </div>
+                   <div>
+                    <Label className="text-xs text-gray-500 px-1">Tag products</Label>
+                    <Button variant="secondary" className="mt-1 bg-gray-100 hover:bg-gray-200 text-black">
+                      Add products
+                    </Button>
+                  </div>
+                  <div className="text-center">
+                    <Button variant="ghost" className="text-xs text-gray-500">
+                      More options <ChevronDown className="h-4 w-4 ml-1" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-        </form>
-      </div>
+          </form>
+        </div>
+      </main>
     </div>
   );
 }
+
+    
