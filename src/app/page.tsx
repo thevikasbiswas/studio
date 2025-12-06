@@ -3,6 +3,7 @@
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import Link from 'next/link';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { 
   Plus, 
   Search
@@ -39,7 +40,11 @@ const getInitialPins = () => {
 const INITIAL_LOAD_COUNT = 15;
 const BATCH_SIZE = 10;
 
-export default function HomePage() {
+function HomePageContent() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const initialQuery = searchParams.get('q') || '';
+
   const [allPins, setAllPins] = useState([]);
   const [pinsToDisplay, setPinsToDisplay] = useState([]);
   const [pinsForInfiniteScroll, setPinsForInfiniteScroll] = useState([]);
@@ -47,17 +52,14 @@ export default function HomePage() {
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const pinsLoadedCount = useRef(0);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
   
   useEffect(() => {
     const pinsData = getInitialPins();
     setAllPins(pinsData);
     setPinsForInfiniteScroll(pinsData);
-    setPinsToDisplay(pinsData.slice(0, INITIAL_LOAD_COUNT));
-    pinsLoadedCount.current = INITIAL_LOAD_COUNT;
-    if (pinsData.length <= INITIAL_LOAD_COUNT) {
-        setHasMore(false);
-    }
+    
+    // Initial display logic is now inside the search useEffect
   }, []);
 
 
@@ -82,8 +84,8 @@ export default function HomePage() {
     }, 800);
   }, [loading, hasMore, pinsForInfiniteScroll, searchQuery]);
 
-  const handleScroll = useCallback((e) => {
-    const { scrollTop, scrollHeight, clientHeight } = e.target;
+  const handleScroll = useCallback((e: React.UIEvent<HTMLElement>) => {
+    const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
     
     const isNearBottom = scrollTop + clientHeight >= scrollHeight - 500;
 
@@ -118,6 +120,11 @@ export default function HomePage() {
     return () => clearTimeout(debounceTimer);
   }, [searchQuery, allPins]);
 
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // The search is already happening live, but we can update the URL
+    router.push(`/?q=${encodeURIComponent(searchQuery.trim())}`, { scroll: false });
+  }
 
   return (
     <div className="flex h-screen w-full bg-white font-sans text-gray-900 overflow-hidden">
@@ -127,35 +134,35 @@ export default function HomePage() {
         onScroll={handleScroll}
       >
         
-        <header className="sticky top-0 z-40 bg-white p-4">
+        <header className="sticky top-0 z-40 bg-white p-4 border-b">
           
           <div className="flex items-center gap-4 w-full">
-            
-            <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
-              <img 
-                src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
-                alt="Clipik Logo" 
-                className="h-12 w-auto object-contain"
-                onError={(e) => {
-                  e.target.onerror = null; 
-                  e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Clipik"
-                }}
-              />
-              <div className="hidden h-14 items-center justify-center text-red-600 font-extrabold text-xl tracking-tighter italic leading-none" style={{display: 'none'}}>
-                Clipik
+            <Link href="/" passHref>
+              <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
+                <img 
+                  src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
+                  alt="Clipik Logo" 
+                  className="h-12 w-auto object-contain"
+                  onError={(e : any) => {
+                    e.target.onerror = null; 
+                    e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Clipik"
+                  }}
+                />
               </div>
-            </div>
+            </Link>
 
-            <div className="flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
-              <Search className="text-gray-500" size={20} />
-              <input 
-                type="text" 
-                placeholder="Search" 
-                className="bg-transparent border-none outline-none w-full text-base placeholder-gray-500 font-normal"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
+            <form onSubmit={handleSearchSubmit} className="flex-1">
+              <div className="flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
+                <Search className="text-gray-500" size={20} />
+                <input 
+                  type="text" 
+                  placeholder="Search" 
+                  className="bg-transparent border-none outline-none w-full text-base placeholder-gray-500 font-normal"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
+            </form>
             
           </div>
         </header>
@@ -179,7 +186,7 @@ export default function HomePage() {
             </div>
           )}
           
-          {!hasMore && !searchQuery && (
+          {!hasMore && !searchQuery && pinsToDisplay.length > 0 && (
             <div className="py-8 text-center text-gray-500 text-sm italic">
               — You've reached the end of the Clipik feed. —
             </div>
@@ -201,3 +208,12 @@ export default function HomePage() {
     </div>
   );
 }
+
+export default function HomePage() {
+  return (
+    <React.Suspense fallback={<div>Loading...</div>}>
+      <HomePageContent />
+    </React.Suspense>
+  );
+}
+

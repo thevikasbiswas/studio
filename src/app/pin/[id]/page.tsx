@@ -3,8 +3,8 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Download, MoreHorizontal, MessageCircle } from 'lucide-react';
-import { notFound, useParams } from 'next/navigation';
+import { Download, MoreHorizontal, MessageCircle, Search } from 'lucide-react';
+import { notFound, useParams, useRouter } from 'next/navigation';
 import MOCK_PINS_DATA from '@/lib/pins.json';
 import { PinCard } from '@/components/PinCard';
 
@@ -53,11 +53,13 @@ function getPin(id: string, allPins: Pin[]): Pin | undefined {
 // The Pin Detail Page Component
 export default function PinPage() {
   const params = useParams();
+  const router = useRouter();
   const id = params.id as string;
 
   const [pin, setPin] = useState<Pin | null>(null);
   const [relatedPins, setRelatedPins] = useState<Pin[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     if (id) {
@@ -73,7 +75,7 @@ export default function PinPage() {
           // Simple tag-based relation
           return p.tags.some(tag => foundPin.tags.includes(tag));
         });
-        setRelatedPins(related);
+        setRelatedPins(related.slice(0, 10)); // Limit related pins for performance
 
       }
       setLoading(false);
@@ -86,6 +88,13 @@ export default function PinPage() {
     }
   }, [pin]);
 
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      router.push(`/?q=${encodeURIComponent(searchQuery.trim())}`);
+    }
+  };
+  
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
@@ -103,7 +112,7 @@ export default function PinPage() {
       return (
         <video 
           src={pin.imageUrl} 
-          className="w-full h-full object-cover rounded-l-3xl" 
+          className="w-full h-full object-cover md:rounded-l-3xl" 
           controls 
           autoPlay
           loop 
@@ -116,29 +125,49 @@ export default function PinPage() {
       <img 
         src={pin.imageUrl} 
         alt={pin.title}
-        className="w-full h-full object-cover rounded-l-3xl"
+        className="w-full h-full object-cover md:rounded-l-3xl"
       />
     );
   };
 
   return (
     <>
-      <div className="min-h-screen bg-white flex flex-col items-center justify-start p-4 sm:p-8">
-        <div className="fixed top-4 left-4 z-10">
-          <Link href="/" passHref>
-             <div className="w-12 h-12 flex items-center justify-center cursor-pointer flex-shrink-0">
+      <div className="min-h-screen bg-white flex flex-col items-center justify-start">
+        <header className="sticky top-0 z-40 bg-white p-4 w-full border-b">
+          <div className="flex items-center gap-4 w-full">
+            <Link href="/" passHref>
+              <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
                 <img 
                   src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
                   alt="Clipik Logo" 
-                  className="h-10 w-auto object-contain"
+                  className="h-12 w-auto object-contain"
+                  onError={(e: any) => {
+                    e.target.onerror = null; 
+                    e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Clipik"
+                  }}
                 />
               </div>
-          </Link>
-        </div>
-        <div className="w-full max-w-5xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden mt-16">
+            </Link>
+
+            <form onSubmit={handleSearchSubmit} className="flex-1">
+              <div className="flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
+                <Search className="text-gray-500" size={20} />
+                <input 
+                  type="text" 
+                  placeholder="Search" 
+                  className="bg-transparent border-none outline-none w-full text-base placeholder-gray-500 font-normal"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
+            </form>
+          </div>
+        </header>
+
+        <div className="w-full max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden my-8">
           <div className="grid grid-cols-1 md:grid-cols-2">
             {/* Media Side */}
-            <div className="bg-black flex items-center justify-center max-h-[80vh]">
+            <div className="bg-black flex items-center justify-center max-h-[85vh]">
               <MediaElement />
             </div>
 
@@ -181,7 +210,7 @@ export default function PinPage() {
         </div>
       </div>
       {relatedPins.length > 0 && (
-        <div className="w-full px-4 pb-12 mt-12">
+        <div className="w-full px-4 pb-12">
           <h2 className="text-2xl font-bold text-center mb-8">More like this</h2>
           <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 space-y-4 max-w-7xl mx-auto">
             {relatedPins.map((relatedPin) => (
