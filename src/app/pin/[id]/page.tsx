@@ -1,10 +1,11 @@
 
-import { promises as fs } from 'fs';
-import path from 'path';
+'use client';
+
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Download, MessageCircle, MoreHorizontal } from 'lucide-react';
-import { notFound } from 'next/navigation';
-import type { Metadata, ResolvingMetadata } from 'next';
+import { notFound, useParams } from 'next/navigation';
+import MOCK_PINS_DATA from '@/lib/pins.json';
 
 // Define the structure of a Pin
 interface Pin {
@@ -16,69 +17,56 @@ interface Pin {
   mediaType: 'image' | 'video';
 }
 
-// Function to fetch all pins
-async function getPins(): Promise<Pin[]> {
-  const filePath = path.join(process.cwd(), 'src', 'lib', 'pins.json');
-  try {
-    const data = await fs.readFile(filePath, 'utf-8');
-    const userPinsData = await fs.readFile(path.join(process.cwd(), 'src', 'lib', 'user-pins.json'), 'utf-8').catch(() => '[]');
-    const pins: Pin[] = JSON.parse(data);
-    const userPins: Pin[] = JSON.parse(userPinsData);
-    return [...userPins, ...pins];
-  } catch (error) {
-    console.error("Failed to read pins data:", error);
-    return [];
-  }
-}
-
-// Function to fetch a single pin by ID
+// Function to fetch a single pin by ID from all sources
 async function getPin(id: string): Promise<Pin | undefined> {
-  const pins = await getPins();
-  return pins.find((pin) => pin.id === id);
-}
-
-// Generate static paths for all pins
-export async function generateStaticParams() {
-  const pins = await getPins();
-  return pins.map((pin) => ({
-    id: pin.id,
-  }));
-}
-
-// Generate metadata for the page
-type Props = {
-  params: { id: string };
-};
-
-export async function generateMetadata(
-  { params }: Props,
-  parent: ResolvingMetadata
-): Promise<Metadata> {
-  const pin = await getPin(params.id);
-
-  if (!pin) {
-    return {
-      title: 'Pin Not Found',
-    };
+  let allPins: Pin[] = [...MOCK_PINS_DATA];
+  
+  if (typeof window !== 'undefined') {
+    try {
+      const userPins = JSON.parse(localStorage.getItem('userPins') || '[]');
+      allPins = [...userPins, ...allPins];
+    } catch (error) {
+      console.error("Failed to parse user pins from localStorage", error);
+    }
   }
 
-  const previousImages = (await parent).openGraph?.images || [];
-
-  return {
-    title: `${pin.title} | Clipik.ai`,
-    description: pin.description,
-    openGraph: {
-      title: pin.title,
-      description: pin.description,
-      images: [pin.imageUrl, ...previousImages],
-    },
-  };
+  // Find the pin by its base ID (without 'user-' prefix for matching)
+  const pinId = id.split('-')[0];
+  return allPins.find((pin) => pin.id.split('-')[0] === pinId);
 }
-
 
 // The Pin Detail Page Component
-export default async function PinPage({ params }: { params: { id: string } }) {
-  const pin = await getPin(params.id);
+export default function PinPage() {
+  const params = useParams();
+  const id = params.id as string;
+
+  const [pin, setPin] = useState<Pin | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (id) {
+      getPin(id).then(foundPin => {
+        if (foundPin) {
+          setPin(foundPin);
+        }
+        setLoading(false);
+      });
+    }
+  }, [id]);
+
+  useEffect(() => {
+    if (pin) {
+      document.title = `${pin.title} | Clipik.ai`;
+    }
+  }, [pin]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-red-600"></div>
+      </div>
+    );
+  }
 
   if (!pin) {
     notFound();
@@ -93,7 +81,7 @@ export default async function PinPage({ params }: { params: { id: string } }) {
           controls 
           autoPlay
           loop 
-          muted 
+          muted
           playsInline
         />
       );
@@ -119,7 +107,7 @@ export default async function PinPage({ params }: { params: { id: string } }) {
       <div className="w-full max-w-5xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-2">
           {/* Media Side */}
-          <div className="bg-black">
+          <div className="bg-black flex items-center justify-center max-h-[80vh]">
             <MediaElement />
           </div>
 
@@ -163,5 +151,3 @@ export default async function PinPage({ params }: { params: { id: string } }) {
     </div>
   );
 }
-
-    
