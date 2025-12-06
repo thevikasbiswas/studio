@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/components/ui/use-toast';
 
 export default function UploadPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -18,18 +19,40 @@ export default function UploadPage() {
   const [tags, setTags] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const router = useRouter();
+  const { toast } = useToast();
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     const selectedFile = acceptedFiles[0];
     if (selectedFile) {
-      setFile(selectedFile);
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setPreview(e.target?.result as string);
-      };
-      reader.readAsDataURL(selectedFile);
+      if (selectedFile.type.startsWith('video/')) {
+        const video = document.createElement('video');
+        video.preload = 'metadata';
+        video.onloadedmetadata = () => {
+          window.URL.revokeObjectURL(video.src);
+          if (video.duration > 10) {
+            toast({
+              variant: 'destructive',
+              title: 'Upload Error',
+              description: 'Video is too long. Please upload a clip that is 10 seconds or less.',
+            });
+            setFile(null);
+            setPreview(null);
+          } else {
+            setFile(selectedFile);
+            setPreview(URL.createObjectURL(selectedFile));
+          }
+        };
+        video.src = URL.createObjectURL(selectedFile);
+      } else {
+        setFile(selectedFile);
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          setPreview(e.target?.result as string);
+        };
+        reader.readAsDataURL(selectedFile);
+      }
     }
-  }, []);
+  }, [toast]);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -40,33 +63,46 @@ export default function UploadPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!file || !preview) {
-      alert('Please select a file to upload.');
+      toast({
+        variant: 'destructive',
+        title: 'Upload Error',
+        description: 'Please select a file to upload.',
+      });
       return;
     }
     setIsUploading(true);
 
-    try {
-        const newPin = {
-            id: `user-${Date.now()}`,
-            title,
-            description,
-            tags: tags.split(',').map(tag => tag.trim()),
-            imageUrl: preview,
-            mediaType: file.type.startsWith('video/') ? 'video' : 'image',
-        };
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onloadend = async () => {
+        const base64Preview = reader.result as string;
 
-        const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
-        localStorage.setItem('userPins', JSON.stringify([newPin, ...existingPins]));
+        try {
+            const newPin = {
+                id: `user-${Date.now()}`,
+                title,
+                description,
+                tags: tags.split(',').map(tag => tag.trim()),
+                imageUrl: base64Preview,
+                mediaType: file.type.startsWith('video/') ? 'video' : 'image',
+            };
 
-        // Simulate upload time
-        await new Promise(resolve => setTimeout(resolve, 1000));
+            const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
+            localStorage.setItem('userPins', JSON.stringify([newPin, ...existingPins]));
 
-        router.push('/');
-    } catch (error) {
-        console.error("Failed to save pin to localStorage", error);
-        alert('There was an error saving your pin. Please try again.');
-    } finally {
-        setIsUploading(false);
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            router.push('/');
+        } catch (error) {
+            console.error("Failed to save pin to localStorage", error);
+            toast({
+              variant: "destructive",
+              title: "Save Error",
+              description: 'There was an error saving your pin. Please try again.',
+            });
+        } finally {
+            setIsUploading(false);
+        }
     }
   };
 
@@ -123,7 +159,7 @@ export default function UploadPage() {
                       </div>
                       <p className="font-semibold text-lg">Choose a file or drag and drop it here</p>
                       <p className="text-sm text-gray-500 px-6">
-                        We recommend using high-quality .jpg files less than 20MB or .mp4 files less than 200MB.
+                        We recommend using high-quality .jpg files less than 20MB or .mp4 files less than 200MB (10 seconds max).
                       </p>
                     </div>
                   )}

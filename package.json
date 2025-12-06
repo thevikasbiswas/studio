@@ -18,7 +18,9 @@
     "clsx": "^2.1.1",
     "tailwind-merge": "^2.4.0",
     "tailwindcss-animate": "^1.0.7",
-    "react-dropzone": "^14.2.3"
+    "react-dropzone": "^14.2.3",
+    "@radix-ui/react-toast": "^1.2.1",
+    "@radix-ui/react-slot": "^1.1.0"
   },
   "devDependencies": {
     "typescript": "^5",
