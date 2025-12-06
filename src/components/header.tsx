@@ -35,9 +35,9 @@ export default function Header() {
         <nav className="flex items-center gap-2 ml-4">
           {isAuthenticated ? (
             <>
-              <Button variant="ghost" asChild>
-                <Link href="/upload">Create</Link>
-              </Button>
+              <Button variant="outline" asChild className="ml-2">
+                 <Link href="/upload"><Plus className="mr-2 h-4 w-4"/> Upload</Link>
+               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Avatar className="cursor-pointer h-9 w-9">
@@ -60,8 +60,8 @@ export default function Header() {
             </>
           ) : (
             <div className="flex items-center gap-2">
-               <Button variant="ghost" className="hidden md:inline-flex">Log in</Button>
-               <Button>Join</Button>
+               <Button asChild variant="ghost" className="hidden md:inline-flex"><Link href="/login">Log in</Link></Button>
+               <Button asChild><Link href="/signup">Join</Link></Button>
                <Button variant="outline" asChild className="ml-2">
                  <Link href="/upload"><Plus className="mr-2 h-4 w-4"/> Upload</Link>
                </Button>

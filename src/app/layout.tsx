@@ -1,29 +1,33 @@
-import type { Metadata } from 'next';
+
+'use client';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import Header from '@/components/header';
 import { cn } from '@/lib/utils';
 import { Inter } from 'next/font/google';
+import { usePathname } from 'next/navigation';
 
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
 });
 
-export const metadata: Metadata = {
-  title: 'Clipik',
-  description: 'A modern, high-performance visual discovery platform.',
-};
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const pathname = usePathname();
+  const noHeader = pathname === '/login' || pathname === '/signup';
+
   return (
     <html lang="en" className={`${inter.variable}`}>
+       <head>
+        <title>Clipik</title>
+        <meta name="description" content="A modern, high-performance visual discovery platform." />
+      </head>
       <body className={cn('min-h-screen bg-background font-body antialiased')}>
-        <Header />
+        {!noHeader && <Header />}
         <main>{children}</main>
         <Toaster />
       </body>
