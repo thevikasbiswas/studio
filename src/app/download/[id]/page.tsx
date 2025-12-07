@@ -256,7 +256,7 @@ export default function PinPage() {
         </div>
         
         {relatedPins.length > 0 && (
-          <div className="w-full px-4 pt-8 pb-12">
+          <div className="w-full px-4 pt-4 pb-12">
             <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 max-w-7xl mx-auto">
               {relatedPins.map((relatedPin) => (
                 <PinCard key={relatedPin.id} pin={relatedPin} />
