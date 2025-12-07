@@ -279,15 +279,15 @@ export default function PinPage() {
                 </div>
                 
                 <div className="mt-8 flex items-center justify-between">
-                    <div className="flex items-center gap-6 text-gray-700">
-                        <div onClick={handleLikeClick} className="flex items-center gap-2 cursor-pointer hover:text-red-600">
-                            <Heart size={28} className={`${isLiked ? 'text-red-600 fill-red-600' : 'text-gray-700'}`} />
+                    <div className="flex items-center gap-2 text-gray-700">
+                        <div onClick={handleLikeClick} className="p-2 rounded-full hover:bg-gray-200 cursor-pointer">
+                            <Heart size={24} className={`${isLiked ? 'text-red-600 fill-red-600' : 'text-gray-700'}`} />
                         </div>
-                        <div onClick={handleSaveClick} className="flex items-center gap-2 cursor-pointer hover:text-blue-600">
-                            <Bookmark size={28} className={`${isSaved ? 'text-blue-600 fill-blue-600' : 'text-gray-700'}`} />
+                        <div onClick={handleSaveClick} className="p-2 rounded-full hover:bg-gray-200 cursor-pointer">
+                            <Bookmark size={24} className={`transition-colors ${isSaved ? 'text-black fill-black' : 'text-gray-700'}`} />
                         </div>
-                        <div onClick={handleShareClick} className="flex items-center gap-2 cursor-pointer hover:text-green-600">
-                            <Send size={28} />
+                        <div onClick={handleShareClick} className="p-2 rounded-full hover:bg-gray-200 cursor-pointer">
+                            <Send size={24} />
                         </div>
                     </div>
                     <button onClick={handleDownload} className="bg-red-600 text-white font-bold py-3 px-5 rounded-full hover:bg-red-700 transition-colors">
