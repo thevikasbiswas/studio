@@ -113,7 +113,7 @@ const ShareDialog: React.FC<ShareDialogProps> = ({ isOpen, onOpenChange, pin, to
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md p-0">
         <DialogHeader className="p-6 pb-2">
-          <DialogTitle className="text-xl font-bold text-center">Share this media</DialogTitle>
+          <DialogTitle className="text-xl font-bold text-center">Share this Media</DialogTitle>
         </DialogHeader>
         <div className="p-6 pt-2">
           <div className="grid grid-cols-4 gap-4">
@@ -138,5 +138,7 @@ const ShareDialog: React.FC<ShareDialogProps> = ({ isOpen, onOpenChange, pin, to
 };
 
 export default ShareDialog;
+
+    
 
     
