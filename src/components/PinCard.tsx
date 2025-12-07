@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -46,7 +45,7 @@ export const PinCard = ({ pin }) => {
   const MediaElement = () => {
     if (pin.mediaType === 'video') {
       return (
-        <div className={`w-full flex items-center justify-center overflow-hidden`}>
+        <div className={`w-full aspect-square flex items-center justify-center overflow-hidden`}>
           <video 
             ref={videoRef}
             src={pin.imageUrl} 
@@ -65,12 +64,14 @@ export const PinCard = ({ pin }) => {
     }
     
     return (
-      <img 
-        src={pin.imageUrl} 
-        alt={pin.title}
-        className={`w-full object-cover`}
-        style={{ display: 'block' }}
-      />
+       <div className="w-full aspect-square overflow-hidden">
+        <img 
+            src={pin.imageUrl} 
+            alt={pin.title}
+            className={`w-full h-full object-cover`}
+            style={{ display: 'block' }}
+        />
+       </div>
     );
   };
 
@@ -84,7 +85,7 @@ export const PinCard = ({ pin }) => {
         <MediaElement />
 
         {pin.mediaType === 'video' && !hovered && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/20 pointer-events-none transition-opacity duration-300">
+           <div className="absolute inset-0 flex items-center justify-center bg-black/20 pointer-events-none transition-opacity duration-300">
             <Play className="text-white h-8 w-8" fill="white" />
           </div>
         )}
