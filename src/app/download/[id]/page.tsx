@@ -28,7 +28,12 @@ interface Pin {
 function getAllPins(): Pin[] {
   if (typeof window !== 'undefined') {
     try {
-      return JSON.parse(localStorage.getItem('userPins') || '[]');
+      const pins = JSON.parse(localStorage.getItem('userPins') || '[]');
+      // Ensure all pins have a non-random viewCount
+      return pins.map(pin => ({
+          ...pin,
+          viewCount: pin.viewCount || 0
+      }));
     } catch (error) {
       console.error("Failed to parse user pins from localStorage", error);
     }
