@@ -61,7 +61,8 @@ export default function PinPage() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [isLiked, setIsLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(1200);
+  const [likeCount, setLikeCount] = useState(0);
+  const [shareCount, setShareCount] = useState(0);
   const [isSaved, setIsSaved] = useState(false);
   const { toast } = useToast();
 
@@ -90,6 +91,9 @@ export default function PinPage() {
   useEffect(() => {
     if (pin) {
       document.title = `${pin.title} | Pindown.ai`;
+      // Set random counts on client side to avoid hydration mismatch
+      setLikeCount(Math.floor(Math.random() * 5000) + 100);
+      setShareCount(Math.floor(Math.random() * 1000) + 50);
     }
   }, [pin]);
 
@@ -254,7 +258,7 @@ export default function PinPage() {
                         </div>
                         <div onClick={handleShareClick} className="flex items-center gap-2 cursor-pointer hover:text-green-600">
                             <Send size={24} />
-                            <span className="font-semibold">189</span>
+                            <span className="font-semibold">{shareCount.toLocaleString()}</span>
                         </div>
                     </div>
                     <div onClick={handleSaveClick} className="flex items-center gap-2 cursor-pointer">
