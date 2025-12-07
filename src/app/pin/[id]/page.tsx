@@ -31,8 +31,7 @@ function getAllPins(): Pin[] {
 
 
 function getPin(id: string, allPins: Pin[]): Pin | undefined {
-  const pinId = id.split('-')[0];
-  return allPins.find((pin) => pin.id.split('-')[0] === pinId);
+  return allPins.find((pin) => pin.id === id);
 }
 
 // The Pin Detail Page Component
@@ -56,7 +55,7 @@ export default function PinPage() {
 
         // Find related pins
         const related = allPins.filter(p => {
-          if (p.id.split('-')[0] === foundPin.id.split('-')[0]) return false;
+          if (p.id === foundPin.id) return false;
           // Simple tag-based relation
           return p.tags.some(tag => foundPin.tags.includes(tag));
         });
