@@ -4,19 +4,15 @@
 
 import React, { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Upload } from 'lucide-react';
+import { Upload, Link as LinkIcon } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
 } from '@/components/ui/dialog';
 
 interface UploadDialogProps {
@@ -32,6 +28,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
   const [description, setDescription] = useState('');
   const [tags, setTags] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const [imageUrl, setImageUrl] = useState('');
   const router = useRouter();
   const { toast } = useToast();
 
@@ -41,21 +38,25 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     setTitle('');
     setDescription('');
     setTags('');
+    setImageUrl('');
     setIsUploading(false);
   }, []);
 
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    const selectedFile = acceptedFiles[0];
-    if (!selectedFile) return;
+  const handleFile = useCallback((file: File) => {
+    if (!file) return;
 
     if (preview) {
       URL.revokeObjectURL(preview);
     }
     
-    const objectUrl = URL.createObjectURL(selectedFile);
-    setFile(selectedFile);
+    const objectUrl = URL.createObjectURL(file);
+    setFile(file);
     setPreview(objectUrl);
   }, [preview]);
+
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    handleFile(acceptedFiles[0]);
+  }, [handleFile]);
   
   useEffect(() => {
     return () => {
@@ -69,7 +70,39 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     onDrop,
     accept: { 'image/*': [], 'video/*': [] },
     multiple: false,
+    noClick: !!imageUrl,
   });
+  
+  const handleFetchUrl = async () => {
+    if (!imageUrl) {
+      toast({
+        variant: 'destructive',
+        title: 'No URL Provided',
+        description: 'Please paste a URL to fetch an image.',
+      });
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const response = await fetch(imageUrl);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch image. Status: ${response.status}`);
+      }
+      const blob = await response.blob();
+      const fetchedFile = new File([blob], title || "downloaded-media", { type: blob.type });
+      handleFile(fetchedFile);
+    } catch (error) {
+      console.error('Failed to fetch image from URL:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Fetch Failed',
+        description: 'Could not fetch the image from the provided URL. Please check the link and try again.',
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -170,28 +203,57 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-4xl p-8">
-          <form id="upload-dialog-form" onSubmit={handleSubmit}>
+      <DialogContent className="max-w-4xl p-0">
+          <form id="upload-dialog-form" onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-lg p-6 sm:p-8 md:p-10">
             <div className="grid md:grid-cols-2 gap-8">
+              
               <div className="flex flex-col space-y-4">
                 <div
                   {...getRootProps()}
-                  className={`flex flex-col items-center justify-center p-4 border-2 border-dashed rounded-2xl cursor-pointer h-full min-h-[450px] text-center bg-gray-50
+                  className={`relative flex flex-col items-center justify-center p-4 border-2 border-dashed rounded-2xl h-full min-h-[450px] text-center bg-gray-50
                     ${isDragActive ? 'border-red-500' : 'border-gray-300'}
-                    ${preview ? 'p-0 border-none' : ''}`}
+                    ${preview ? 'p-0 border-none' : ''}
+                    ${!preview ? 'cursor-pointer' : ''}
+                  `}
                 >
                   <input {...getInputProps()} />
                   {preview ? (
                     renderPreview()
                   ) : (
-                    <div className="flex flex-col items-center gap-4 text-gray-600">
-                      <div className="flex items-center justify-center w-14 h-14 bg-gray-200 rounded-full">
-                        <Upload className="h-7 w-7" />
+                    <div className="flex flex-col items-center justify-center h-full">
+                      <div className="flex flex-col items-center gap-4 text-gray-600">
+                        <div className="flex items-center justify-center w-14 h-14 bg-gray-200 rounded-full">
+                          <Upload className="h-7 w-7" />
+                        </div>
+                        <p className="font-semibold text-lg">Choose a file or drag and drop it here</p>
+                        <p className="text-sm text-gray-500 px-6">
+                          We recommend using high-quality .jpg files less than 20MB or .mp4 files.
+                        </p>
                       </div>
-                      <p className="font-semibold text-lg">Choose a file or drag and drop it here</p>
-                      <p className="text-sm text-gray-500 px-6">
-                        We recommend using high-quality .jpg files less than 20MB or .mp4 files.
-                      </p>
+                       <div className="absolute bottom-6 w-full px-6">
+                        <div className="relative">
+                            <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                            <Input
+                                type="text"
+                                placeholder="Paste image or video link"
+                                value={imageUrl}
+                                onChange={(e) => setImageUrl(e.target.value)}
+                                onClick={(e) => e.stopPropagation()}
+                                className="w-full pl-10 pr-20 bg-gray-200 border-none placeholder:text-gray-500 rounded-full"
+                            />
+                            <Button 
+                                type="button" 
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleFetchUrl();
+                                }} 
+                                className="absolute right-1 top-1/2 -translate-y-1/2 h-8 px-4 rounded-full bg-red-600 hover:bg-red-700 text-white"
+                                disabled={isUploading}
+                            >
+                                Fetch
+                            </Button>
+                        </div>
+                    </div>
                     </div>
                   )}
                 </div>
@@ -230,7 +292,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                   />
                 </div>
                 <div className="flex-grow"></div>
-                <div className="flex justify-end">
+                 <div className="flex justify-end">
                     <Button 
                         type="submit" 
                         form="upload-dialog-form"
