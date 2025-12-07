@@ -26,6 +26,7 @@ export default function UploadPage() {
     const selectedFile = acceptedFiles[0];
     if (!selectedFile) return;
 
+    // Clean up previous preview
     if (preview) {
       URL.revokeObjectURL(preview);
     }
@@ -35,35 +36,48 @@ export default function UploadPage() {
     if (selectedFile.type.startsWith('video/')) {
       const video = document.createElement('video');
       video.preload = 'metadata';
-      video.onloadedmetadata = () => {
-        // We don't revoke the video.src here because it's the same as objectUrl, 
-        // which is needed for the preview state. It will be revoked on unmount or new file drop.
+
+      const handleCleanup = () => {
+        video.removeEventListener('loadedmetadata', handleMetadata);
+        video.removeEventListener('error', handleError);
+        URL.revokeObjectURL(objectUrl);
+      };
+
+      const handleMetadata = () => {
         if (video.duration > 15) {
           toast({
             variant: 'destructive',
             title: 'Upload Error',
             description: 'Video is too long. Please upload a clip that is 15 seconds or less.',
           });
-          URL.revokeObjectURL(objectUrl); // Clean up the failed file's URL
+          handleCleanup();
           setFile(null);
           setPreview(null);
         } else {
           setFile(selectedFile);
           setPreview(objectUrl);
+           // We don't clean up here because objectUrl is needed for the preview state.
+           // It will be revoked on unmount or on the next file drop.
         }
       };
-      video.onerror = () => {
+
+      const handleError = () => {
         toast({
             variant: 'destructive',
             title: 'Upload Error',
-            description: 'Could not read video metadata.',
-          });
-          URL.revokeObjectURL(objectUrl);
-          setFile(null);
-          setPreview(null);
-      }
+            description: 'Could not read video metadata. The file may be corrupt.',
+        });
+        handleCleanup();
+        setFile(null);
+        setPreview(null);
+      };
+
+      video.addEventListener('loadedmetadata', handleMetadata);
+      video.addEventListener('error', handleError);
+      
       video.src = objectUrl;
-    } else {
+
+    } else { // It's an image
       setFile(selectedFile);
       setPreview(objectUrl);
     }
