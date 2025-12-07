@@ -34,15 +34,26 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle className="text-2xl font-bold text-center">
-            Welcome to Pindown
-          </DialogTitle>
-          <DialogDescription className="text-center">
-            Find new ideas to try
-          </DialogDescription>
-        </DialogHeader>
-        <div className="py-4">
+        <div className="flex flex-col items-center justify-center pt-6">
+          <img 
+            src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
+            alt="Pindown Logo" 
+            className="h-14 w-auto object-contain mb-4"
+            onError={(e : any) => {
+              e.target.onerror = null; 
+              e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pindown"
+            }}
+          />
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold text-center">
+              Welcome to Pindown
+            </DialogTitle>
+            <DialogDescription className="text-center">
+              Find new ideas to try
+            </DialogDescription>
+          </DialogHeader>
+        </div>
+        <div className="py-4 px-6 pb-8">
           <Button
             onClick={handleGoogleSignIn}
             className="w-full bg-red-600 text-white hover:bg-red-700"
