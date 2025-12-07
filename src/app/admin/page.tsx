@@ -5,12 +5,9 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { 
-  Plus, 
   Search
 } from 'lucide-react';
 import { AdminPinCard } from '@/components/AdminPinCard';
-import { useUser } from '@/firebase';
-import LoginModal from '@/components/LoginModal';
 import { Button } from '@/components/ui/button';
 import UploadDialog from '@/components/UploadDialog';
 
@@ -32,8 +29,6 @@ function AdminPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const initialQuery = searchParams.get('q') || '';
-  const { user, isUserLoading } = useUser();
-  const [isLoginModalOpen, setLoginModalOpen] = useState(false);
   const [isUploadModalOpen, setUploadModalOpen] = useState(false);
 
   const [allPins, setAllPins] = useState([]);
@@ -137,26 +132,15 @@ function AdminPageContent() {
   }
 
   const renderAuthButtons = () => {
-    if (isUserLoading) {
-      return <div className="w-24 h-12 flex items-center justify-center"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div></div>
-    }
-    if (user) {
-      return (
-         <Button onClick={() => setUploadModalOpen(true)} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
-            Upload
-        </Button>
-      );
-    }
     return (
-      <Button onClick={() => setLoginModalOpen(true)} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
-        Join
+       <Button onClick={() => setUploadModalOpen(true)} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
+          Upload
       </Button>
-    )
+    );
   }
 
   return (
     <>
-      <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
       <UploadDialog isOpen={isUploadModalOpen} onOpenChange={setUploadModalOpen} onPinUploaded={handlePinUploaded} />
       <div className="flex h-screen w-full bg-white font-sans text-gray-900 overflow-hidden">
         <main 
