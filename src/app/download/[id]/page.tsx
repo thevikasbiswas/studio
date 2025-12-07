@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Download, Search, Heart, Send, Bookmark, MoreHorizontal } from 'lucide-react';
+import { Download, Search, Heart, Send, Bookmark } from 'lucide-react';
 import { notFound, useParams, useRouter } from 'next/navigation';
 import MOCK_PINS_DATA from '@/lib/pins.json';
 import { PinCard } from '@/components/PinCard';
@@ -64,6 +64,7 @@ export default function PinPage() {
   const [likeCount, setLikeCount] = useState(0);
   const [shareCount, setShareCount] = useState(0);
   const [isSaved, setIsSaved] = useState(false);
+  const [saveCount, setSaveCount] = useState(0);
   const { toast } = useToast();
 
 
@@ -94,6 +95,7 @@ export default function PinPage() {
       // Set random counts on client side to avoid hydration mismatch
       setLikeCount(Math.floor(Math.random() * 5000) + 100);
       setShareCount(Math.floor(Math.random() * 1000) + 50);
+      setSaveCount(Math.floor(Math.random() * 2000) + 70);
     }
   }, [pin]);
 
@@ -131,6 +133,11 @@ export default function PinPage() {
   };
 
   const handleSaveClick = () => {
+    if (isSaved) {
+      setSaveCount(saveCount - 1);
+    } else {
+      setSaveCount(saveCount + 1);
+    }
     setIsSaved(!isSaved);
   };
 
@@ -229,10 +236,7 @@ export default function PinPage() {
             {/* Content Side */}
             <div className="p-8 flex flex-col justify-between">
               <div>
-                <div className="flex justify-between items-center mb-4">
-                  <div className="flex gap-2">
-                    <button className="p-2 hover:bg-gray-100 rounded-full"><MoreHorizontal size={20} /></button>
-                  </div>
+                <div className="flex justify-end items-center mb-4">
                   <button onClick={handleDownload} className="bg-red-600 text-white font-bold py-3 px-5 rounded-full hover:bg-red-700 transition-colors">
                     Download
                   </button>
@@ -249,19 +253,18 @@ export default function PinPage() {
               </div>
               
               <div className="mt-8">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-6 text-gray-700">
-                        <div onClick={handleLikeClick} className="flex items-center gap-2 cursor-pointer hover:text-red-600">
-                            <Heart size={24} className={`${isLiked ? 'text-red-600 fill-red-600' : 'text-gray-700'}`} />
-                            <span className="font-semibold">{likeCount.toLocaleString()}</span>
-                        </div>
-                        <div onClick={handleShareClick} className="flex items-center gap-2 cursor-pointer hover:text-green-600">
-                            <Send size={24} />
-                            <span className="font-semibold">{shareCount.toLocaleString()}</span>
-                        </div>
+                <div className="flex items-center gap-6 text-gray-700">
+                    <div onClick={handleLikeClick} className="flex items-center gap-2 cursor-pointer hover:text-red-600">
+                        <Heart size={24} className={`${isLiked ? 'text-red-600 fill-red-600' : 'text-gray-700'}`} />
+                        <span className="font-semibold">{likeCount.toLocaleString()}</span>
                     </div>
-                    <div onClick={handleSaveClick} className="flex items-center gap-2 cursor-pointer">
+                    <div onClick={handleSaveClick} className="flex items-center gap-2 cursor-pointer hover:text-blue-600">
                         <Bookmark size={24} className={`${isSaved ? 'text-blue-600 fill-blue-600' : 'text-gray-700'}`} />
+                        <span className="font-semibold">{saveCount.toLocaleString()}</span>
+                    </div>
+                    <div onClick={handleShareClick} className="flex items-center gap-2 cursor-pointer hover:text-green-600">
+                        <Send size={24} />
+                        <span className="font-semibold">{shareCount.toLocaleString()}</span>
                     </div>
                 </div>
               </div>
