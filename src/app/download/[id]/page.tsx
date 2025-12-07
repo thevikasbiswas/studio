@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Download, Search, Heart, Send, Bookmark } from 'lucide-react';
+import { Download, Search, Heart, Send, Bookmark, Trash2 } from 'lucide-react';
 import { notFound, useParams, useRouter } from 'next/navigation';
 import { PinCard } from '@/components/PinCard';
 import { useToast } from '@/components/ui/use-toast';
@@ -11,6 +11,7 @@ import ShareDialog from '@/components/ShareDialog';
 import { useUser } from '@/firebase';
 import LoginModal from '@/components/LoginModal';
 import { Button } from '@/components/ui/button';
+import ConfirmationDialog from '@/components/ConfirmationDialog';
 
 
 // Define the structure of a Pin
@@ -57,6 +58,7 @@ export default function PinPage() {
   const [saveCount, setSaveCount] = useState(0);
   const [isShareModalOpen, setShareModalOpen] = useState(false);
   const [isLoginModalOpen, setLoginModalOpen] = useState(false);
+  const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const { toast } = useToast();
 
 
@@ -136,6 +138,18 @@ export default function PinPage() {
     document.body.removeChild(link);
   };
 
+  const handleDelete = () => {
+    if (!pin) return;
+    const allPins = getAllPins();
+    const updatedPins = allPins.filter(p => p.id !== pin.id);
+    localStorage.setItem('userPins', JSON.stringify(updatedPins));
+    toast({
+      title: "Media Deleted",
+      description: "The media has been removed from your gallery.",
+    });
+    router.push('/');
+  };
+
   const renderAuthButtons = () => {
     if (isUserLoading) {
       return <div className="w-24 h-12 flex items-center justify-center"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div></div>
@@ -201,6 +215,13 @@ export default function PinPage() {
             toast={toast}
         />
       )}
+      <ConfirmationDialog
+        isOpen={isDeleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        onConfirm={handleDelete}
+        title="Delete Media"
+        description="Are you sure you want to delete this media? This action cannot be undone."
+      />
       <div className="min-h-screen bg-white">
         <header className="sticky top-0 z-40 bg-white p-4 w-full border-b">
           <div className="flex items-center gap-4 w-full max-w-7xl mx-auto">
@@ -259,7 +280,7 @@ export default function PinPage() {
                 </div>
                 
                 <div className="mt-8 flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-gray-700">
+                    <div className="flex items-center gap-4 text-gray-700">
                         <div onClick={handleLikeClick} className="flex items-center gap-2 cursor-pointer hover:text-red-600">
                             <Heart size={24} className={`${isLiked ? 'text-red-600 fill-red-600' : 'text-gray-700'}`} />
                             <span className="font-semibold">{likeCount.toLocaleString()}</span>
@@ -271,6 +292,9 @@ export default function PinPage() {
                         <div onClick={handleShareClick} className="flex items-center gap-2 cursor-pointer hover:text-green-600">
                             <Send size={24} />
                             <span className="font-semibold">{shareCount.toLocaleString()}</span>
+                        </div>
+                        <div onClick={() => setDeleteConfirmOpen(true)} className="flex items-center gap-2 cursor-pointer hover:text-red-600">
+                            <Trash2 size={24} />
                         </div>
                     </div>
                     <button onClick={handleDownload} className="bg-red-600 text-white font-bold py-3 px-5 rounded-full hover:bg-red-700 transition-colors">
