@@ -76,6 +76,7 @@ export default function UploadPage() {
                 tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
                 imageUrl: base64Preview,
                 mediaType: file.type.startsWith('video/') ? 'video' : 'image',
+                viewCount: Math.floor(Math.random() * 1000000) + 1000,
             };
 
             const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
@@ -183,7 +184,7 @@ export default function UploadPage() {
                       </div>
                       <p className="font-semibold text-lg">Choose a file or drag and drop it here</p>
                       <p className="text-sm text-gray-500 px-6">
-                        We recommend using high-quality .jpg files less than 20MB or .mp4 files of 15 seconds or less.
+                        We recommend using high-quality .jpg files less than 20MB or .mp4 files.
                       </p>
                     </div>
                   )}

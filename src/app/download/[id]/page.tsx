@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -22,6 +23,7 @@ interface Pin {
   tags: string[];
   imageUrl: string;
   mediaType: 'image' | 'video';
+  viewCount?: number;
 }
 
 function getAllPins(): Pin[] {

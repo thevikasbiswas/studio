@@ -1,0 +1,252 @@
+
+'use client';
+
+import React, { useState, useCallback, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { Upload } from 'lucide-react';
+import { useDropzone } from 'react-dropzone';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/components/ui/use-toast';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+
+interface UploadDialogProps {
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  onPinUploaded: () => void;
+}
+
+const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPinUploaded }) => {
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [tags, setTags] = useState('');
+  const [isUploading, setIsUploading] = useState(false);
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const resetForm = useCallback(() => {
+    setFile(null);
+    setPreview(null);
+    setTitle('');
+    setDescription('');
+    setTags('');
+    setIsUploading(false);
+  }, []);
+
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    const selectedFile = acceptedFiles[0];
+    if (!selectedFile) return;
+
+    if (preview) {
+      URL.revokeObjectURL(preview);
+    }
+    
+    const objectUrl = URL.createObjectURL(selectedFile);
+    setFile(selectedFile);
+    setPreview(objectUrl);
+  }, [preview]);
+  
+  useEffect(() => {
+    return () => {
+      if (preview) {
+        URL.revokeObjectURL(preview);
+      }
+    };
+  }, [preview]);
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: { 'image/*': [], 'video/*': [] },
+    multiple: false,
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!file) {
+      toast({
+        variant: 'destructive',
+        title: 'Upload Error',
+        description: 'Please select a file to upload.',
+      });
+      return;
+    }
+    setIsUploading(true);
+
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onloadend = async () => {
+        const base64Preview = reader.result as string;
+
+        try {
+            const newPin = {
+                id: `user-${Date.now()}-${Math.random()}`,
+                title,
+                description,
+                tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
+                imageUrl: base64Preview,
+                mediaType: file.type.startsWith('video/') ? 'video' : 'image',
+                viewCount: Math.floor(Math.random() * 1000000) + 1000,
+            };
+
+            const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
+            
+            try {
+              localStorage.setItem('userPins', JSON.stringify([newPin, ...existingPins]));
+            } catch (error: any) {
+              if (error.name === 'QuotaExceededError') {
+                toast({
+                  variant: "destructive",
+                  title: "Storage Limit Reached",
+                  description: "Browser storage is full. Please clear some space or use a smaller file.",
+                });
+              } else {
+                 toast({
+                  variant: "destructive",
+                  title: "Save Error",
+                  description: 'There was an error saving your pin. Please try again.',
+                });
+              }
+              setIsUploading(false);
+              return;
+            }
+
+            toast({
+              title: "Media Published!",
+              description: "Your new media is now live.",
+            });
+            
+            onPinUploaded();
+            onOpenChange(false);
+            resetForm();
+
+        } catch (error) {
+            console.error("Failed to save pin", error);
+            toast({
+              variant: "destructive",
+              title: "Save Error",
+              description: 'There was an error saving your pin. Please try again.',
+            });
+        } finally {
+            setIsUploading(false);
+        }
+    }
+    reader.onerror = () => {
+        console.error("Failed to read file");
+        toast({
+            variant: "destructive",
+            title: "Upload Error",
+            description: 'Could not read the selected file.',
+        });
+        setIsUploading(false);
+    }
+  };
+  
+  const handleOpenChange = (open: boolean) => {
+    if (!open) {
+      resetForm();
+    }
+    onOpenChange(open);
+  };
+
+  const renderPreview = () => {
+    if (!preview) return null;
+
+    if (file?.type.startsWith('video/')) {
+      return <video src={preview} controls autoPlay loop muted className="w-full h-full object-contain rounded-lg" />;
+    }
+    return <img src={preview} alt="Preview" className="w-full h-full object-contain rounded-lg" />;
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
+      <DialogContent className="max-w-4xl p-0">
+          <form id="upload-dialog-form" onSubmit={handleSubmit}>
+            <div className="grid md:grid-cols-2 gap-8 p-8">
+              <div className="flex flex-col space-y-4">
+                <div
+                  {...getRootProps()}
+                  className={`flex flex-col items-center justify-center p-4 border-2 border-dashed rounded-2xl cursor-pointer h-full min-h-[450px] text-center bg-gray-50
+                    ${isDragActive ? 'border-red-500' : 'border-gray-300'}
+                    ${preview ? 'p-0 border-none' : ''}`}
+                >
+                  <input {...getInputProps()} />
+                  {preview ? (
+                    renderPreview()
+                  ) : (
+                    <div className="flex flex-col items-center gap-4 text-gray-600">
+                      <div className="flex items-center justify-center w-14 h-14 bg-gray-200 rounded-full">
+                        <Upload className="h-7 w-7" />
+                      </div>
+                      <p className="font-semibold text-lg">Choose a file or drag and drop it here</p>
+                      <p className="text-sm text-gray-500 px-6">
+                        We recommend using high-quality .jpg files less than 20MB or .mp4 files.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-6 flex flex-col">
+                <div>
+                  <Label htmlFor="dialog-title" className="text-sm font-medium text-gray-700">Title</Label>
+                  <Input
+                    id="dialog-title"
+                    type="text"
+                    placeholder="Add a title"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    className="mt-2 text-lg p-4 bg-gray-100 rounded-xl border-none placeholder:text-gray-500 focus:ring-2 focus:ring-red-400"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="dialog-description" className="text-sm font-medium text-gray-700">Description</Label>
+                  <Textarea
+                    id="dialog-description"
+                    placeholder="Add a detailed description"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    className="mt-2 text-base p-4 bg-gray-100 rounded-xl border-none placeholder:text-gray-500 focus:ring-2 focus:ring-red-400"
+                    rows={5}
+                  />
+                </div>
+                 <div>
+                  <Label htmlFor="dialog-tags" className="text-sm font-medium text-gray-700">Tags</Label>
+                  <Input
+                    id="dialog-tags"
+                    type="text"
+                    placeholder="Add tags (e.g. art, design, nature)"
+                    value={tags}
+                    onChange={(e) => setTags(e.target.value)}
+                    className="mt-2 text-base p-4 bg-gray-100 rounded-xl border-none placeholder:text-gray-500 focus:ring-2 focus:ring-red-400"
+                  />
+                </div>
+              </div>
+            </div>
+             <DialogFooter className="bg-gray-50 p-4 border-t">
+                 <Button 
+                    type="submit" 
+                    form="upload-dialog-form"
+                    className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-full"
+                    disabled={isUploading || !file}
+                >
+                    {isUploading ? 'Publishing...' : 'Publish'}
+                </Button>
+            </DialogFooter>
+          </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default UploadDialog;

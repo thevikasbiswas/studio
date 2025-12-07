@@ -1,0 +1,135 @@
+
+'use client';
+
+import React, { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
+import { Eye, Trash2 } from 'lucide-react';
+import { useToast } from '@/components/ui/use-toast';
+import ConfirmationDialog from './ConfirmationDialog';
+
+const formatNumber = (num: number): string => {
+  if (num >= 1000000) {
+    const millions = num / 1000000;
+    return millions.toFixed(1).replace(/\.0$/, '') + 'M';
+  }
+  if (num >= 1000) {
+    const thousands = num / 1000;
+    return thousands.toFixed(1).replace(/\.0$/, '') + 'k';
+  }
+  return num.toString();
+};
+
+export const AdminPinCard = ({ pin, onPinDeleted }) => {
+  const [hovered, setHovered] = useState(false);
+  const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const { toast } = useToast();
+
+  const handleMouseEnter = () => {
+    setHovered(true);
+    
+    if (pin.mediaType === 'video' && videoRef.current) {
+      setTimeout(() => {
+        videoRef.current?.play().catch(error => {
+          if (error.name !== 'NotAllowedError') {
+            console.error("Video playback error:", error);
+          }
+        });
+      }, 100); 
+    }
+  };
+
+  const handleMouseLeave = () => {
+    setHovered(false);
+    if (pin.mediaType === 'video' && videoRef.current) {
+      videoRef.current.pause();
+    }
+  };
+
+  const handleDeleteClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDeleteConfirmOpen(true);
+  };
+
+  const handleDeleteConfirm = () => {
+    const allPins = JSON.parse(localStorage.getItem('userPins') || '[]');
+    const updatedPins = allPins.filter(p => p.id !== pin.id);
+    localStorage.setItem('userPins', JSON.stringify(updatedPins));
+    toast({
+      title: "Media Deleted",
+      description: "The media has been permanently removed.",
+    });
+    onPinDeleted(pin.id);
+  };
+  
+  const MediaElement = () => {
+    if (pin.mediaType === 'video') {
+      return (
+        <div className={`w-full flex items-center justify-center overflow-hidden`}>
+          <video 
+            ref={videoRef}
+            src={pin.imageUrl} 
+            className="w-full h-full object-cover" 
+            preload="auto"
+            loop 
+            muted 
+            playsInline
+            style={{ display: 'block' }}
+            onError={(e) => {
+              console.error("Video loading failed:", (e.target as HTMLVideoElement).error, (e.target as HTMLVideoElement).src);
+            }}
+          />
+        </div>
+      );
+    }
+    
+    return (
+      <img 
+        src={pin.imageUrl} 
+        alt={pin.title}
+        className={`w-full object-cover`}
+        style={{ display: 'block' }}
+      />
+    );
+  };
+
+  return (
+    <>
+    <ConfirmationDialog
+        isOpen={isDeleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        onConfirm={handleDeleteConfirm}
+        title="Delete Media"
+        description="Are you sure you want to permanently delete this media? This action cannot be undone."
+      />
+    <div 
+        className="relative break-inside-avoid rounded-2xl overflow-hidden cursor-pointer group" 
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+    >
+        <Link href={`/download/${pin.id}`} passHref>
+            <div>
+                <MediaElement />
+            </div>
+        </Link>
+        
+        {hovered && (
+          <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3 flex flex-col justify-between items-start">
+            <button
+              onClick={handleDeleteClick}
+              className="absolute top-2 right-2 p-2 bg-black/50 hover:bg-red-600 rounded-full text-white transition-colors"
+              aria-label="Delete media"
+            >
+              <Trash2 size={16} />
+            </button>
+             <div className="absolute bottom-2 left-2 flex items-center justify-center text-white font-semibold bg-black/50 px-2 py-1 rounded-full">
+                <Eye size={16} className="mr-1.5" />
+                <span>{formatNumber(pin.viewCount || 0)}</span>
+             </div>
+          </div>
+        )}
+    </div>
+    </>
+  );
+};
