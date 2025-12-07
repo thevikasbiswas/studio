@@ -127,7 +127,7 @@ export default function PinPage() {
       return (
         <video 
           src={pin.imageUrl} 
-          className="w-full h-full object-cover md:rounded-l-3xl" 
+          className="w-full h-full object-contain md:rounded-l-3xl" 
           controls 
           autoPlay
           loop 
@@ -140,7 +140,7 @@ export default function PinPage() {
       <img 
         src={pin.imageUrl} 
         alt={pin.title}
-        className="w-full h-full object-cover md:rounded-l-3xl"
+        className="w-full h-full object-contain md:rounded-l-3xl"
       />
     );
   };
@@ -182,7 +182,7 @@ export default function PinPage() {
         <div className="w-full max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden mt-8 mb-16">
           <div className="grid grid-cols-1 md:grid-cols-2">
             {/* Media Side */}
-            <div className="bg-black flex items-center justify-center max-h-[85vh]">
+            <div className="bg-black flex items-center justify-center max-h-[85vh] md:rounded-l-3xl">
               <MediaElement />
             </div>
 
