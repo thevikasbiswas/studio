@@ -26,7 +26,6 @@ export default function UploadPage() {
     const selectedFile = acceptedFiles[0];
     if (!selectedFile) return;
 
-    // Revoke previous URL if it exists
     if (preview) {
       URL.revokeObjectURL(preview);
     }
@@ -37,14 +36,15 @@ export default function UploadPage() {
       const video = document.createElement('video');
       video.preload = 'metadata';
       video.onloadedmetadata = () => {
-        window.URL.revokeObjectURL(video.src); // Clean up the blob URL
+        // We don't revoke the video.src here because it's the same as objectUrl, 
+        // which is needed for the preview state. It will be revoked on unmount or new file drop.
         if (video.duration > 15) {
           toast({
             variant: 'destructive',
             title: 'Upload Error',
             description: 'Video is too long. Please upload a clip that is 15 seconds or less.',
           });
-          URL.revokeObjectURL(objectUrl);
+          URL.revokeObjectURL(objectUrl); // Clean up the failed file's URL
           setFile(null);
           setPreview(null);
         } else {
@@ -52,6 +52,16 @@ export default function UploadPage() {
           setPreview(objectUrl);
         }
       };
+      video.onerror = () => {
+        toast({
+            variant: 'destructive',
+            title: 'Upload Error',
+            description: 'Could not read video metadata.',
+          });
+          URL.revokeObjectURL(objectUrl);
+          setFile(null);
+          setPreview(null);
+      }
       video.src = objectUrl;
     } else {
       setFile(selectedFile);
@@ -93,7 +103,7 @@ export default function UploadPage() {
 
         try {
             const newPin = {
-                id: `user-${Date.now()}`,
+                id: `user-${Date.now()}-${Math.random()}`,
                 title,
                 description,
                 tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
@@ -122,6 +132,15 @@ export default function UploadPage() {
         } finally {
             setIsUploading(false);
         }
+    }
+    reader.onerror = () => {
+        console.error("Failed to read file");
+        toast({
+            variant: "destructive",
+            title: "Upload Error",
+            description: 'Could not read the selected file.',
+        });
+        setIsUploading(false);
     }
   };
 
