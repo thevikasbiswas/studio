@@ -199,7 +199,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 
               <div className="space-y-6 flex flex-col">
                 <div>
-                  <Label htmlFor="dialog-title" className="text-sm font-medium text-gray-700">Title</Label>
                   <Input
                     id="dialog-title"
                     type="text"
@@ -211,7 +210,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                   />
                 </div>
                 <div>
-                  <Label htmlFor="dialog-description" className="text-sm font-medium text-gray-700">Description</Label>
                   <Textarea
                     id="dialog-description"
                     placeholder="Add a detailed description"
@@ -222,7 +220,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                   />
                 </div>
                  <div>
-                  <Label htmlFor="dialog-tags" className="text-sm font-medium text-gray-700">Tags</Label>
                   <Input
                     id="dialog-tags"
                     type="text"
