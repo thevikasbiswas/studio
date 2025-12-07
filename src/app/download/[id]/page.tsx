@@ -280,13 +280,13 @@ export default function PinPage() {
                 
                 <div className="mt-8 flex items-center justify-between">
                     <div className="flex items-center gap-2 text-gray-700">
-                        <div onClick={handleLikeClick} className="p-2 rounded-full hover:bg-gray-200 cursor-pointer">
+                        <div onClick={handleLikeClick} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
                             <Heart size={24} className={`${isLiked ? 'text-red-600 fill-red-600' : 'text-gray-700'}`} />
                         </div>
-                        <div onClick={handleSaveClick} className="p-2 rounded-full hover:bg-gray-200 cursor-pointer">
+                        <div onClick={handleSaveClick} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
                             <Bookmark size={24} className={`transition-colors ${isSaved ? 'text-black fill-black' : 'text-gray-700'}`} />
                         </div>
-                        <div onClick={handleShareClick} className="p-2 rounded-full hover:bg-gray-200 cursor-pointer">
+                        <div onClick={handleShareClick} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
                             <Send size={24} />
                         </div>
                     </div>
