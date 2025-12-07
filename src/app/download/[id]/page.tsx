@@ -177,6 +177,7 @@ export default function PinPage() {
           loop 
           muted
           playsInline
+          onContextMenu={(e) => e.preventDefault()}
         />
       );
     }
