@@ -5,7 +5,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Download, Search, Heart, Send, Bookmark } from 'lucide-react';
 import { notFound, useParams, useRouter } from 'next/navigation';
-import MOCK_PINS_DATA from '@/lib/pins.json';
 import { PinCard } from '@/components/PinCard';
 import { useToast } from '@/components/ui/use-toast';
 
@@ -21,27 +20,14 @@ interface Pin {
 }
 
 function getAllPins(): Pin[] {
-  let allPins: Pin[] = [...MOCK_PINS_DATA];
-  
   if (typeof window !== 'undefined') {
     try {
-      const userPins: Pin[] = JSON.parse(localStorage.getItem('userPins') || '[]');
-      allPins = [...userPins, ...allPins];
+      return JSON.parse(localStorage.getItem('userPins') || '[]');
     } catch (error) {
       console.error("Failed to parse user pins from localStorage", error);
     }
   }
-  
-  const uniquePins: Pin[] = [];
-  const seenIds = new Set<string>();
-  for (const pin of allPins) {
-      const originalId = pin.id.split('-')[0];
-      if (!seenIds.has(originalId)) {
-          uniquePins.push(pin);
-          seenIds.add(originalId);
-      }
-  }
-  return uniquePins;
+  return [];
 }
 
 

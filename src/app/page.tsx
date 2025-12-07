@@ -8,36 +8,20 @@ import {
   Plus, 
   Search
 } from 'lucide-react';
-import MOCK_PINS_DATA from '@/lib/pins.json';
 import { PinCard } from '@/components/PinCard';
 import { useUser } from '@/firebase';
 import LoginModal from '@/components/LoginModal';
 import { Button } from '@/components/ui/button';
 
 const getInitialPins = () => {
-    let allPins = [...MOCK_PINS_DATA];
     if (typeof window !== 'undefined') {
         try {
-            const userPins = JSON.parse(localStorage.getItem('userPins') || '[]');
-            // Prepend user pins so they appear first
-            allPins = [...userPins, ...allPins];
+            return JSON.parse(localStorage.getItem('userPins') || '[]');
         } catch (error) {
             console.error("Failed to parse user pins from localStorage", error);
         }
     }
-    
-    // De-duplicate pins by original id, giving priority to user pins.
-    const uniquePins = [];
-    const seenIds = new Set();
-    for (const pin of allPins) {
-        const originalId = pin.id.split('-')[0];
-        if (!seenIds.has(originalId)) {
-            uniquePins.push(pin);
-            seenIds.add(originalId);
-        }
-    }
-    
-    return uniquePins;
+    return [];
 }
 
 const INITIAL_LOAD_COUNT = 15;
@@ -63,8 +47,6 @@ function HomePageContent() {
     const pinsData = getInitialPins();
     setAllPins(pinsData);
     setPinsForInfiniteScroll(pinsData);
-    
-    // Initial display logic is now inside the search useEffect
   }, []);
 
 
@@ -209,6 +191,16 @@ function HomePageContent() {
                </div>
             )}
             
+            {!searchQuery && pinsToDisplay.length === 0 && allPins.length === 0 && (
+                <div className="py-16 text-center text-gray-500">
+                    <h2 className="text-2xl font-semibold mb-2">Your gallery is empty.</h2>
+                    <p className="mb-4">Upload your first image or video to see it here.</p>
+                    <Link href="/upload" passHref>
+                        <Button className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">Upload Pin</Button>
+                    </Link>
+                </div>
+            )}
+
             {loading && (
               <div className="py-8 flex justify-center">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-4 border-red-600 border-t-transparent"></div>
@@ -217,7 +209,7 @@ function HomePageContent() {
             
             {!hasMore && !searchQuery && pinsToDisplay.length > 0 && (
               <div className="py-8 text-center text-gray-500 text-sm italic">
-                — You've reached the end of the Pindown feed. —
+                — You've reached the end of your feed. —
               </div>
             )}
           </div>
