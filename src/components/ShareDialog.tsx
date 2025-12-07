@@ -27,17 +27,7 @@ interface ShareDialogProps {
 
 // Inline SVGs for social icons
 const WhatsAppIcon = () => (
-    <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="28"
-        height="28"
-        viewBox="0 0 24 24"
-        fill="currentColor"
-    >
-        <path d="M16.5,12h-9a.5.5,0,0,0,0,1h9a.5.5,0,0,0,0-1Z" />
-        <path d="M16.5,15h-9a.5.5,0,0,0,0,1h9a.5.5,0,0,0,0-1Z" />
-        <path d="M12,2A10,10,0,0,0,2,12a9.89,9.89,0,0,0,1.53,5.29L2.1,21.9a.5.5,0,0,0,.6.6l4.61-1.43A9.9,9.9,0,0,0,12,22a10,10,0,0,0,0-20Zm0,19a8.9,8.9,0,0,1-4.4-1.25.5.5,0,0,0-.46-.06L3.42,20.58l1.88-3.72a.5.5,0,0,0-.06-.46A8.9,8.9,0,1,1,12,21Z" />
-    </svg>
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAAB4UlEQVR4nN2Vu0tcURDGf2bXiLoIptBGBDujBh9NUklQBFHwtUj0T8iCD1QCwSJFAim0DQgWYhKJ/0AgnZYiqeKi8REIQayMqETwhcrAd+Gwe/feuyn94BZn5jszc+d14L6jEBgEloAt4J++HeALMAQ8/F/jfcAucBvy/QKS+Rh+ALx3DKSBcaAeSAClwGNgBPjh8GaAWBQHnvELGYmFBJMS13MSiB7gBrgEOvL46zbHSTKooNsijUpWBXwAnkdwktLdvVyF7xdh00nLimTfIziwOxviv/AjLEo5pXOR0uUVsSWCkzFxra2zkJayUecC4EiyQ6UrDHXiW6qz8FfKR45sVrJloiEh/qmf8kTKSkdWpqLdaGrDUCYbZisLXgc9y5A3Amdqw1Glzrrkk84lDveJbNhaycKSlK99dK3AsfTrwFen+AdAsXhTkn30c5CU8neO6a0FVn12kaXQEFfkJhvwcxAX2QjD5EYz8Ab4BswDNZJP6O5P2fLFmkid5IdOrRdrhu5cpHLgGjjXxqwG2rXQgtbLJHClwN4FReHVwB6UPxn7fhp4ClRoTpqAV07nWeRvQ4JhLqN4NsX7ER4cK2xXlDzaYvsMvAQaFE1cS9B63gzZANnE21JbAHqDCno/cAfusZg54XMwEgAAAABJRU5ErkJggg==" alt="WhatsApp" width="24" height="24" />
 );
 
 
