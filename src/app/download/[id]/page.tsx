@@ -1,12 +1,13 @@
 
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Download, Search, Heart, Send, Bookmark } from 'lucide-react';
 import { notFound, useParams, useRouter } from 'next/navigation';
 import { PinCard } from '@/components/PinCard';
 import { useToast } from '@/components/ui/use-toast';
+import ShareDialog from '@/components/ShareDialog';
 
 
 // Define the structure of a Pin
@@ -50,6 +51,7 @@ export default function PinPage() {
   const [shareCount, setShareCount] = useState(0);
   const [isSaved, setIsSaved] = useState(false);
   const [saveCount, setSaveCount] = useState(0);
+  const [isShareModalOpen, setShareModalOpen] = useState(false);
   const { toast } = useToast();
 
 
@@ -101,20 +103,7 @@ export default function PinPage() {
   };
 
   const handleShareClick = () => {
-    const url = window.location.href;
-    navigator.clipboard.writeText(url).then(() => {
-      toast({
-        title: "Copied!",
-        description: "Link copied to clipboard.",
-      });
-    }).catch(err => {
-      console.error('Failed to copy: ', err);
-      toast({
-        variant: "destructive",
-        title: "Oops!",
-        description: "Failed to copy link.",
-      });
-    });
+    setShareModalOpen(true);
   };
 
   const handleSaveClick = () => {
@@ -178,93 +167,103 @@ export default function PinPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      <header className="sticky top-0 z-40 bg-white p-4 w-full border-b">
-        <div className="flex items-center gap-4 w-full max-w-7xl mx-auto">
-          <Link href="/" passHref>
-            <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
-              <img 
-                src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
-                alt="Pindown Logo" 
-                className="h-12 w-auto object-contain"
-                onError={(e: any) => {
-                  e.target.onerror = null; 
-                  e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pindown"
-                }}
-              />
-            </div>
-          </Link>
+    <>
+      {pin && (
+          <ShareDialog
+            isOpen={isShareModalOpen}
+            onOpenChange={setShareModalOpen}
+            pin={pin}
+            toast={toast}
+        />
+      )}
+      <div className="min-h-screen bg-white">
+        <header className="sticky top-0 z-40 bg-white p-4 w-full border-b">
+          <div className="flex items-center gap-4 w-full max-w-7xl mx-auto">
+            <Link href="/" passHref>
+              <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
+                <img 
+                  src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
+                  alt="Pindown Logo" 
+                  className="h-12 w-auto object-contain"
+                  onError={(e: any) => {
+                    e.target.onerror = null; 
+                    e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pindown"
+                  }}
+                />
+              </div>
+            </Link>
 
-          <form onSubmit={handleSearchSubmit} className="flex-1">
-            <div className="flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
-              <Search className="text-gray-500" size={20} />
-              <input 
-                type="text" 
-                placeholder="Search" 
-                className="bg-transparent border-none outline-none w-full text-base placeholder-gray-500 font-normal"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
-          </form>
-        </div>
-      </header>
+            <form onSubmit={handleSearchSubmit} className="flex-1">
+              <div className="flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
+                <Search className="text-gray-500" size={20} />
+                <input 
+                  type="text" 
+                  placeholder="Search" 
+                  className="bg-transparent border-none outline-none w-full text-base placeholder-gray-500 font-normal"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
+            </form>
+          </div>
+        </header>
 
-      <main className="w-full">
-        <div className="w-full max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden mt-8 mb-16">
-          <div className="grid grid-cols-1 md:grid-cols-2">
-            {/* Media Side */}
-            <div className="bg-black flex items-center justify-center max-h-[85vh] md:rounded-l-3xl">
-              <MediaElement />
-            </div>
+        <main className="w-full">
+          <div className="w-full max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden mt-8 mb-16">
+            <div className="grid grid-cols-1 md:grid-cols-2">
+              {/* Media Side */}
+              <div className="bg-black flex items-center justify-center max-h-[85vh] md:rounded-l-3xl">
+                <MediaElement />
+              </div>
 
-            {/* Content Side */}
-            <div className="p-8 flex flex-col justify-between">
-              <div>
-                <h1 className="text-3xl font-bold mb-2 break-words">{pin.title}</h1>
-                <p className="text-gray-600 mb-6">{pin.description}</p>
-                <div className="flex flex-wrap gap-2">
-                  {pin.tags.map((tag) => (
-                    <span key={tag} className="bg-gray-200 text-gray-700 px-3 py-1 rounded-full text-sm font-medium">
-                      {tag}
-                    </span>
-                  ))}
+              {/* Content Side */}
+              <div className="p-8 flex flex-col justify-between">
+                <div>
+                  <h1 className="text-3xl font-bold mb-2 break-words">{pin.title}</h1>
+                  <p className="text-gray-600 mb-6">{pin.description}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {pin.tags.map((tag) => (
+                      <span key={tag} className="bg-gray-200 text-gray-700 px-3 py-1 rounded-full text-sm font-medium">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                
+                <div className="mt-8 flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-gray-700">
+                        <div onClick={handleLikeClick} className="flex items-center gap-2 cursor-pointer hover:text-red-600">
+                            <Heart size={24} className={`${isLiked ? 'text-red-600 fill-red-600' : 'text-gray-700'}`} />
+                            <span className="font-semibold">{likeCount.toLocaleString()}</span>
+                        </div>
+                        <div onClick={handleSaveClick} className="flex items-center gap-2 cursor-pointer hover:text-blue-600">
+                            <Bookmark size={24} className={`${isSaved ? 'text-blue-600 fill-blue-600' : 'text-gray-700'}`} />
+                            <span className="font-semibold">{saveCount.toLocaleString()}</span>
+                        </div>
+                        <div onClick={handleShareClick} className="flex items-center gap-2 cursor-pointer hover:text-green-600">
+                            <Send size={24} />
+                            <span className="font-semibold">{shareCount.toLocaleString()}</span>
+                        </div>
+                    </div>
+                    <button onClick={handleDownload} className="bg-red-600 text-white font-bold py-3 px-5 rounded-full hover:bg-red-700 transition-colors">
+                        Download
+                    </button>
                 </div>
               </div>
-              
-              <div className="mt-8 flex items-center justify-between">
-                  <div className="flex items-center gap-4 text-gray-700">
-                      <div onClick={handleLikeClick} className="flex items-center gap-2 cursor-pointer hover:text-red-600">
-                          <Heart size={24} className={`${isLiked ? 'text-red-600 fill-red-600' : 'text-gray-700'}`} />
-                          <span className="font-semibold">{likeCount.toLocaleString()}</span>
-                      </div>
-                      <div onClick={handleSaveClick} className="flex items-center gap-2 cursor-pointer hover:text-blue-600">
-                          <Bookmark size={24} className={`${isSaved ? 'text-blue-600 fill-blue-600' : 'text-gray-700'}`} />
-                          <span className="font-semibold">{saveCount.toLocaleString()}</span>
-                      </div>
-                      <div onClick={handleShareClick} className="flex items-center gap-2 cursor-pointer hover:text-green-600">
-                          <Send size={24} />
-                          <span className="font-semibold">{shareCount.toLocaleString()}</span>
-                      </div>
-                  </div>
-                  <button onClick={handleDownload} className="bg-red-600 text-white font-bold py-3 px-5 rounded-full hover:bg-red-700 transition-colors">
-                      Download
-                  </button>
+            </div>
+          </div>
+          
+          {relatedPins.length > 0 && (
+            <div className="w-full px-4 pt-4 pb-12">
+              <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 max-w-7xl mx-auto">
+                {relatedPins.map((relatedPin) => (
+                  <PinCard key={relatedPin.id} pin={relatedPin} />
+                ))}
               </div>
             </div>
-          </div>
-        </div>
-        
-        {relatedPins.length > 0 && (
-          <div className="w-full px-4 pt-4 pb-12">
-            <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 max-w-7xl mx-auto">
-              {relatedPins.map((relatedPin) => (
-                <PinCard key={relatedPin.id} pin={relatedPin} />
-              ))}
-            </div>
-          </div>
-        )}
-      </main>
-    </div>
+          )}
+        </main>
+      </div>
+    </>
   );
 }
