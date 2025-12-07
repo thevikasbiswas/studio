@@ -200,6 +200,7 @@ export default function PinPage() {
         src={pin.imageUrl} 
         alt={pin.title}
         className="w-full h-full object-contain md:rounded-l-3xl"
+        onContextMenu={(e) => e.preventDefault()}
       />
     );
   };
