@@ -234,7 +234,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                 </div>
               </div>
             </div>
-            <DialogFooter className="p-6 border-t">
+            <DialogFooter className="p-6 border-t justify-end">
                 <Button 
                     type="submit" 
                     form="upload-dialog-form"
