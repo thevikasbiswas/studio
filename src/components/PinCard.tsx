@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -19,14 +20,8 @@ const formatNumber = (num: number): string => {
 
 export const PinCard = ({ pin }) => {
   const [hovered, setHovered] = useState(false);
-  const [viewCount, setViewCount] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  useEffect(() => {
-    // This is now just a fallback if viewCount is not in pin data
-    setViewCount(pin.viewCount || Math.floor(Math.random() * 1000000) + 10000);
-  }, [pin.viewCount]);
-  
   const handleMouseEnter = () => {
     setHovered(true);
     
@@ -92,7 +87,7 @@ export const PinCard = ({ pin }) => {
           <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3 flex flex-col justify-center items-center">
              <div className="flex items-center justify-center text-white font-semibold">
                 <Eye size={18} className="mr-2" />
-                <span>{formatNumber(viewCount)}</span>
+                <span>{formatNumber(pin.viewCount || 0)}</span>
              </div>
           </div>
         )}

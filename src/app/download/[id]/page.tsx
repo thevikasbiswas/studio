@@ -79,6 +79,15 @@ export default function PinPage() {
           return p.tags.some(tag => foundPin.tags.includes(tag));
         });
         setRelatedPins(related.slice(0, 10)); // Limit related pins for performance
+        
+        // Increment view count
+        const updatedPins = allPins.map(p => {
+            if (p.id === id) {
+                return { ...p, viewCount: (p.viewCount || 0) + 1 };
+            }
+            return p;
+        });
+        localStorage.setItem('userPins', JSON.stringify(updatedPins));
 
       }
       setLoading(false);

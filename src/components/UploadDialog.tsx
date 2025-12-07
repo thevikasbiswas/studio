@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { useState, useCallback, useEffect } from 'react';
@@ -95,7 +96,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                 tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
                 imageUrl: base64Preview,
                 mediaType: file.type.startsWith('video/') ? 'video' : 'image',
-                viewCount: Math.floor(Math.random() * 1000000) + 1000,
+                viewCount: 0,
             };
 
             const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
