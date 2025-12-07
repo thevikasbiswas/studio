@@ -25,6 +25,10 @@ export default function UploadPage() {
   const onDrop = useCallback((acceptedFiles: File[]) => {
     const selectedFile = acceptedFiles[0];
     if (selectedFile) {
+      const objectUrl = URL.createObjectURL(selectedFile);
+      setPreview(objectUrl);
+      setFile(selectedFile);
+
       if (selectedFile.type.startsWith('video/')) {
         const video = document.createElement('video');
         video.preload = 'metadata';
@@ -38,19 +42,10 @@ export default function UploadPage() {
             });
             setFile(null);
             setPreview(null);
-          } else {
-            setFile(selectedFile);
-            setPreview(URL.createObjectURL(selectedFile));
+            URL.revokeObjectURL(objectUrl); // Clean up the object URL
           }
         };
-        video.src = URL.createObjectURL(selectedFile);
-      } else {
-        setFile(selectedFile);
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          setPreview(e.target?.result as string);
-        };
-        reader.readAsDataURL(selectedFile);
+        video.src = objectUrl;
       }
     }
   }, [toast]);
@@ -108,6 +103,9 @@ export default function UploadPage() {
             });
         } finally {
             setIsUploading(false);
+            if(preview) {
+              URL.revokeObjectURL(preview);
+            }
         }
     }
   };
@@ -116,7 +114,7 @@ export default function UploadPage() {
     if (!preview) return null;
 
     if (file?.type.startsWith('video/')) {
-      return <video src={preview} controls muted className="w-full h-full object-contain rounded-lg" />;
+      return <video src={preview} controls autoPlay loop muted className="w-full h-full object-contain rounded-lg" />;
     }
     return <img src={preview} alt="Preview" className="w-full h-full object-contain rounded-lg" />;
   };
