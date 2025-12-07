@@ -85,7 +85,7 @@ export default function PinPage() {
 
   useEffect(() => {
     if (pin) {
-      document.title = `${pin.title} | Pindown.ai`;
+      document.title = `${pin.title} | Pindown`;
       // Set random counts on client side to avoid hydration mismatch
       setLikeCount(Math.floor(Math.random() * 5000) + 100);
       setShareCount(Math.floor(Math.random() * 1000) + 50);

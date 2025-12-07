@@ -68,7 +68,7 @@ export default function PinPage() {
 
   useEffect(() => {
     if (pin) {
-      document.title = `${pin.title} | Pindown.ai`;
+      document.title = `${pin.title} | Pindown`;
     }
   }, [pin]);
 

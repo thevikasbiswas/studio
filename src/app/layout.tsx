@@ -7,7 +7,7 @@ import { FirebaseClientProvider } from "@/firebase";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Pindown.ai",
+  title: "Pindown",
   description: "A Pinterest-like app.",
 };
 
