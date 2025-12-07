@@ -31,10 +31,14 @@ const WhatsAppIcon = () => (
         xmlns="http://www.w3.org/2000/svg" 
         width="28" 
         height="28" 
-        viewBox="0 0 24 24"
+        viewBox="0 0 24 24" 
+        fill="none" 
+        stroke="currentColor" 
+        strokeWidth="2" 
+        strokeLinecap="round" 
+        strokeLinejoin="round"
     >
-        <path fill="#25D366" d="M19.6 4.4A11.9 11.9 0 0 0 12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12h.01c4.2 0 7.9-2.1 10-5.4A11.9 11.9 0 0 0 19.6 4.4z"/>
-        <path fill="#FFF" d="m17.5 14.3c-.2-.1-1.2-.6-1.4-.7s-.4-.1-.5.1c-.2.2-.5.7-.7.8s-.3.2-.5.1a5.8 5.8 0 0 1-3.3-3c-.4-.7-.8-1.5-.9-1.8s0-.4.1-.5c.1-.1.3-.3.4-.4.1-.1.2-.2.3-.4.1-.2 0-.3 0-.5C11 7.4 9.6 4 9.4 3.5s-.3-.4-.5-.4h-.5c-.2 0-.4.1-.6.3s-.7.7-.7 1.7.7 2.8 1.7 4.1c1.2 1.5 2.6 3.2 5 4.3.6.3 1.1.4 1.5.4.7 0 1.2-.5 1.4-1 .2-.6.2-1.1.1-1.2s-.2-.2-.4-.3z"/>
+        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
     </svg>
 );
 
@@ -43,22 +47,31 @@ const FacebookIcon = () => (
         xmlns="http://www.w3.org/2000/svg" 
         width="28" 
         height="28" 
-        viewBox="0 0 24 24"
+        viewBox="0 0 24 24" 
+        fill="none" 
+        stroke="currentColor" 
+        strokeWidth="2" 
+        strokeLinecap="round" 
+        strokeLinejoin="round"
     >
-      <circle cx="12" cy="12" r="12" fill="#1877F2"/>
-      <path d="M13.59 21.5v-7.95h2.66l.4-3.1h-3.06V8.4c0-.9.25-1.51 1.54-1.51h1.64V4.13c-.28-.04-.84-.13-1.9-.13-1.93 0-3.25 1.18-3.25 3.34v2.29H7.5v3.1h2.13v7.95h4.05z" fill="#FFF"/>
+        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
     </svg>
 );
 
 const XIcon = () => (
-    <svg 
-        xmlns="http://www.w3.org/2000/svg" 
-        width="28" 
-        height="28" 
-        viewBox="0 0 24 24" 
-        fill="currentColor">
-        <rect width="24" height="24" rx="12" fill="#000000"/>
-        <path d="M16.99 7.707l-2.838 4.028 3.25 4.609h-3.018l-1.928-2.73-2.22 2.73H7l3.05-4.32-3.41-4.04h3.11l1.64 2.37 1.9-2.37h3.61zm-1.25 7.64h.69l-4.88-6.96h-.78l4.97 6.96z" fill="#FFFFFF"/>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
     </svg>
 )
 
