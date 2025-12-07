@@ -163,7 +163,7 @@ export default function PinPage() {
       </header>
 
       <main className="w-full">
-        <div className="w-full max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden mt-8">
+        <div className="w-full max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden mt-8 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-2">
             {/* Media Side */}
             <div className="bg-black flex items-center justify-center max-h-[85vh]">
@@ -210,7 +210,7 @@ export default function PinPage() {
         
         {relatedPins.length > 0 && (
           <div className="w-full px-4 pt-0 pb-12">
-            <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 max-w-7xl mx-auto mt-8">
+            <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 max-w-7xl mx-auto">
               {relatedPins.map((relatedPin) => (
                 <PinCard key={relatedPin.id} pin={relatedPin} />
               ))}
