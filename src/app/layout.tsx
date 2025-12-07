@@ -18,19 +18,19 @@ export default function RootLayout({
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const viewCountsReset = localStorage.getItem('viewCountsReset');
-      if (!viewCountsReset) {
+      // This will clear all pins from local storage.
+      // We'll use a flag to ensure it only runs once.
+      const storageCleared = localStorage.getItem('storageCleared');
+      if (!storageCleared) {
         try {
-          const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
-          const resetPins = existingPins.map(pin => ({
-            ...pin,
-            viewCount: 0,
-          }));
-          localStorage.setItem('userPins', JSON.stringify(resetPins));
-          localStorage.setItem('viewCountsReset', 'true');
-          console.log('All pin view counts have been reset to 0.');
+          localStorage.removeItem('userPins');
+          localStorage.removeItem('viewCountsReset'); // Also clear the old reset flag
+          localStorage.setItem('storageCleared', 'true');
+          console.log('Browser storage for pins has been cleared.');
+          // Optional: Force a reload to reflect changes immediately.
+          window.location.reload();
         } catch (error) {
-          console.error('Failed to reset pin view counts:', error);
+          console.error('Failed to clear browser storage:', error);
         }
       }
     }
