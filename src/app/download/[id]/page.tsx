@@ -96,9 +96,10 @@ export default function PinPage() {
   useEffect(() => {
     if (pin) {
       document.title = `${pin.title} | Pindown`;
-      setLikeCount(0);
-      setShareCount(0);
-      setSaveCount(0);
+      // Generate pseudo-random social counts for display
+      setLikeCount(Math.floor(Math.random() * 5000) + 100);
+      setShareCount(Math.floor(Math.random() * 1000) + 50);
+      setSaveCount(Math.floor(Math.random() * 2000) + 75);
     }
   }, [pin]);
 
