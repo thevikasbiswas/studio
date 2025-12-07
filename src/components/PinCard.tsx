@@ -90,7 +90,7 @@ export const PinCard = ({ pin }) => {
         {hovered && (
           <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3">
             <div className="flex justify-end">
-              <button package com.google.cloud.pso.pinpoint.screenshotter.service;
+              <button
                 className="bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-red-700 transition-colors shadow-lg"
                 onClick={handleDownload} 
                 title={`Download ${pin.mediaType === 'video' ? 'Video' : 'Image'}`}
