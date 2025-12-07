@@ -3,7 +3,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { Eye, Trash2 } from 'lucide-react';
+import { Eye, Trash2, Play } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import ConfirmationDialog from './ConfirmationDialog';
 
@@ -113,6 +113,12 @@ export const AdminPinCard = ({ pin, onPinDeleted }) => {
                 <MediaElement />
             </div>
         </Link>
+
+        {pin.mediaType === 'video' && !hovered && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/20 pointer-events-none">
+            <Play className="text-white h-8 w-8" fill="white" />
+          </div>
+        )}
         
         {hovered && (
           <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3 flex flex-col justify-center items-center">

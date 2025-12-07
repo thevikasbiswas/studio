@@ -4,7 +4,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { Eye } from 'lucide-react';
+import { Eye, Play } from 'lucide-react';
 
 const formatNumber = (num: number): string => {
   if (num >= 1000000) {
@@ -82,6 +82,12 @@ export const PinCard = ({ pin }) => {
         onMouseLeave={handleMouseLeave}
       >
         <MediaElement />
+
+        {pin.mediaType === 'video' && !hovered && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/20 pointer-events-none">
+            <Play className="text-white h-8 w-8" fill="white" />
+          </div>
+        )}
 
         {hovered && (
           <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3 flex flex-col justify-center items-center">
