@@ -12,6 +12,7 @@ import { PinCard } from '@/components/PinCard';
 import { useUser } from '@/firebase';
 import LoginModal from '@/components/LoginModal';
 import { Button } from '@/components/ui/button';
+import UploadDialog from '@/components/UploadDialog';
 
 const getInitialPins = () => {
     if (typeof window !== 'undefined') {
@@ -38,6 +39,7 @@ function HomePageContent() {
   const initialQuery = searchParams.get('q') || '';
   const { user, isUserLoading } = useUser();
   const [isLoginModalOpen, setLoginModalOpen] = useState(false);
+  const [isUploadModalOpen, setUploadModalOpen] = useState(false);
 
   const [allPins, setAllPins] = useState([]);
   const [pinsToDisplay, setPinsToDisplay] = useState([]);
@@ -49,7 +51,7 @@ function HomePageContent() {
   const pinsLoadedCount = useRef(0);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   
-  useEffect(() => {
+  const fetchPins = useCallback(() => {
     setInitialLoading(true);
     const pinsData = getInitialPins();
     setAllPins(pinsData);
@@ -59,6 +61,10 @@ function HomePageContent() {
     setHasMore(pinsData.length > INITIAL_LOAD_COUNT);
     setInitialLoading(false);
   }, []);
+
+  useEffect(() => {
+    fetchPins();
+  }, [fetchPins]);
 
 
   const loadMorePins = useCallback(() => {
@@ -126,6 +132,10 @@ function HomePageContent() {
     router.push(`/?q=${encodeURIComponent(searchQuery.trim())}`, { scroll: false });
   }
 
+  const handlePinUploaded = () => {
+    fetchPins(); // Refetch all pins
+  }
+
   const renderAuthButtons = () => {
     if (isUserLoading) {
       return <div className="w-24 h-12 flex items-center justify-center"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div></div>
@@ -147,6 +157,7 @@ function HomePageContent() {
   return (
     <>
       <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
+      <UploadDialog isOpen={isUploadModalOpen} onOpenChange={setUploadModalOpen} onPinUploaded={handlePinUploaded} />
       <div className="flex h-screen w-full bg-white font-sans text-gray-900 overflow-hidden">
         <main 
           className="flex-1 h-full overflow-y-auto" 
@@ -214,9 +225,7 @@ function HomePageContent() {
                     <div className="py-16 text-center text-gray-500">
                         <h2 className="text-2xl font-semibold mb-2">Your gallery is empty.</h2>
                         <p className="mb-4">Upload your first image or video to see it here.</p>
-                        <Link href="/upload" passHref>
-                            <Button className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">Upload media</Button>
-                        </Link>
+                        <Button onClick={() => setUploadModalOpen(true)} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">Upload media</Button>
                     </div>
                 )}
               </>
@@ -234,6 +243,13 @@ function HomePageContent() {
               </div>
             )}
           </div>
+
+          <Button
+            onClick={() => setUploadModalOpen(true)}
+            className="fixed bottom-6 right-6 w-16 h-16 bg-red-600 text-white rounded-full shadow-lg hover:bg-red-700 transition-colors flex items-center justify-center z-50"
+          >
+            <Plus size={32} />
+          </Button>
 
         </main>
       </div>
