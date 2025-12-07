@@ -79,7 +79,7 @@ export const PinCard = ({ pin }) => {
   };
 
   return (
-    <Link href={`/pin/${pin.id.split('-')[0]}`} passHref>
+    <Link href={`/download/${pin.id.split('-')[0]}`} passHref>
       <div 
         className="relative break-inside-avoid rounded-2xl overflow-hidden cursor-pointer group" 
         onMouseEnter={handleMouseEnter}
@@ -90,7 +90,7 @@ export const PinCard = ({ pin }) => {
         {hovered && (
           <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3">
             <div className="flex justify-end">
-              <button 
+              <button package com.google.cloud.pso.pinpoint.screenshotter.service;
                 className="bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-red-700 transition-colors shadow-lg"
                 onClick={handleDownload} 
                 title={`Download ${pin.mediaType === 'video' ? 'Video' : 'Image'}`}
