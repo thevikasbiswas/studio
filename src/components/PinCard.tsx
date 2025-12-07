@@ -1,17 +1,18 @@
 
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { Download } from 'lucide-react';
+import { Download, Eye } from 'lucide-react';
 
 export const PinCard = ({ pin }) => {
   const [hovered, setHovered] = useState(false);
-  const videoRef = useRef(null);
+  const [viewCount, setViewCount] = useState(0);
+  const videoRef = useRef<HTMLVideoElement>(null);
   
-  const handleDownload = (e) => {
-    e.preventDefault(); // Stop Link navigation
-    e.stopPropagation(); // Stop Link navigation
+  const handleDownload = (e: React.MouseEvent) => {
+    e.preventDefault(); 
+    e.stopPropagation(); 
 
     const fileExtension = pin.mediaType === 'video' ? '.mp4' : '.jpg';
     const filename = `${pin.title.replace(/\s+/g, '_')}${fileExtension}`;
@@ -23,15 +24,22 @@ export const PinCard = ({ pin }) => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-
-    console.log(`Download triggered for: ${filename}`);
   };
 
   const handleMouseEnter = () => {
     setHovered(true);
+
+    try {
+        const counts = JSON.parse(localStorage.getItem('pinViewCounts') || '{}');
+        const pinId = pin.id.split('-')[0];
+        setViewCount(counts[pinId] || 0);
+    } catch (error) {
+        console.error("Failed to read view counts from localStorage", error);
+    }
+    
     if (pin.mediaType === 'video' && videoRef.current) {
       setTimeout(() => {
-        videoRef.current.play().catch(error => {
+        videoRef.current?.play().catch(error => {
           if (error.name !== 'NotAllowedError') {
             console.error("Video playback error:", error);
           }
@@ -74,7 +82,7 @@ export const PinCard = ({ pin }) => {
             playsInline
             style={{ display: 'block' }}
             onError={(e) => {
-              console.error("Video loading failed:", e.target.error, e.target.src);
+              console.error("Video loading failed:", (e.target as HTMLVideoElement).error, (e.target as HTMLVideoElement).src);
             }}
           />
         </div>
@@ -102,7 +110,7 @@ export const PinCard = ({ pin }) => {
         <MediaElement />
 
         {hovered && (
-          <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3">
+          <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3 flex flex-col justify-between">
             <div className="flex justify-end">
               <button
                 className="bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-red-700 transition-colors shadow-lg"
@@ -112,6 +120,11 @@ export const PinCard = ({ pin }) => {
                 <Download size={20} />
               </button>
             </div>
+             <div className="flex items-center justify-center text-white font-semibold">
+                <Eye size={18} className="mr-2" />
+                <span>{viewCount.toLocaleString()}</span>
+             </div>
+             <div></div>
           </div>
         )}
       </div>
