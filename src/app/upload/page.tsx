@@ -37,43 +37,33 @@ export default function UploadPage() {
       const video = document.createElement('video');
       video.preload = 'metadata';
 
-      const handleCleanup = () => {
-        video.removeEventListener('loadedmetadata', handleMetadata);
-        video.removeEventListener('error', handleError);
-        URL.revokeObjectURL(objectUrl);
-      };
-
-      const handleMetadata = () => {
+      video.onloadedmetadata = () => {
         if (video.duration > 15) {
           toast({
             variant: 'destructive',
             title: 'Upload Error',
             description: 'Video is too long. Please upload a clip that is 15 seconds or less.',
           });
-          handleCleanup();
+          URL.revokeObjectURL(objectUrl); // Clean up immediately
           setFile(null);
           setPreview(null);
         } else {
           setFile(selectedFile);
           setPreview(objectUrl);
-           // We don't clean up here because objectUrl is needed for the preview state.
-           // It will be revoked on unmount or on the next file drop.
         }
+        // No need to remove listener, video element will be garbage collected
       };
 
-      const handleError = () => {
+      video.onerror = () => {
         toast({
             variant: 'destructive',
             title: 'Upload Error',
             description: 'Could not read video metadata. The file may be corrupt.',
         });
-        handleCleanup();
+        URL.revokeObjectURL(objectUrl);
         setFile(null);
         setPreview(null);
       };
-
-      video.addEventListener('loadedmetadata', handleMetadata);
-      video.addEventListener('error', handleError);
       
       video.src = objectUrl;
 
@@ -126,7 +116,27 @@ export default function UploadPage() {
             };
 
             const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
-            localStorage.setItem('userPins', JSON.stringify([newPin, ...existingPins]));
+            
+            try {
+              localStorage.setItem('userPins', JSON.stringify([newPin, ...existingPins]));
+            } catch (error: any) {
+              if (error.name === 'QuotaExceededError') {
+                toast({
+                  variant: "destructive",
+                  title: "Storage Limit Reached",
+                  description: "Browser storage is full. Please clear some space or use a smaller file.",
+                });
+              } else {
+                 toast({
+                  variant: "destructive",
+                  title: "Save Error",
+                  description: 'There was an error saving your pin. Please try again.',
+                });
+              }
+              setIsUploading(false);
+              return;
+            }
+
 
             toast({
               title: "Pin Published!",
@@ -260,3 +270,5 @@ export default function UploadPage() {
     </div>
   );
 }
+
+    
