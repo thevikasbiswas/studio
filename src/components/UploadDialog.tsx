@@ -170,12 +170,9 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-4xl p-0">
-          <DialogHeader className="p-6 border-b">
-              <DialogTitle className="text-xl font-bold">Create new Post</DialogTitle>
-          </DialogHeader>
+      <DialogContent className="max-w-4xl p-8">
           <form id="upload-dialog-form" onSubmit={handleSubmit}>
-            <div className="grid md:grid-cols-2 gap-8 p-8">
+            <div className="grid md:grid-cols-2 gap-8">
               <div className="flex flex-col space-y-4">
                 <div
                   {...getRootProps()}
@@ -200,7 +197,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                 </div>
               </div>
 
-              <div className="space-y-6 flex flex-col">
+              <div className="space-y-6 flex flex-col h-full">
                 <div>
                   <Input
                     id="dialog-title"
@@ -232,18 +229,19 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                     className="mt-2 text-base p-4 bg-gray-100 rounded-xl border-none placeholder:text-gray-500 focus:ring-2 focus:ring-red-400"
                   />
                 </div>
+                <div className="flex-grow"></div>
+                <div className="flex justify-end">
+                    <Button 
+                        type="submit" 
+                        form="upload-dialog-form"
+                        className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-5 rounded-full"
+                        disabled={isUploading || !file}
+                    >
+                        {isUploading ? 'Publishing...' : 'Publish'}
+                    </Button>
+                </div>
               </div>
             </div>
-            <DialogFooter className="p-6 border-t justify-end">
-                <Button 
-                    type="submit" 
-                    form="upload-dialog-form"
-                    className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-5 rounded-full"
-                    disabled={isUploading || !file}
-                >
-                    {isUploading ? 'Publishing...' : 'Publish'}
-                </Button>
-            </DialogFooter>
           </form>
       </DialogContent>
     </Dialog>
