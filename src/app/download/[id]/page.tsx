@@ -8,6 +8,9 @@ import { notFound, useParams, useRouter } from 'next/navigation';
 import { PinCard } from '@/components/PinCard';
 import { useToast } from '@/components/ui/use-toast';
 import ShareDialog from '@/components/ShareDialog';
+import { useUser } from '@/firebase';
+import LoginModal from '@/components/LoginModal';
+import { Button } from '@/components/ui/button';
 
 
 // Define the structure of a Pin
@@ -41,6 +44,7 @@ export default function PinPage() {
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
+  const { user, isUserLoading } = useUser();
 
   const [pin, setPin] = useState<Pin | null>(null);
   const [relatedPins, setRelatedPins] = useState<Pin[]>([]);
@@ -52,6 +56,7 @@ export default function PinPage() {
   const [isSaved, setIsSaved] = useState(false);
   const [saveCount, setSaveCount] = useState(0);
   const [isShareModalOpen, setShareModalOpen] = useState(false);
+  const [isLoginModalOpen, setLoginModalOpen] = useState(false);
   const { toast } = useToast();
 
 
@@ -130,6 +135,24 @@ export default function PinPage() {
     link.click();
     document.body.removeChild(link);
   };
+
+  const renderAuthButtons = () => {
+    if (isUserLoading) {
+      return <div className="w-24 h-12 flex items-center justify-center"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div></div>
+    }
+    if (user) {
+      return (
+        <Link href="/profile">
+          <img src={user.photoURL || 'https://placehold.co/48x48'} alt="User profile" className="w-12 h-12 rounded-full cursor-pointer" />
+        </Link>
+      );
+    }
+    return (
+      <Button onClick={() => setLoginModalOpen(true)} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
+        Join
+      </Button>
+    )
+  }
   
   if (loading) {
     return (
@@ -168,6 +191,7 @@ export default function PinPage() {
 
   return (
     <>
+      <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
       {pin && (
           <ShareDialog
             isOpen={isShareModalOpen}
@@ -205,6 +229,9 @@ export default function PinPage() {
                 />
               </div>
             </form>
+             <div className="flex items-center gap-4">
+                {renderAuthButtons()}
+              </div>
           </div>
         </header>
 
