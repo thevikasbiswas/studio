@@ -48,8 +48,8 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
             <DialogTitle className="text-2xl font-bold text-center">
               Welcome to Pindown
             </DialogTitle>
-            <DialogDescription className="text-center">
-              Find new ideas to try
+            <DialogDescription className="text-center px-4">
+              Download Free AI Images & Videos, 100% Royalty-Free AI Content for Commercial Use
             </DialogDescription>
           </DialogHeader>
         </div>
