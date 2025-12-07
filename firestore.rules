@@ -1,0 +1,134 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership model for all user-generated content.
+ * All data created by a user is nested under their unique user ID, making permissions clear and
+ * preventing cross-user data access. Public data, like user profiles and image galleries, is
+ * readable by anyone, but write access is strictly limited to the data owner.
+ *
+ * Data Structure: The data is organized hierarchically. Core user data is at `/users/{userId}`.
+ * All content owned by that user, such as images and collections, is stored in subcollections
+ * like `/users/{userId}/images/{imageId}`. A top-level `/followers` collection manages the social graph.
+ *
+ * Key Security Decisions:
+ * - User Listing Disabled: To prevent user enumeration and protect privacy, listing the entire `/users`
+ *   collection is explicitly disallowed.
+ * - Follower Graph Protection: The entire `/followers` collection is not listable to prevent scraping
+ *   of the social graph. Clients must query for specific follow relationships.
+ * - Public Read, Owner Write: User profiles, images, and collections are publicly viewable to support
+ *   a gallery-style application, but can only be modified or deleted by their owner.
+ *
+ * Denormalization for Authorization: The structure relies on path-based security. The `{userId}`
+ * wildcard in paths like `/users/{userId}/images/{imageId}` is the primary mechanism for authorization,
+ * eliminating the need for extra `get()` calls. For integrity, rules enforce that internal document
+ * fields (e.g., `image.userId`) always match the `userId` from the path.
+ *
+ * Structural Segregation: User-owned content (images, collections) is structurally segregated into
+ * subcollections under the user's primary document. This ensures that a user's private data cannot
+ * be accidentally exposed in a public collection.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --------------------------------------------------------------------------------
+    // Helper Functions
+    // --------------------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     * This is the foundation of the ownership model.
+     * @param userId The user ID to check against the request's auth UID.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Verifies ownership for an existing document. Used for update and delete operations
+     * to ensure the document exists before attempting a modification.
+     * @param userId The user ID to check for ownership.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    // --------------------------------------------------------------------------------
+    // Collection Rules
+    // --------------------------------------------------------------------------------
+
+    /**
+     * @description Manages user profile data. Profiles are public, but only the owner can manage their own document.
+     * @path /users/{userId}
+     * @allow (get) Any user, signed in or not, can view a user's profile.
+     * @allow (create) A new user can create their own profile document.
+     * @deny (list) Listing all users is forbidden to prevent user enumeration.
+     * @deny (update) An authenticated user `user_abc` cannot update the profile of `user_xyz`.
+     * @principle Enforces self-creation and owner-only writes for a user's root document.
+     */
+    match /users/{userId} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Controls access to images uploaded by users. Images are public to view but can only be managed by the uploader.
+     * @path /users/{userId}/images/{imageId}
+     * @allow (get) Any user can view a specific image.
+     * @allow (list) Any user can list all images belonging to a specific user.
+     * @allow (create) `user_abc` can create a new image document under their own path `/users/user_abc/images/`.
+     * @deny (delete) `user_abc` cannot delete an image belonging to `user_xyz`.
+     * @principle Restricts all write operations on a user's content to the user themselves.
+     */
+    match /users/{userId}/images/{imageId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Controls access to image collections created by users. Collections are public but can only be managed by their creator.
+     * @path /users/{userId}/collections/{collectionId}
+     * @allow (get) Any user can view a specific collection.
+     * @allow (list) Any user can list all collections belonging to a specific user.
+     * @allow (create) `user_abc` can create a new collection under their own path `/users/user_abc/collections/`.
+     * @deny (update) `user_abc` cannot update a collection belonging to `user_xyz`.
+     * @principle Restricts all write operations on a user's content to the user themselves.
+     */
+    match /users/{userId}/collections/{collectionId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages follower relationships. A user can only create or delete their own "follow" actions.
+     * @path /followers/{followerId}
+     * @allow (create) A signed-in user `user_abc` can create a document where the `followerId` field is `user_abc`.
+     * @allow (delete) A signed-in user `user_abc` can delete a document they created (where `resource.data.followerId` is `user_abc`).
+     * @deny (list) Listing the entire follower graph is forbidden.
+     * @deny (update) Relationships are immutable; they must be deleted and re-created.
+     * @deny (create) A user `user_abc` cannot create a follow relationship on behalf of `user_xyz`.
+     * @principle Enforces that actions (like following) can only be performed and undone by the actor.
+     */
+    match /followers/{followerId} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isSignedIn() && request.resource.data.followerId == request.auth.uid;
+      allow update: if false;
+      allow delete: if resource != null && request.auth.uid == resource.data.followerId;
+    }
+  }
+}

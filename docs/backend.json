@@ -1,0 +1,248 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the Pinxel Gallery application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user.",
+          "format": "uuid"
+        },
+        "username": {
+          "type": "string",
+          "description": "The username of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        },
+        "profileDescription": {
+          "type": "string",
+          "description": "A brief description of the user's profile."
+        },
+        "profilePictureUrl": {
+          "type": "string",
+          "description": "URL of the user's profile picture.",
+          "format": "uri"
+        },
+        "joinDate": {
+          "type": "string",
+          "description": "The date and time the user joined the platform.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email",
+        "joinDate"
+      ]
+    },
+    "Image": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Image",
+      "type": "object",
+      "description": "Represents an image uploaded to the Pinxel Gallery.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the image.",
+          "format": "uuid"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who uploaded the image. (Relationship: User 1:N Image)"
+        },
+        "uploadDate": {
+          "type": "string",
+          "description": "The date and time the image was uploaded.",
+          "format": "date-time"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the image.",
+          "format": "uri"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the image."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the image"
+        },
+        "tags": {
+          "type": "array",
+          "description": "Tags associated with the image.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "uploadDate",
+        "imageUrl",
+        "description",
+        "title"
+      ]
+    },
+    "Collection": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Collection",
+      "type": "object",
+      "description": "Represents a collection of images created by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the collection.",
+          "format": "uuid"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who created the collection. (Relationship: User 1:N Collection)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the collection."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the collection."
+        },
+        "imageIds": {
+          "type": "array",
+          "description": "References to Images within this collection. (Relationship: Collection N:N Image)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name"
+      ]
+    },
+    "Follower": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Follower",
+      "type": "object",
+      "description": "Represents the follower relationships between users.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the follower relationship.",
+          "format": "uuid"
+        },
+        "followerId": {
+          "type": "string",
+          "description": "Reference to the User who is following. (Relationship: User 1:N Follower as Follower)"
+        },
+        "followedId": {
+          "type": "string",
+          "description": "Reference to the User being followed. (Relationship: User 1:N Follower as Followed)"
+        },
+        "followDate": {
+          "type": "string",
+          "description": "The date and time the user started following.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "followerId",
+        "followedId",
+        "followDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. Path-based ownership ensures only the user can modify their own profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/images/{imageId}",
+        "definition": {
+          "entityName": "Image",
+          "schema": {
+            "$ref": "#/backend/entities/Image"
+          },
+          "description": "Stores images uploaded by users. Path-based ownership ensures only the user can manage their images.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "imageId",
+              "description": "The unique identifier of the image."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/collections/{collectionId}",
+        "definition": {
+          "entityName": "Collection",
+          "schema": {
+            "$ref": "#/backend/entities/Collection"
+          },
+          "description": "Stores collections of images created by users. Path-based ownership ensures only the user can manage their collections.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "collectionId",
+              "description": "The unique identifier of the collection."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/followers/{followerId}",
+        "definition": {
+          "entityName": "Follower",
+          "schema": {
+            "$ref": "#/backend/entities/Follower"
+          },
+          "description": "Stores follower relationships between users.  Allows querying followers and followed users.",
+          "params": [
+            {
+              "name": "followerId",
+              "description": "The unique identifier of the follower relationship."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support a Pexels-like application with a Pinterest-like interface, focusing on image uploads, search, user profiles, and personalized recommendations. The design prioritizes authorization independence, clarity, and scalability. Path-based ownership is used for user-specific data (images, collections), and follower relationships are modeled in a dedicated collection. This structure avoids `get()` calls in security rules by denormalizing relevant authorization data, ensuring atomic operations and simplified debugging. Structural segregation ensures that documents within a collection share the same security requirements. The chosen structure supports secure `list` operations (QAPs) by segregating data based on ownership and access control, and the use of a dedicated 'Follower' collection enables efficient management of follower relationships."
+  }
+}
