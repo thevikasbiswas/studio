@@ -38,15 +38,18 @@ function HomePageContent() {
   const [pinsToDisplay, setPinsToDisplay] = useState([]);
   const [pinsForInfiniteScroll, setPinsForInfiniteScroll] = useState([]);
 
+  const [initialLoading, setInitialLoading] = useState(true);
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const pinsLoadedCount = useRef(0);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   
   useEffect(() => {
+    setInitialLoading(true);
     const pinsData = getInitialPins();
     setAllPins(pinsData);
     setPinsForInfiniteScroll(pinsData);
+    setInitialLoading(false);
   }, []);
 
 
@@ -83,6 +86,8 @@ function HomePageContent() {
 
 
   useEffect(() => {
+    if (initialLoading) return;
+
     const performSearch = () => {
       if (searchQuery.trim() === '') {
         // Reset to initial infinite scroll state
@@ -105,7 +110,7 @@ function HomePageContent() {
     
     const debounceTimer = setTimeout(performSearch, 300);
     return () => clearTimeout(debounceTimer);
-  }, [searchQuery, allPins]);
+  }, [searchQuery, allPins, initialLoading]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -177,31 +182,39 @@ function HomePageContent() {
           </header>
 
           <div className="px-4 pt-8 pb-12">
-            <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4">
-              {pinsToDisplay.map((pin) => (
-                <div key={pin.id} className="mb-4 break-inside-avoid">
-                  <PinCard pin={pin} />
+            {initialLoading ? (
+               <div className="h-96 flex items-center justify-center">
+                  <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-red-600"></div>
                 </div>
-              ))}
-            </div>
-
-            {searchQuery && pinsToDisplay.length === 0 && (
-               <div className="py-8 text-center text-gray-500">
-                  No results found for &quot;{searchQuery}&quot;. Try a different keyword.
-               </div>
-            )}
-            
-            {!searchQuery && pinsToDisplay.length === 0 && allPins.length === 0 && (
-                <div className="py-16 text-center text-gray-500">
-                    <h2 className="text-2xl font-semibold mb-2">Your gallery is empty.</h2>
-                    <p className="mb-4">Upload your first image or video to see it here.</p>
-                    <Link href="/upload" passHref>
-                        <Button className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">Upload Pin</Button>
-                    </Link>
+            ) : (
+              <>
+                <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4">
+                  {pinsToDisplay.map((pin) => (
+                    <div key={pin.id} className="mb-4 break-inside-avoid">
+                      <PinCard pin={pin} />
+                    </div>
+                  ))}
                 </div>
+
+                {searchQuery && pinsToDisplay.length === 0 && (
+                  <div className="py-8 text-center text-gray-500">
+                      No results found for &quot;{searchQuery}&quot;. Try a different keyword.
+                  </div>
+                )}
+                
+                {!searchQuery && pinsToDisplay.length === 0 && allPins.length === 0 && (
+                    <div className="py-16 text-center text-gray-500">
+                        <h2 className="text-2xl font-semibold mb-2">Your gallery is empty.</h2>
+                        <p className="mb-4">Upload your first image or video to see it here.</p>
+                        <Link href="/upload" passHref>
+                            <Button className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">Upload Pin</Button>
+                        </Link>
+                    </div>
+                )}
+              </>
             )}
 
-            {loading && (
+            {loading && !initialLoading && (
               <div className="py-8 flex justify-center">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-4 border-red-600 border-t-transparent"></div>
               </div>
