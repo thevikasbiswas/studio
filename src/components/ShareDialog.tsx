@@ -46,8 +46,8 @@ const FacebookIcon = () => (
 const XIcon = () => (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
+      width="28"
+      height="28"
       viewBox="0 0 16 16"
       fill="currentColor"
     >
@@ -60,7 +60,7 @@ const ShareDialog: React.FC<ShareDialogProps> = ({ isOpen, onOpenChange, pin, to
   if (!pin) return null;
 
   const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/download/${pin.id}` : '';
-  const shareText = `Check out this pin: ${pin.title}`;
+  const shareText = `Check out this: ${pin.title}`;
 
   const shareOptions = [
     {
@@ -113,7 +113,7 @@ const ShareDialog: React.FC<ShareDialogProps> = ({ isOpen, onOpenChange, pin, to
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md p-0">
         <DialogHeader className="p-6 pb-2">
-          <DialogTitle className="text-xl font-bold text-center">Share this Pin</DialogTitle>
+          <DialogTitle className="text-xl font-bold text-center">Share this media</DialogTitle>
         </DialogHeader>
         <div className="p-6 pt-2">
           <div className="grid grid-cols-4 gap-4">
@@ -138,3 +138,5 @@ const ShareDialog: React.FC<ShareDialogProps> = ({ isOpen, onOpenChange, pin, to
 };
 
 export default ShareDialog;
+
+    
