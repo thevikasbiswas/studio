@@ -10,6 +10,9 @@ import {
 } from 'lucide-react';
 import MOCK_PINS_DATA from '@/lib/pins.json';
 import { PinCard } from '@/components/PinCard';
+import { useUser } from '@/firebase';
+import LoginModal from '@/components/LoginModal';
+import { Button } from '@/components/ui/button';
 
 const getInitialPins = () => {
     let allPins = [...MOCK_PINS_DATA];
@@ -44,6 +47,8 @@ function HomePageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const initialQuery = searchParams.get('q') || '';
+  const { user, isUserLoading } = useUser();
+  const [isLoginModalOpen, setLoginModalOpen] = useState(false);
 
   const [allPins, setAllPins] = useState([]);
   const [pinsToDisplay, setPinsToDisplay] = useState([]);
@@ -126,88 +131,111 @@ function HomePageContent() {
     router.push(`/?q=${encodeURIComponent(searchQuery.trim())}`, { scroll: false });
   }
 
-  return (
-    <div className="flex h-screen w-full bg-white font-sans text-gray-900 overflow-hidden">
-      
-      <main 
-        className="flex-1 h-full overflow-y-auto" 
-        onScroll={handleScroll}
-      >
-        
-        <header className="sticky top-0 z-40 bg-white p-4 border-b">
-          
-          <div className="flex items-center gap-4 w-full">
-            <Link href="/" passHref>
-              <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
-                <img 
-                  src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
-                  alt="Clipik Logo" 
-                  className="h-12 w-auto object-contain"
-                  onError={(e : any) => {
-                    e.target.onerror = null; 
-                    e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Clipik"
-                  }}
-                />
-              </div>
-            </Link>
-
-            <form onSubmit={handleSearchSubmit} className="flex-1">
-              <div className="flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
-                <Search className="text-gray-500" size={20} />
-                <input 
-                  type="text" 
-                  placeholder="Search" 
-                  className="bg-transparent border-none outline-none w-full text-base placeholder-gray-500 font-normal"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </div>
-            </form>
-            
-          </div>
-        </header>
-
-        <div className="px-4 pt-8 pb-12">
-          <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4">
-            {pinsToDisplay.map((pin) => (
-              <div key={pin.id} className="mb-4 break-inside-avoid">
-                <PinCard pin={pin} />
-              </div>
-            ))}
-          </div>
-
-          {searchQuery && pinsToDisplay.length === 0 && (
-             <div className="py-8 text-center text-gray-500">
-                No results found for &quot;{searchQuery}&quot;. Try a different keyword.
-             </div>
-          )}
-          
-          {loading && (
-            <div className="py-8 flex justify-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-4 border-red-600 border-t-transparent"></div>
-            </div>
-          )}
-          
-          {!hasMore && !searchQuery && pinsToDisplay.length > 0 && (
-            <div className="py-8 text-center text-gray-500 text-sm italic">
-              — You've reached the end of the Clipik feed. —
-            </div>
-          )}
-        </div>
-
-      </main>
-
-      <div className="fixed bottom-6 right-6 z-50">
-        <Link href="/upload" passHref>
-          <button 
-              className="w-14 h-14 bg-red-600 text-white shadow-xl rounded-full flex items-center justify-center hover:bg-red-700 transition-colors"
-              title="Upload Pin"
-          >
-            <Plus size={28} />
-          </button>
+  const renderAuthButtons = () => {
+    if (isUserLoading) {
+      return <div className="w-24 h-12 flex items-center justify-center"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div></div>
+    }
+    if (user) {
+      return (
+        <Link href="/profile">
+          <img src={user.photoURL || 'https://placehold.co/48x48'} alt="User profile" className="w-12 h-12 rounded-full cursor-pointer" />
         </Link>
+      );
+    }
+    return (
+      <Button onClick={() => setLoginModalOpen(true)} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
+        Join
+      </Button>
+    )
+  }
+
+  return (
+    <>
+      <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
+      <div className="flex h-screen w-full bg-white font-sans text-gray-900 overflow-hidden">
+        <main 
+          className="flex-1 h-full overflow-y-auto" 
+          onScroll={handleScroll}
+        >
+          
+          <header className="sticky top-0 z-40 bg-white p-4 border-b">
+            
+            <div className="flex items-center gap-4 w-full">
+              <Link href="/" passHref>
+                <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
+                  <img 
+                    src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
+                    alt="Clipik Logo" 
+                    className="h-12 w-auto object-contain"
+                    onError={(e : any) => {
+                      e.target.onerror = null; 
+                      e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Clipik"
+                    }}
+                  />
+                </div>
+              </Link>
+
+              <form onSubmit={handleSearchSubmit} className="flex-1">
+                <div className="flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
+                  <Search className="text-gray-500" size={20} />
+                  <input 
+                    type="text" 
+                    placeholder="Search" 
+                    className="bg-transparent border-none outline-none w-full text-base placeholder-gray-500 font-normal"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                </div>
+              </form>
+              
+              <div className="flex items-center gap-4">
+                {renderAuthButtons()}
+              </div>
+            </div>
+          </header>
+
+          <div className="px-4 pt-8 pb-12">
+            <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4">
+              {pinsToDisplay.map((pin) => (
+                <div key={pin.id} className="mb-4 break-inside-avoid">
+                  <PinCard pin={pin} />
+                </div>
+              ))}
+            </div>
+
+            {searchQuery && pinsToDisplay.length === 0 && (
+               <div className="py-8 text-center text-gray-500">
+                  No results found for &quot;{searchQuery}&quot;. Try a different keyword.
+               </div>
+            )}
+            
+            {loading && (
+              <div className="py-8 flex justify-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-4 border-red-600 border-t-transparent"></div>
+              </div>
+            )}
+            
+            {!hasMore && !searchQuery && pinsToDisplay.length > 0 && (
+              <div className="py-8 text-center text-gray-500 text-sm italic">
+                — You've reached the end of the Clipik feed. —
+              </div>
+            )}
+          </div>
+
+        </main>
+
+        <div className="fixed bottom-6 right-6 z-50">
+          <Link href="/upload" passHref>
+            <button 
+                className="w-14 h-14 bg-red-600 text-white shadow-xl rounded-full flex items-center justify-center hover:bg-red-700 transition-colors"
+                title="Upload Pin"
+            >
+              <Plus size={28} />
+            </button>
+          </Link>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
