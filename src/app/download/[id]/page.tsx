@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Download, MoreHorizontal, Search, Heart, Send, Bookmark } from 'lucide-react';
+import { Download, MoreHorizontal, Search, Heart, Send, Bookmark, Eye } from 'lucide-react';
 import { notFound, useParams, useRouter } from 'next/navigation';
 import MOCK_PINS_DATA from '@/lib/pins.json';
 import { PinCard } from '@/components/PinCard';
@@ -64,6 +64,7 @@ export default function PinPage() {
   const [likeCount, setLikeCount] = useState(0);
   const [shareCount, setShareCount] = useState(0);
   const [isSaved, setIsSaved] = useState(false);
+  const [viewCount, setViewCount] = useState(0);
   const { toast } = useToast();
 
 
@@ -74,6 +75,14 @@ export default function PinPage() {
 
       if (foundPin) {
         setPin(foundPin);
+
+        // Get view count from localStorage
+        try {
+            const counts = JSON.parse(localStorage.getItem('pinViewCounts') || '{}');
+            setViewCount(counts[foundPin.id.split('-')[0]] || 0);
+        } catch (error) {
+            console.error('Failed to read view counts from localStorage', error);
+        }
 
         // Find related pins
         const related = allPins.filter(p => {
@@ -238,6 +247,10 @@ export default function PinPage() {
                   </button>
                 </div>
                 <h1 className="text-3xl font-bold mb-2 break-words">{pin.title}</h1>
+                 <div className="flex items-center gap-2 text-gray-500 text-sm mb-4">
+                  <Eye size={18} />
+                  <span>{viewCount.toLocaleString()} views</span>
+                </div>
                 <p className="text-gray-600 mb-6">{pin.description}</p>
                 <div className="flex flex-wrap gap-2">
                   {pin.tags.map((tag) => (

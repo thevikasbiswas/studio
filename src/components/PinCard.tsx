@@ -47,6 +47,19 @@ export const PinCard = ({ pin }) => {
     }
   };
 
+  const handleCardClick = () => {
+    if (typeof window !== 'undefined') {
+        try {
+            const counts = JSON.parse(localStorage.getItem('pinViewCounts') || '{}');
+            const pinId = pin.id.split('-')[0];
+            counts[pinId] = (counts[pinId] || 0) + 1;
+            localStorage.setItem('pinViewCounts', JSON.stringify(counts));
+        } catch (error) {
+            console.error("Failed to update view counts in localStorage", error);
+        }
+    }
+  }
+
   const MediaElement = () => {
     if (pin.mediaType === 'video') {
       return (
@@ -84,6 +97,7 @@ export const PinCard = ({ pin }) => {
         className="relative break-inside-avoid rounded-2xl overflow-hidden cursor-pointer group" 
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
+        onClick={handleCardClick}
       >
         <MediaElement />
 
