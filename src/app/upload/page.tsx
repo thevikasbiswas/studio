@@ -127,7 +127,7 @@ export default function UploadPage() {
         <Link href="/" className="flex items-center gap-2">
             <img 
                 src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
-                alt="Clipik Logo" 
+                alt="Pindown Logo" 
                 className="h-10 w-auto object-contain"
             />
         </Link>

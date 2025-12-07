@@ -83,7 +83,7 @@ export default function PinPage() {
 
   useEffect(() => {
     if (pin) {
-      document.title = `${pin.title} | Clipik.ai`;
+      document.title = `${pin.title} | Pindown.ai`;
     }
   }, [pin]);
 
@@ -137,11 +137,11 @@ export default function PinPage() {
             <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
               <img 
                 src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
-                alt="Clipik Logo" 
+                alt="Pindown Logo" 
                 className="h-12 w-auto object-contain"
                 onError={(e: any) => {
                   e.target.onerror = null; 
-                  e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Clipik"
+                  e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pindown"
                 }}
               />
             </div>
