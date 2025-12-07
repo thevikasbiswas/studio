@@ -1,9 +1,9 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Download, MoreHorizontal, MessageCircle, Search, Heart, Send } from 'lucide-react';
+import { Download, MoreHorizontal, MessageCircle, Search, Heart, Send, Bookmark } from 'lucide-react';
 import { notFound, useParams, useRouter } from 'next/navigation';
 import MOCK_PINS_DATA from '@/lib/pins.json';
 import { PinCard } from '@/components/PinCard';
@@ -59,6 +59,8 @@ export default function PinPage() {
   const [relatedPins, setRelatedPins] = useState<Pin[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const commentInputRef = useRef<HTMLTextAreaElement>(null);
+
 
   useEffect(() => {
     if (id) {
@@ -109,6 +111,11 @@ export default function PinPage() {
     link.click();
     document.body.removeChild(link);
   };
+
+  const scrollToComment = () => {
+    commentInputRef.current?.focus();
+    commentInputRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }
   
   if (loading) {
     return (
@@ -216,14 +223,25 @@ export default function PinPage() {
                             <Heart size={24} />
                             <span className="font-semibold">1.2k</span>
                         </div>
+                        <div onClick={scrollToComment} className="flex items-center gap-2 cursor-pointer hover:text-blue-600">
+                            <MessageCircle size={24} />
+                            <span className="font-semibold">34</span>
+                        </div>
                         <div className="flex items-center gap-2 cursor-pointer">
                             <Send size={24} />
                             <span className="font-semibold">189</span>
                         </div>
                     </div>
-                    <button className="bg-gray-200 text-gray-800 font-bold py-3 px-5 rounded-full hover:bg-gray-300 transition-colors">
-                        Save
+                    <button className="p-2 hover:bg-gray-100 rounded-full">
+                      <Bookmark size={24} className="text-gray-700"/>
                     </button>
+                </div>
+                <div className="mt-6">
+                    <textarea 
+                      ref={commentInputRef}
+                      placeholder="Add a comment" 
+                      className="w-full bg-gray-100 border-none rounded-full py-3 px-5 focus:ring-2 focus:ring-red-400 outline-none transition"
+                    />
                 </div>
               </div>
             </div>
