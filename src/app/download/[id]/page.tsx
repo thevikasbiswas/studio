@@ -239,9 +239,9 @@ export default function PinPage() {
             <div className="p-8 flex flex-col justify-between">
               <div>
                 <div className="flex justify-between items-center mb-4">
-                  <div className="flex items-center gap-2 text-gray-500 text-sm">
-                    <Eye size={18} />
-                    <span>{viewCount.toLocaleString()} views</span>
+                  <div className="flex items-center gap-2 text-gray-700">
+                    <Eye size={24} />
+                    <span className="font-semibold">{viewCount.toLocaleString()}</span>
                   </div>
                   <button onClick={handleDownload} className="bg-red-600 text-white font-bold py-3 px-5 rounded-full hover:bg-red-700 transition-colors">
                     Download
