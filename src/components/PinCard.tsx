@@ -45,7 +45,7 @@ export const PinCard = ({ pin }) => {
   const MediaElement = () => {
     if (pin.mediaType === 'video') {
       return (
-        <div className={`w-full aspect-square flex items-center justify-center overflow-hidden`}>
+        <div className={`w-full flex items-center justify-center overflow-hidden`}>
           <video 
             ref={videoRef}
             src={pin.imageUrl} 
@@ -64,14 +64,12 @@ export const PinCard = ({ pin }) => {
     }
     
     return (
-       <div className="w-full aspect-square overflow-hidden">
         <img 
             src={pin.imageUrl} 
             alt={pin.title}
-            className={`w-full h-full object-cover`}
+            className={`w-full object-cover`}
             style={{ display: 'block' }}
         />
-       </div>
     );
   };
 
