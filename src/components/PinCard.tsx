@@ -3,29 +3,13 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { Download, Eye } from 'lucide-react';
+import { Eye } from 'lucide-react';
 
 export const PinCard = ({ pin }) => {
   const [hovered, setHovered] = useState(false);
   const [viewCount, setViewCount] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
   
-  const handleDownload = (e: React.MouseEvent) => {
-    e.preventDefault(); 
-    e.stopPropagation(); 
-
-    const fileExtension = pin.mediaType === 'video' ? '.mp4' : '.jpg';
-    const filename = `${pin.title.replace(/\s+/g, '_')}${fileExtension}`;
-
-    const link = document.createElement('a');
-    link.href = pin.imageUrl;
-    link.download = filename; 
-    
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
   const handleMouseEnter = () => {
     setHovered(true);
 
@@ -110,21 +94,11 @@ export const PinCard = ({ pin }) => {
         <MediaElement />
 
         {hovered && (
-          <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3 flex flex-col justify-between">
-            <div className="flex justify-end">
-              <button
-                className="bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-red-700 transition-colors shadow-lg"
-                onClick={handleDownload} 
-                title={`Download ${pin.mediaType === 'video' ? 'Video' : 'Image'}`}
-              >
-                <Download size={20} />
-              </button>
-            </div>
+          <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3 flex flex-col justify-center items-center">
              <div className="flex items-center justify-center text-white font-semibold">
                 <Eye size={18} className="mr-2" />
                 <span>{viewCount.toLocaleString()}</span>
              </div>
-             <div></div>
           </div>
         )}
       </div>
