@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Download, MoreHorizontal, Search, Heart, Send, Bookmark, Eye } from 'lucide-react';
+import { Download, Search, Heart, Send, Bookmark, Eye } from 'lucide-react';
 import { notFound, useParams, useRouter } from 'next/navigation';
 import MOCK_PINS_DATA from '@/lib/pins.json';
 import { PinCard } from '@/components/PinCard';
@@ -239,18 +239,15 @@ export default function PinPage() {
             <div className="p-8 flex flex-col justify-between">
               <div>
                 <div className="flex justify-between items-center mb-4">
-                  <div className="flex gap-2">
-                    <button className="p-2 hover:bg-gray-100 rounded-full"><MoreHorizontal size={20} /></button>
+                  <div className="flex items-center gap-2 text-gray-500 text-sm">
+                    <Eye size={18} />
+                    <span>{viewCount.toLocaleString()} views</span>
                   </div>
                   <button onClick={handleDownload} className="bg-red-600 text-white font-bold py-3 px-5 rounded-full hover:bg-red-700 transition-colors">
                     Download
                   </button>
                 </div>
                 <h1 className="text-3xl font-bold mb-2 break-words">{pin.title}</h1>
-                 <div className="flex items-center gap-2 text-gray-500 text-sm mb-4">
-                  <Eye size={18} />
-                  <span>{viewCount.toLocaleString()} views</span>
-                </div>
                 <p className="text-gray-600 mb-6">{pin.description}</p>
                 <div className="flex flex-wrap gap-2">
                   {pin.tags.map((tag) => (
