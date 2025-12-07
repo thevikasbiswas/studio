@@ -217,10 +217,6 @@ export default function PinPage() {
                             <span className="font-semibold">1.2k</span>
                         </div>
                         <div className="flex items-center gap-2 cursor-pointer">
-                            <MessageCircle size={24} />
-                            <span className="font-semibold">345</span>
-                        </div>
-                        <div className="flex items-center gap-2 cursor-pointer">
                             <Send size={24} />
                             <span className="font-semibold">189</span>
                         </div>
