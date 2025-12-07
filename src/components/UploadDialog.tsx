@@ -4,7 +4,7 @@
 
 import React, { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Upload, Link as LinkIcon } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -28,7 +28,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
   const [description, setDescription] = useState('');
   const [tags, setTags] = useState('');
   const [isUploading, setIsUploading] = useState(false);
-  const [imageUrl, setImageUrl] = useState('');
   const router = useRouter();
   const { toast } = useToast();
 
@@ -38,25 +37,21 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     setTitle('');
     setDescription('');
     setTags('');
-    setImageUrl('');
     setIsUploading(false);
   }, []);
 
-  const handleFile = useCallback((file: File) => {
-    if (!file) return;
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    const selectedFile = acceptedFiles[0];
+    if (!selectedFile) return;
 
     if (preview) {
       URL.revokeObjectURL(preview);
     }
     
-    const objectUrl = URL.createObjectURL(file);
-    setFile(file);
+    const objectUrl = URL.createObjectURL(selectedFile);
+    setFile(selectedFile);
     setPreview(objectUrl);
   }, [preview]);
-
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    handleFile(acceptedFiles[0]);
-  }, [handleFile]);
   
   useEffect(() => {
     return () => {
@@ -72,43 +67,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     multiple: false,
     noClick: !!preview, // Disable click if there is a preview
   });
-  
-    const handleFetchUrl = useCallback(async (url: string) => {
-        if (!url || !url.startsWith('http')) {
-            return;
-        }
-
-        setIsUploading(true);
-        try {
-            const response = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`);
-            if (!response.ok) throw new Error(`Fetch failed: ${response.status}`);
-            
-            const blob = await response.blob();
-            const fetchedFile = new File([blob], "downloaded-media", { type: blob.type });
-            handleFile(fetchedFile);
-        } catch (error) {
-            console.error('Failed to fetch image from URL:', error);
-            toast({
-                variant: 'destructive',
-                title: 'Fetch Failed',
-                description: 'Could not fetch media from the URL.',
-            });
-        } finally {
-            setIsUploading(false);
-        }
-    }, [handleFile, toast]);
-
-    useEffect(() => {
-        const handler = setTimeout(() => {
-            if (imageUrl) {
-                handleFetchUrl(imageUrl);
-            }
-        }, 500); // Debounce for 500ms
-
-        return () => {
-            clearTimeout(handler);
-        };
-    }, [imageUrl, handleFetchUrl]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -216,7 +174,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
               <div className="flex flex-col space-y-4">
                 <div
                   {...getRootProps()}
-                  className={`relative flex flex-col items-center justify-center p-4 border-2 border-dashed rounded-2xl h-full min-h-[450px] text-center bg-gray-50
+                  className={`flex flex-col items-center justify-center p-4 border-2 border-dashed rounded-2xl h-full min-h-[450px] text-center bg-gray-50
                     ${isDragActive ? 'border-red-500' : 'border-gray-300'}
                     ${preview ? 'p-0 border-none' : ''}
                     ${!preview ? 'cursor-pointer' : ''}
@@ -226,34 +184,14 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                   {preview ? (
                     renderPreview()
                   ) : (
-                    <div className="flex flex-col items-center justify-center h-full w-full">
-                      <div className="flex flex-col items-center gap-4 text-gray-600">
-                        <div className="flex items-center justify-center w-14 h-14 bg-gray-200 rounded-full">
-                            {isUploading ? (
-                                <div className="animate-spin rounded-full h-7 w-7 border-b-2 border-red-600"></div>
-                            ) : (
-                                <Upload className="h-7 w-7" />
-                            )}
-                        </div>
-                        <p className="font-semibold text-lg">{isUploading ? 'Fetching...' : 'Choose a file or drag and drop it'}</p>
-                        <p className="text-sm text-gray-500 px-6">
-                          We recommend using high-quality .jpg files less than 20MB or .mp4 files.
-                        </p>
+                    <div className="flex flex-col items-center gap-4 text-gray-600">
+                      <div className="flex items-center justify-center w-14 h-14 bg-gray-200 rounded-full">
+                        <Upload className="h-7 w-7" />
                       </div>
-                       <div className="absolute bottom-6 w-full px-6">
-                        <div className="relative">
-                            <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-                            <Input
-                                type="text"
-                                placeholder="Paste image or video link"
-                                value={imageUrl}
-                                onChange={(e) => setImageUrl(e.target.value)}
-                                onClick={(e) => e.stopPropagation()}
-                                className="w-full pl-10 pr-4 bg-gray-200 border-none placeholder:text-gray-500 rounded-full"
-                                disabled={isUploading}
-                            />
-                        </div>
-                    </div>
+                      <p className="font-semibold text-lg">Choose a file or drag and drop it here</p>
+                      <p className="text-sm text-gray-500 px-6">
+                        We recommend using high-quality .jpg files less than 20MB or .mp4 files.
+                      </p>
                     </div>
                   )}
                 </div>
