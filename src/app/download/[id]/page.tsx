@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Download, MoreHorizontal, MessageCircle, Search } from 'lucide-react';
+import { Download, MoreHorizontal, MessageCircle, Search, Heart, Send } from 'lucide-react';
 import { notFound, useParams, useRouter } from 'next/navigation';
 import MOCK_PINS_DATA from '@/lib/pins.json';
 import { PinCard } from '@/components/PinCard';
@@ -210,14 +210,24 @@ export default function PinPage() {
               </div>
               
               <div className="mt-8">
-                <h2 className="text-xl font-semibold mb-4">Comments</h2>
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 bg-gray-300 rounded-full flex-shrink-0 flex items-center justify-center">
-                    <MessageCircle size={24} className="text-gray-600" />
-                  </div>
-                  <div className="flex-1">
-                     <p className="text-gray-500 text-sm">No comments yet. Be the first to share your thoughts!</p>
-                  </div>
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-6 text-gray-700">
+                        <div className="flex items-center gap-2 cursor-pointer hover:text-red-600">
+                            <Heart size={24} />
+                            <span className="font-semibold">1.2k</span>
+                        </div>
+                        <div className="flex items-center gap-2 cursor-pointer">
+                            <MessageCircle size={24} />
+                            <span className="font-semibold">345</span>
+                        </div>
+                        <div className="flex items-center gap-2 cursor-pointer">
+                            <Send size={24} />
+                            <span className="font-semibold">189</span>
+                        </div>
+                    </div>
+                    <button className="bg-gray-200 text-gray-800 font-bold py-3 px-5 rounded-full hover:bg-gray-300 transition-colors">
+                        Save
+                    </button>
                 </div>
               </div>
             </div>
@@ -226,6 +236,7 @@ export default function PinPage() {
         
         {relatedPins.length > 0 && (
           <div className="w-full px-4 pt-0 pb-12">
+            <h2 className="text-2xl font-bold text-center mb-8">More like this</h2>
             <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 max-w-7xl mx-auto">
               {relatedPins.map((relatedPin) => (
                 <PinCard key={relatedPin.id} pin={relatedPin} />
