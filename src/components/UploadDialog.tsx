@@ -171,16 +171,8 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-4xl p-0">
-          <DialogHeader className="flex flex-row items-center justify-between p-6 border-b">
+          <DialogHeader className="p-6 border-b">
               <DialogTitle className="text-xl font-bold">Create new Post</DialogTitle>
-               <Button 
-                    type="submit" 
-                    form="upload-dialog-form"
-                    className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-5 rounded-full"
-                    disabled={isUploading || !file}
-                >
-                    {isUploading ? 'Publishing...' : 'Publish'}
-                </Button>
           </DialogHeader>
           <form id="upload-dialog-form" onSubmit={handleSubmit}>
             <div className="grid md:grid-cols-2 gap-8 p-8">
@@ -242,6 +234,16 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                 </div>
               </div>
             </div>
+            <DialogFooter className="p-6 border-t">
+                <Button 
+                    type="submit" 
+                    form="upload-dialog-form"
+                    className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-5 rounded-full"
+                    disabled={isUploading || !file}
+                >
+                    {isUploading ? 'Publishing...' : 'Publish'}
+                </Button>
+            </DialogFooter>
           </form>
       </DialogContent>
     </Dialog>
