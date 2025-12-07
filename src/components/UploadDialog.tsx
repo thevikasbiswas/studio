@@ -61,6 +61,32 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     };
   }, [preview]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handlePaste = (event: ClipboardEvent) => {
+      const items = event.clipboardData?.items;
+      if (!items) return;
+
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.startsWith('image/')) {
+          const file = items[i].getAsFile();
+          if (file) {
+            onDrop([file]);
+            event.preventDefault();
+            break;
+          }
+        }
+      }
+    };
+
+    window.addEventListener('paste', handlePaste);
+
+    return () => {
+      window.removeEventListener('paste', handlePaste);
+    };
+  }, [isOpen, onDrop]);
+
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept: { 'image/*': [], 'video/*': [] },
@@ -188,7 +214,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                       <div className="flex items-center justify-center w-14 h-14 bg-gray-200 rounded-full">
                         <Upload className="h-7 w-7" />
                       </div>
-                      <p className="font-semibold text-lg">Choose a file or drag and drop it here</p>
+                      <p className="font-semibold text-lg">Choose a file, paste an image, or drag and drop it here</p>
                       <p className="text-sm text-gray-500 px-6">
                         We recommend using high-quality .jpg files less than 20MB or .mp4 files.
                       </p>
