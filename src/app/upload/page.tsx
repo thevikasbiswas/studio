@@ -24,31 +24,40 @@ export default function UploadPage() {
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     const selectedFile = acceptedFiles[0];
-    if (selectedFile) {
-      const objectUrl = URL.createObjectURL(selectedFile);
-      setPreview(objectUrl);
-      setFile(selectedFile);
+    if (!selectedFile) return;
 
-      if (selectedFile.type.startsWith('video/')) {
-        const video = document.createElement('video');
-        video.preload = 'metadata';
-        video.onloadedmetadata = () => {
-          // Now that we have the metadata, we can check duration
-          if (video.duration > 15) {
-            toast({
-              variant: 'destructive',
-              title: 'Upload Error',
-              description: 'Video is too long. Please upload a clip that is 15 seconds or less.',
-            });
-            setFile(null);
-            setPreview(null);
-            URL.revokeObjectURL(objectUrl);
-          }
-        };
-        video.src = objectUrl;
-      }
+    // Revoke previous URL if it exists
+    if (preview) {
+      URL.revokeObjectURL(preview);
     }
-  }, [toast]);
+    
+    const objectUrl = URL.createObjectURL(selectedFile);
+    
+    if (selectedFile.type.startsWith('video/')) {
+      const video = document.createElement('video');
+      video.preload = 'metadata';
+      video.onloadedmetadata = () => {
+        window.URL.revokeObjectURL(video.src); // Clean up the blob URL
+        if (video.duration > 15) {
+          toast({
+            variant: 'destructive',
+            title: 'Upload Error',
+            description: 'Video is too long. Please upload a clip that is 15 seconds or less.',
+          });
+          URL.revokeObjectURL(objectUrl);
+          setFile(null);
+          setPreview(null);
+        } else {
+          setFile(selectedFile);
+          setPreview(objectUrl);
+        }
+      };
+      video.src = objectUrl;
+    } else {
+      setFile(selectedFile);
+      setPreview(objectUrl);
+    }
+  }, [toast, preview]);
   
   // Clean up the object URL when the component unmounts
   useEffect(() => {
