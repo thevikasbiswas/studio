@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -97,10 +96,9 @@ export default function PinPage() {
   useEffect(() => {
     if (pin) {
       document.title = `${pin.title} | Pindown`;
-      // Set random counts on client side to avoid hydration mismatch
-      setLikeCount(Math.floor(Math.random() * 5000) + 100);
-      setShareCount(Math.floor(Math.random() * 1000) + 50);
-      setSaveCount(Math.floor(Math.random() * 2000) + 70);
+      setLikeCount(0);
+      setShareCount(0);
+      setSaveCount(0);
     }
   }, [pin]);
 
@@ -331,3 +329,5 @@ export default function PinPage() {
     </>
   );
 }
+
+    
