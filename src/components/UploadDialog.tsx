@@ -70,7 +70,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     onDrop,
     accept: { 'image/*': [], 'video/*': [] },
     multiple: false,
-    noClick: !!imageUrl,
+    noClick: !!preview, // Disable click if there is a preview
   });
   
   const handleFetchUrl = async () => {
@@ -85,7 +85,8 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 
     setIsUploading(true);
     try {
-      const response = await fetch(imageUrl);
+      // Use a CORS proxy if direct fetch fails
+      const response = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(imageUrl)}`);
       if (!response.ok) {
         throw new Error(`Failed to fetch image. Status: ${response.status}`);
       }
@@ -220,7 +221,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                   {preview ? (
                     renderPreview()
                   ) : (
-                    <div className="flex flex-col items-center justify-center h-full">
+                    <div className="flex flex-col items-center justify-center h-full w-full">
                       <div className="flex flex-col items-center gap-4 text-gray-600">
                         <div className="flex items-center justify-center w-14 h-14 bg-gray-200 rounded-full">
                           <Upload className="h-7 w-7" />
@@ -248,9 +249,9 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                                     handleFetchUrl();
                                 }} 
                                 className="absolute right-1 top-1/2 -translate-y-1/2 h-8 px-4 rounded-full bg-red-600 hover:bg-red-700 text-white"
-                                disabled={isUploading}
+                                disabled={isUploading || !imageUrl}
                             >
-                                Fetch
+                                {isUploading ? 'Fetching...' : 'Fetch'}
                             </Button>
                         </div>
                     </div>
