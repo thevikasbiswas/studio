@@ -49,6 +49,9 @@ function HomePageContent() {
     const pinsData = getInitialPins();
     setAllPins(pinsData);
     setPinsForInfiniteScroll(pinsData);
+    setPinsToDisplay(pinsData.slice(0, INITIAL_LOAD_COUNT));
+    pinsLoadedCount.current = INITIAL_LOAD_COUNT;
+    setHasMore(pinsData.length > INITIAL_LOAD_COUNT);
     setInitialLoading(false);
   }, []);
 
@@ -228,17 +231,6 @@ function HomePageContent() {
           </div>
 
         </main>
-
-        <div className="fixed bottom-6 right-6 z-50">
-          <Link href="/upload" passHref>
-            <button 
-                className="w-14 h-14 bg-red-600 text-white shadow-xl rounded-full flex items-center justify-center hover:bg-red-700 transition-colors"
-                title="Upload Pin"
-            >
-              <Plus size={28} />
-            </button>
-          </Link>
-        </div>
       </div>
     </>
   );
