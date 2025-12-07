@@ -23,8 +23,8 @@ export const PinCard = ({ pin }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    // Generate a random view count starting from 10k on component mount
-    setViewCount(Math.floor(Math.random() * 20000000) + 10000);
+    // Generate a random view count starting from 10k on component mount, capped at 1M
+    setViewCount(Math.floor(Math.random() * 1000000) + 10000);
   }, []);
   
   const handleMouseEnter = () => {
