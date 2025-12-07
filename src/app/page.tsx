@@ -210,7 +210,7 @@ function HomePageContent() {
                         <h2 className="text-2xl font-semibold mb-2">Your gallery is empty.</h2>
                         <p className="mb-4">Upload your first image or video to see it here.</p>
                         <Link href="/upload" passHref>
-                            <Button className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">Upload Pin</Button>
+                            <Button className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">Upload media</Button>
                         </Link>
                     </div>
                 )}
