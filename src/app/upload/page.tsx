@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Upload } from 'lucide-react';
@@ -33,7 +33,7 @@ export default function UploadPage() {
         const video = document.createElement('video');
         video.preload = 'metadata';
         video.onloadedmetadata = () => {
-          window.URL.revokeObjectURL(video.src);
+          // Now that we have the metadata, we can check duration
           if (video.duration > 15) {
             toast({
               variant: 'destructive',
@@ -42,13 +42,22 @@ export default function UploadPage() {
             });
             setFile(null);
             setPreview(null);
-            URL.revokeObjectURL(objectUrl); // Clean up the object URL
+            URL.revokeObjectURL(objectUrl);
           }
         };
         video.src = objectUrl;
       }
     }
   }, [toast]);
+  
+  // Clean up the object URL when the component unmounts
+  useEffect(() => {
+    return () => {
+      if (preview) {
+        URL.revokeObjectURL(preview);
+      }
+    };
+  }, [preview]);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -58,7 +67,7 @@ export default function UploadPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file || !preview) {
+    if (!file) {
       toast({
         variant: 'destructive',
         title: 'Upload Error',
@@ -103,9 +112,6 @@ export default function UploadPage() {
             });
         } finally {
             setIsUploading(false);
-            if(preview) {
-              URL.revokeObjectURL(preview);
-            }
         }
     }
   };
