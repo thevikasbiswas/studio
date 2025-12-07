@@ -233,7 +233,7 @@ export default function PinPage() {
               </div>
               
               <div className="mt-8 flex items-center justify-between">
-                  <div className="flex items-center gap-6 text-gray-700">
+                  <div className="flex items-center gap-4 text-gray-700">
                       <div onClick={handleLikeClick} className="flex items-center gap-2 cursor-pointer hover:text-red-600">
                           <Heart size={24} className={`${isLiked ? 'text-red-600 fill-red-600' : 'text-gray-700'}`} />
                           <span className="font-semibold">{likeCount.toLocaleString()}</span>
