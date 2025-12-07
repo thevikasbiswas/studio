@@ -62,6 +62,7 @@ export default function PinPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isLiked, setIsLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(1200);
+  const [isSaved, setIsSaved] = useState(false);
   const { toast } = useToast();
 
 
@@ -123,6 +124,10 @@ export default function PinPage() {
         description: "Failed to copy link.",
       });
     });
+  };
+
+  const handleSaveClick = () => {
+    setIsSaved(!isSaved);
   };
 
   const handleDownload = (e: React.MouseEvent) => {
@@ -247,13 +252,13 @@ export default function PinPage() {
                             <Heart size={24} className={`${isLiked ? 'text-red-600 fill-red-600' : 'text-gray-700'}`} />
                             <span className="font-semibold">{likeCount.toLocaleString()}</span>
                         </div>
-                        <div onClick={handleShareClick} className="flex items-center gap-2 cursor-pointer">
+                        <div onClick={handleShareClick} className="flex items-center gap-2 cursor-pointer hover:text-green-600">
                             <Send size={24} />
                             <span className="font-semibold">189</span>
                         </div>
                     </div>
-                    <div className="flex items-center gap-2 cursor-pointer">
-                        <Bookmark size={24} />
+                    <div onClick={handleSaveClick} className="flex items-center gap-2 cursor-pointer">
+                        <Bookmark size={24} className={`${isSaved ? 'text-blue-600 fill-blue-600' : 'text-gray-700'}`} />
                     </div>
                 </div>
               </div>
