@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Download, Search, Heart, Send, Bookmark, Trash2 } from 'lucide-react';
+import { Download, Search, Heart, Send, Bookmark } from 'lucide-react';
 import { notFound, useParams, useRouter } from 'next/navigation';
 import { PinCard } from '@/components/PinCard';
 import { useToast } from '@/components/ui/use-toast';
@@ -53,10 +53,7 @@ export default function PinPage() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [isLiked, setIsLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(0);
-  const [shareCount, setShareCount] = useState(0);
   const [isSaved, setIsSaved] = useState(false);
-  const [saveCount, setSaveCount] = useState(0);
   const [isShareModalOpen, setShareModalOpen] = useState(false);
   const [isLoginModalOpen, setLoginModalOpen] = useState(false);
   const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -107,11 +104,6 @@ export default function PinPage() {
   };
 
   const handleLikeClick = () => {
-    if (isLiked) {
-      setLikeCount(likeCount - 1);
-    } else {
-      setLikeCount(likeCount + 1);
-    }
     setIsLiked(!isLiked);
   };
 
@@ -120,11 +112,6 @@ export default function PinPage() {
   };
 
   const handleSaveClick = () => {
-    if (isSaved) {
-      setSaveCount(saveCount - 1);
-    } else {
-      setSaveCount(saveCount + 1);
-    }
     setIsSaved(!isSaved);
   };
 
@@ -290,15 +277,12 @@ export default function PinPage() {
                     <div className="flex items-center gap-6 text-gray-700">
                         <div onClick={handleLikeClick} className="flex items-center gap-2 cursor-pointer hover:text-red-600">
                             <Heart size={28} className={`${isLiked ? 'text-red-600 fill-red-600' : 'text-gray-700'}`} />
-                            <span className="font-semibold">{likeCount.toLocaleString()}</span>
                         </div>
                         <div onClick={handleSaveClick} className="flex items-center gap-2 cursor-pointer hover:text-blue-600">
                             <Bookmark size={28} className={`${isSaved ? 'text-blue-600 fill-blue-600' : 'text-gray-700'}`} />
-                            <span className="font-semibold">{saveCount.toLocaleString()}</span>
                         </div>
                         <div onClick={handleShareClick} className="flex items-center gap-2 cursor-pointer hover:text-green-600">
                             <Send size={28} />
-                            <span className="font-semibold">{shareCount.toLocaleString()}</span>
                         </div>
                     </div>
                     <button onClick={handleDownload} className="bg-red-600 text-white font-bold py-3 px-5 rounded-full hover:bg-red-700 transition-colors">
@@ -311,6 +295,7 @@ export default function PinPage() {
           
           {relatedPins.length > 0 && (
             <div className="w-full px-4 pt-4 pb-12">
+              <h2 className="text-2xl font-bold text-center mb-8">Related Pins</h2>
               <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 max-w-7xl mx-auto">
                 {relatedPins.map((relatedPin) => (
                   <PinCard key={relatedPin.id} pin={relatedPin} />
