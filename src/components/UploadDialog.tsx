@@ -73,37 +73,42 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     noClick: !!preview, // Disable click if there is a preview
   });
   
-  const handleFetchUrl = async () => {
-    if (!imageUrl) {
-      toast({
-        variant: 'destructive',
-        title: 'No URL Provided',
-        description: 'Please paste a URL to fetch an image.',
-      });
-      return;
-    }
+    const handleFetchUrl = useCallback(async (url: string) => {
+        if (!url || !url.startsWith('http')) {
+            return;
+        }
 
-    setIsUploading(true);
-    try {
-      // Use a CORS proxy if direct fetch fails
-      const response = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(imageUrl)}`);
-      if (!response.ok) {
-        throw new Error(`Failed to fetch image. Status: ${response.status}`);
-      }
-      const blob = await response.blob();
-      const fetchedFile = new File([blob], title || "downloaded-media", { type: blob.type });
-      handleFile(fetchedFile);
-    } catch (error) {
-      console.error('Failed to fetch image from URL:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Fetch Failed',
-        description: 'Could not fetch the image from the provided URL. Please check the link and try again.',
-      });
-    } finally {
-      setIsUploading(false);
-    }
-  };
+        setIsUploading(true);
+        try {
+            const response = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`);
+            if (!response.ok) throw new Error(`Fetch failed: ${response.status}`);
+            
+            const blob = await response.blob();
+            const fetchedFile = new File([blob], "downloaded-media", { type: blob.type });
+            handleFile(fetchedFile);
+        } catch (error) {
+            console.error('Failed to fetch image from URL:', error);
+            toast({
+                variant: 'destructive',
+                title: 'Fetch Failed',
+                description: 'Could not fetch media from the URL.',
+            });
+        } finally {
+            setIsUploading(false);
+        }
+    }, [handleFile, toast]);
+
+    useEffect(() => {
+        const handler = setTimeout(() => {
+            if (imageUrl) {
+                handleFetchUrl(imageUrl);
+            }
+        }, 500); // Debounce for 500ms
+
+        return () => {
+            clearTimeout(handler);
+        };
+    }, [imageUrl, handleFetchUrl]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -224,9 +229,13 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                     <div className="flex flex-col items-center justify-center h-full w-full">
                       <div className="flex flex-col items-center gap-4 text-gray-600">
                         <div className="flex items-center justify-center w-14 h-14 bg-gray-200 rounded-full">
-                          <Upload className="h-7 w-7" />
+                            {isUploading ? (
+                                <div className="animate-spin rounded-full h-7 w-7 border-b-2 border-red-600"></div>
+                            ) : (
+                                <Upload className="h-7 w-7" />
+                            )}
                         </div>
-                        <p className="font-semibold text-lg">Choose a file or drag and drop it here</p>
+                        <p className="font-semibold text-lg">{isUploading ? 'Fetching...' : 'Choose a file or drag and drop it'}</p>
                         <p className="text-sm text-gray-500 px-6">
                           We recommend using high-quality .jpg files less than 20MB or .mp4 files.
                         </p>
@@ -240,19 +249,9 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                                 value={imageUrl}
                                 onChange={(e) => setImageUrl(e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
-                                className="w-full pl-10 pr-20 bg-gray-200 border-none placeholder:text-gray-500 rounded-full"
+                                className="w-full pl-10 pr-4 bg-gray-200 border-none placeholder:text-gray-500 rounded-full"
+                                disabled={isUploading}
                             />
-                            <Button 
-                                type="button" 
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleFetchUrl();
-                                }} 
-                                className="absolute right-1 top-1/2 -translate-y-1/2 h-8 px-4 rounded-full bg-red-600 hover:bg-red-700 text-white"
-                                disabled={isUploading || !imageUrl}
-                            >
-                                {isUploading ? 'Fetching...' : 'Fetch'}
-                            </Button>
                         </div>
                     </div>
                     </div>
