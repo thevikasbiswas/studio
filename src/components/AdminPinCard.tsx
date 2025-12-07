@@ -115,7 +115,7 @@ export const AdminPinCard = ({ pin, onPinDeleted }) => {
         </Link>
         
         {hovered && (
-          <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3 flex flex-col justify-between items-start">
+          <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3 flex flex-col justify-center items-center">
             <button
               onClick={handleDeleteClick}
               className="absolute top-2 right-2 p-2 bg-black/50 hover:bg-red-600 rounded-full text-white transition-colors"
@@ -123,8 +123,8 @@ export const AdminPinCard = ({ pin, onPinDeleted }) => {
             >
               <Trash2 size={16} />
             </button>
-             <div className="absolute bottom-2 left-2 flex items-center justify-center text-white font-semibold bg-black/50 px-2 py-1 rounded-full">
-                <Eye size={16} className="mr-1.5" />
+             <div className="flex items-center justify-center text-white font-semibold">
+                <Eye size={18} className="mr-2" />
                 <span>{formatNumber(pin.viewCount || 0)}</span>
              </div>
           </div>
