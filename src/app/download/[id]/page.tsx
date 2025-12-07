@@ -93,6 +93,22 @@ export default function PinPage() {
       router.push(`/?q=${encodeURIComponent(searchQuery.trim())}`);
     }
   };
+
+  const handleDownload = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (!pin) return;
+
+    const fileExtension = pin.mediaType === 'video' ? '.mp4' : '.jpg';
+    const filename = `${pin.title.replace(/\s+/g, '_')}${fileExtension}`;
+
+    const link = document.createElement('a');
+    link.href = pin.imageUrl;
+    link.download = filename; 
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
   
   if (loading) {
     return (
@@ -176,10 +192,10 @@ export default function PinPage() {
                 <div className="flex justify-between items-center mb-4">
                   <div className="flex gap-2">
                     <button className="p-2 hover:bg-gray-100 rounded-full"><MoreHorizontal size={20} /></button>
-                    <button className="p-2 hover:bg-gray-100 rounded-full"><Download size={20} /></button>
+                    <button onClick={handleDownload} className="p-2 hover:bg-gray-100 rounded-full"><Download size={20} /></button>
                   </div>
-                  <button className="bg-red-600 text-white font-bold py-3 px-5 rounded-full hover:bg-red-700 transition-colors">
-                    Save
+                  <button onClick={handleDownload} className="bg-red-600 text-white font-bold py-3 px-5 rounded-full hover:bg-red-700 transition-colors">
+                    Download
                   </button>
                 </div>
                 <h1 className="text-3xl font-bold mb-2 break-words">{pin.title}</h1>
