@@ -115,7 +115,7 @@ export const AdminPinCard = ({ pin, onPinDeleted }) => {
         </Link>
 
         {pin.mediaType === 'video' && (
-           <div className="absolute top-2 right-2 bg-black/50 rounded-full p-1 pointer-events-none">
+           <div className="absolute top-2 left-2 bg-black/50 rounded-full p-1 pointer-events-none">
             <Play className="text-white h-4 w-4" fill="white" />
           </div>
         )}
