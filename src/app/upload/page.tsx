@@ -32,46 +32,9 @@ export default function UploadPage() {
     }
     
     const objectUrl = URL.createObjectURL(selectedFile);
-    
-    if (selectedFile.type.startsWith('video/')) {
-      const video = document.createElement('video');
-      video.preload = 'metadata';
-
-      video.onloadedmetadata = () => {
-        if (video.duration > 15) {
-          toast({
-            variant: 'destructive',
-            title: 'Upload Error',
-            description: 'Video is too long. Please upload a clip that is 15 seconds or less.',
-          });
-          URL.revokeObjectURL(objectUrl); // Clean up immediately
-          setFile(null);
-          setPreview(null);
-        } else {
-          setFile(selectedFile);
-          setPreview(objectUrl);
-        }
-        // No need to remove listener, video element will be garbage collected
-      };
-
-      video.onerror = () => {
-        toast({
-            variant: 'destructive',
-            title: 'Upload Error',
-            description: 'Could not read video metadata. The file may be corrupt.',
-        });
-        URL.revokeObjectURL(objectUrl);
-        setFile(null);
-        setPreview(null);
-      };
-      
-      video.src = objectUrl;
-
-    } else { // It's an image
-      setFile(selectedFile);
-      setPreview(objectUrl);
-    }
-  }, [toast, preview]);
+    setFile(selectedFile);
+    setPreview(objectUrl);
+  }, [preview]);
   
   // Clean up the object URL when the component unmounts
   useEffect(() => {
@@ -270,5 +233,3 @@ export default function UploadPage() {
     </div>
   );
 }
-
-    
