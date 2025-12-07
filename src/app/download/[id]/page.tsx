@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Download, MoreHorizontal, Search, Heart, Send, Bookmark } from 'lucide-react';
 import { notFound, useParams, useRouter } from 'next/navigation';
@@ -59,6 +59,8 @@ export default function PinPage() {
   const [relatedPins, setRelatedPins] = useState<Pin[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isLiked, setIsLiked] = useState(false);
+  const [likeCount, setLikeCount] = useState(1200);
 
 
   useEffect(() => {
@@ -93,6 +95,15 @@ export default function PinPage() {
     if (searchQuery.trim()) {
       router.push(`/?q=${encodeURIComponent(searchQuery.trim())}`);
     }
+  };
+
+  const handleLikeClick = () => {
+    if (isLiked) {
+      setLikeCount(likeCount - 1);
+    } else {
+      setLikeCount(likeCount + 1);
+    }
+    setIsLiked(!isLiked);
   };
 
   const handleDownload = (e: React.MouseEvent) => {
@@ -213,18 +224,17 @@ export default function PinPage() {
               <div className="mt-8">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-6 text-gray-700">
-                        <div className="flex items-center gap-2 cursor-pointer hover:text-red-600">
-                            <Heart size={24} />
-                            <span className="font-semibold">1.2k</span>
+                        <div onClick={handleLikeClick} className="flex items-center gap-2 cursor-pointer hover:text-red-600">
+                            <Heart size={24} className={`${isLiked ? 'text-red-600 fill-red-600' : 'text-gray-700'}`} />
+                            <span className="font-semibold">{likeCount.toLocaleString()}</span>
                         </div>
                         <div className="flex items-center gap-2 cursor-pointer">
                             <Send size={24} />
                             <span className="font-semibold">189</span>
                         </div>
-                        <div className="flex items-center gap-2 cursor-pointer">
-                            <Bookmark size={24} />
-                            <span className="font-semibold">450</span>
-                        </div>
+                    </div>
+                    <div className="flex items-center gap-2 cursor-pointer">
+                        <Bookmark size={24} />
                     </div>
                 </div>
               </div>
