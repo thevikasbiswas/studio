@@ -109,7 +109,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl grid-rows-[auto,1fr,auto] p-0 max-h-[90vh]">
+      <DialogContent className="sm:max-w-xl grid-rows-[auto,1fr,auto] p-0 max-h-[90vh]">
         <DialogHeader className="p-6 pb-4">
           <DialogTitle className="text-2xl font-bold">Settings</DialogTitle>
           <DialogDescription>
@@ -130,7 +130,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
                           <Label htmlFor="logo" className="font-medium">Logo</Label>
                           <div
                               {...getLogoRootProps()}
-                              className="mt-1 flex justify-center items-center p-6 border-2 border-gray-300 border-dashed rounded-xl cursor-pointer hover:border-red-400 transition bg-gray-50 h-24"
+                              className="mt-1 flex justify-center items-center p-6 border-2 border-gray-300 border-dashed rounded-xl cursor-pointer hover:border-red-400 transition bg-gray-50 aspect-video"
                               >
                               <input {...getLogoInputProps()} />
                               {logo ? (
@@ -144,7 +144,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
                           </div>
                       </div>
                       {/* Favicon Upload */}
-                      <div className="space-y-2">
+                      <div className="space-y-2 ml-4">
                           <Label htmlFor="favicon" className="font-medium">Favicon</Label>
                           <div className="flex items-center gap-4">
                               <div
