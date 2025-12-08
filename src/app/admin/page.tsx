@@ -11,7 +11,8 @@ import {
   Image,
   Video,
   MoreVertical,
-  LogOut
+  LogOut,
+  BarChart
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -26,6 +27,7 @@ import UploadDialog from '@/components/UploadDialog';
 import { slugify } from '@/lib/utils';
 import AdminAuth from '@/components/AdminAuth';
 import ManagerDialog from '@/components/ManagerDialog';
+import InsightDialog from '@/components/InsightDialog';
 
 
 const getInitialPins = () => {
@@ -58,6 +60,7 @@ function AdminPageContent() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isUploadModalOpen, setUploadModalOpen] = useState(false);
   const [isManagerModalOpen, setManagerModalOpen] = useState(false);
+  const [isInsightModalOpen, setInsightModalOpen] = useState(false);
   const [pinToEdit, setPinToEdit] = useState(null);
 
   const [allPins, setAllPins] = useState([]);
@@ -231,13 +234,17 @@ function AdminPageContent() {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={() => setInsightModalOpen(true)}>
+              <BarChart className="mr-2 h-4 w-4" />
+              <span>Insight</span>
+          </DropdownMenuItem>
           {userRole === 'superadmin' && (
             <DropdownMenuItem onSelect={() => setManagerModalOpen(true)}>
               <Sparkles className="mr-2 h-4 w-4" />
               <span>Managers</span>
             </DropdownMenuItem>
           )}
-          {userRole === 'superadmin' && <DropdownMenuSeparator />}
+          <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={handleSignOut}>
             <LogOut className="mr-2 h-4 w-4" />
             <span>Sign Out</span>
@@ -263,6 +270,11 @@ function AdminPageContent() {
       <ManagerDialog 
         isOpen={isManagerModalOpen}
         onOpenChange={setManagerModalOpen}
+      />
+      <InsightDialog
+        isOpen={isInsightModalOpen}
+        onOpenChange={setInsightModalOpen}
+        pins={allPins}
       />
       <div className="flex h-screen w-full bg-white font-sans text-gray-900 overflow-hidden">
         <main 
