@@ -57,7 +57,7 @@ const getInitialPins = () => {
 type SearchSortFilter = 'new' | 'top';
 type SearchTypeFilter = 'image' | 'video';
 
-type InsightSortFilter = 'views' | 'likes' | 'shares' | 'downloads';
+type InsightSortFilter = 'views' | 'likes' | 'shares' | 'downloads' | 'newest';
 type InsightTypeFilter = 'all' | 'image' | 'video';
 
 
@@ -79,7 +79,7 @@ function AdminPageContent() {
   const [activeSearchFilters, setActiveSearchFilters] = useState<{ sort: SearchSortFilter | null, type: SearchTypeFilter | null }>({ sort: null, type: null });
 
   const [isFilterView, setIsFilterView] = useState(false);
-  const [activeFilterSort, setActiveFilterSort] = useState<InsightSortFilter>('views');
+  const [activeFilterSort, setActiveFilterSort] = useState<InsightSortFilter>('newest');
   const [activeFilterType, setActiveFilterType] = useState<InsightTypeFilter>('all');
   
   const [userRole, setUserRole] = useState<string | null>(null);
@@ -130,12 +130,29 @@ function AdminPageContent() {
     let processedPins = [...allPins];
 
     if (isFilterView) {
-        // Filter by type
+        // Filter by type first
         if (activeFilterType !== 'all') {
             processedPins = processedPins.filter(p => p.mediaType === activeFilterType);
         }
-        // Sort results
-        processedPins.sort((a, b) => (b[activeFilterSort] || 0) - (a[activeFilterSort] || 0));
+        
+        // Then sort results
+        switch(activeFilterSort) {
+            case 'views':
+                processedPins.sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
+                break;
+            case 'likes':
+                processedPins.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+                break;
+            case 'shares':
+                processedPins.sort((a, b) => (b.shares || 0) - (a.shares || 0));
+                break;
+            case 'downloads':
+                processedPins.sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
+                break;
+            case 'newest':
+                 processedPins.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
+                 break;
+        }
 
     } else if (searchQuery.trim()) {
         const lowerCaseQuery = searchQuery.toLowerCase();
@@ -193,6 +210,11 @@ function AdminPageContent() {
     }
     setSearchQuery(newQuery);
   }
+
+  const handleFilterTypeClick = (type: 'image' | 'video') => {
+    setActiveFilterType(prev => (prev === type ? 'all' : type));
+  };
+
 
   const renderAuthButtons = () => {
     return (
@@ -328,15 +350,14 @@ function AdminPageContent() {
             
             {isFilterView && (
               <div className="flex items-center justify-center flex-wrap gap-4 mt-4">
+                <Button variant={activeFilterSort === 'newest' ? 'default' : 'secondary'} onClick={() => setActiveFilterSort('newest')} className="rounded-md h-9 px-4 flex items-center gap-2"><Sparkles size={16}/>Newest</Button>
                 <Button variant={activeFilterSort === 'views' ? 'default' : 'secondary'} onClick={() => setActiveFilterSort('views')} className="rounded-md h-9 px-4 flex items-center gap-2"><Eye size={16}/>Most Viewed</Button>
                 <Button variant={activeFilterSort === 'likes' ? 'default' : 'secondary'} onClick={() => setActiveFilterSort('likes')} className="rounded-md h-9 px-4 flex items-center gap-2"><Heart size={16}/>Most Liked</Button>
                 <Button variant={activeFilterSort === 'shares' ? 'default' : 'secondary'} onClick={() => setActiveFilterSort('shares')} className="rounded-md h-9 px-4 flex items-center gap-2"><Send size={16}/>Most Shared</Button>
                 <Button variant={activeFilterSort === 'downloads' ? 'default' : 'secondary'} onClick={() => setActiveFilterSort('downloads')} className="rounded-md h-9 px-4 flex items-center gap-2"><ArrowDownToLine size={16}/>Most Downloaded</Button>
-                
                 <div className="h-6 w-px bg-gray-300 mx-2"></div>
-                
-                <Button variant={activeFilterType === 'image' ? 'default' : 'secondary'} onClick={() => setActiveFilterType(activeFilterType === 'image' ? 'all' : 'image')} className="rounded-md h-9 px-4 flex items-center gap-2"><Image size={16}/>Image</Button>
-                <Button variant={activeFilterType === 'video' ? 'default' : 'secondary'} onClick={() => setActiveFilterType(activeFilterType === 'video' ? 'all' : 'video')} className="rounded-md h-9 px-4 flex items-center gap-2"><Video size={16}/>Video</Button>
+                <Button variant={activeFilterType === 'image' ? 'default' : 'secondary'} onClick={() => handleFilterTypeClick('image')} className="rounded-md h-9 px-4 flex items-center gap-2"><Image size={16}/>Image</Button>
+                <Button variant={activeFilterType === 'video' ? 'default' : 'secondary'} onClick={() => handleFilterTypeClick('video')} className="rounded-md h-9 px-4 flex items-center gap-2"><Video size={16}/>Video</Button>
               </div>
             )}
           </header>
@@ -388,3 +409,5 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
+
+    
