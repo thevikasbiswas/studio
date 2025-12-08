@@ -76,6 +76,12 @@ export default function PinPage() {
   const [siteLogo, setSiteLogo] = useState("https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png");
   const [siteTitle, setSiteTitle] = useState("Pindown");
 
+  // Search Suggestions State
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [searchableTerms, setSearchableTerms] = useState<string[]>([]);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+
 
   useEffect(() => {
      const settings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
@@ -121,15 +127,53 @@ export default function PinPage() {
             hasIncrementedView.current = true; // Mark as incremented for this page load
         }
         setLoading(false);
+
+        // For search suggestions
+        const terms = new Set<string>();
+        getAllPins().forEach(pin => {
+          terms.add(pin.title.toLowerCase());
+          pin.tags.forEach(tag => terms.add(tag.toLowerCase()));
+        });
+        setSearchableTerms(Array.from(terms));
     }
+     const handleClickOutside = (event: MouseEvent) => {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+
   }, [slug]);
 
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
+      setShowSuggestions(false);
       router.push(`/?q=${encodeURIComponent(searchQuery.trim())}`);
     }
+  };
+
+   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const query = e.target.value;
+    setSearchQuery(query);
+
+    if (query.trim()) {
+      const newSuggestions = searchableTerms
+        .filter(term => term.includes(query.toLowerCase()))
+        .slice(0, 5); // Limit suggestions
+      setSuggestions(newSuggestions);
+      setShowSuggestions(newSuggestions.length > 0);
+    } else {
+      setShowSuggestions(false);
+    }
+  };
+
+  const handleSuggestionClick = (suggestion: string) => {
+    setSearchQuery(suggestion);
+    setShowSuggestions(false);
+    router.push(`/?q=${encodeURIComponent(suggestion)}`);
   };
 
   const updatePinInStorage = (pinId: string, updates: Partial<Pin>) => {
@@ -296,17 +340,33 @@ export default function PinPage() {
               </div>
             </Link>
 
-            <form onSubmit={handleSearchSubmit} className="flex-1">
-              <div className="flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
+            <form onSubmit={handleSearchSubmit} className="flex-1" ref={searchContainerRef}>
+              <div className="relative flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
                 <Search className="text-gray-500" size={20} />
                 <input 
                   type="text" 
                   placeholder="Search" 
                   className="bg-transparent border-none outline-none w-full text-base placeholder-gray-500 font-normal"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={handleSearchChange}
+                  onFocus={() => setShowSuggestions(suggestions.length > 0 && searchQuery.length > 0)}
                 />
               </div>
+              {showSuggestions && (
+                <div className="absolute mt-2 w-full max-w-lg lg:max-w-xl xl:max-w-2xl bg-white rounded-lg shadow-lg border z-50">
+                  <ul>
+                    {suggestions.map((s, index) => (
+                      <li 
+                        key={index} 
+                        className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                        onClick={() => handleSuggestionClick(s)}
+                      >
+                        {s}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </form>
              <div className="flex items-center gap-4">
                 {renderAuthButtons()}
@@ -389,3 +449,5 @@ export default function PinPage() {
     </>
   );
 }
+
+    
