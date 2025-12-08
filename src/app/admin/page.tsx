@@ -127,58 +127,48 @@ function AdminPageContent() {
   useEffect(() => {
     if (initialLoading || !isAuthenticated) return;
 
-    const performFilterAndSort = () => {
-        let processedPins = [...allPins];
+    let processedPins = [...allPins];
 
-        // Mode 1: Filter View
-        if (isFilterView) {
-            // Filter by type
-            if (activeFilterType !== 'all') {
-                processedPins = processedPins.filter(p => p.mediaType === activeFilterType);
-            }
-            // Sort results
-            processedPins.sort((a, b) => (b[activeFilterSort] || 0) - (a[activeFilterSort] || 0));
-
-        // Mode 2: Search View
-        } else if (searchQuery.trim()) {
-            const lowerCaseQuery = searchQuery.toLowerCase();
-            processedPins = processedPins.filter(pin => {
-                const titleMatch = pin.title.toLowerCase().includes(lowerCaseQuery);
-                const descriptionMatch = pin.description.toLowerCase().includes(lowerCaseQuery);
-                const tagsMatch = pin.tags.some(tag => tag.toLowerCase().includes(lowerCaseQuery));
-                return titleMatch || descriptionMatch || tagsMatch;
-            });
-            
-            // Apply search-specific filters
-            if (activeSearchFilters.type) {
-                processedPins = processedPins.filter(p => p.mediaType === activeSearchFilters.type);
-            }
-            if (activeSearchFilters.sort) {
-                switch(activeSearchFilters.sort) {
-                    case 'new':
-                        processedPins.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
-                        break;
-                    case 'top':
-                        processedPins.sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
-                        break;
-                }
-            }
-        // Mode 3: Default View (Newest first)
-        } else {
-             processedPins.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
+    if (isFilterView) {
+        // Filter by type
+        if (activeFilterType !== 'all') {
+            processedPins = processedPins.filter(p => p.mediaType === activeFilterType);
         }
+        // Sort results
+        processedPins.sort((a, b) => (b[activeFilterSort] || 0) - (a[activeFilterSort] || 0));
 
-        setPinsToDisplay(processedPins);
-    };
+    } else if (searchQuery.trim()) {
+        const lowerCaseQuery = searchQuery.toLowerCase();
+        processedPins = processedPins.filter(pin => {
+            const titleMatch = pin.title.toLowerCase().includes(lowerCaseQuery);
+            const descriptionMatch = pin.description.toLowerCase().includes(lowerCaseQuery);
+            const tagsMatch = pin.tags.some(tag => tag.toLowerCase().includes(lowerCaseQuery));
+            return titleMatch || descriptionMatch || tagsMatch;
+        });
+        
+        if (activeSearchFilters.type) {
+            processedPins = processedPins.filter(p => p.mediaType === activeSearchFilters.type);
+        }
+        if (activeSearchFilters.sort) {
+            switch(activeSearchFilters.sort) {
+                case 'new':
+                    processedPins.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
+                    break;
+                case 'top':
+                    processedPins.sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
+                    break;
+            }
+        }
+    } else {
+         processedPins.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
+    }
 
-    const debounceTimer = setTimeout(performFilterAndSort, 200);
-    return () => clearTimeout(debounceTimer);
+    setPinsToDisplay(processedPins);
 
   }, [searchQuery, allPins, initialLoading, isAuthenticated, activeSearchFilters, isFilterView, activeFilterSort, activeFilterType]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsFilterView(false);
     router.push(`/admin?q=${encodeURIComponent(searchQuery.trim())}`, { scroll: false });
   }
 
@@ -198,7 +188,6 @@ function AdminPageContent() {
   
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newQuery = e.target.value;
-    // If user starts typing, exit insight view
     if (newQuery.trim() !== '' && isFilterView) {
       setIsFilterView(false);
     }
@@ -300,7 +289,6 @@ function AdminPageContent() {
               </div>
             </div>
             
-            {/* Search Filters */}
             {searchQuery && !isFilterView && (
               <div className="flex items-center justify-center gap-4 mt-4">
                 <Button 
@@ -338,7 +326,6 @@ function AdminPageContent() {
               </div>
             )}
             
-            {/* Insight Filters */}
             {isFilterView && (
               <div className="flex items-center justify-center flex-wrap gap-4 mt-4">
                 <Button variant={activeFilterSort === 'views' ? 'default' : 'secondary'} onClick={() => setActiveFilterSort('views')} className="rounded-md h-9 px-4 flex items-center gap-2"><Eye size={16}/>Most Viewed</Button>
@@ -348,9 +335,8 @@ function AdminPageContent() {
                 
                 <div className="h-6 w-px bg-gray-300 mx-2"></div>
                 
-                <Button variant={activeFilterType === 'all' ? 'default' : 'secondary'} onClick={() => setActiveFilterType('all')} className="rounded-md h-9 px-4 flex items-center gap-2"><Grid size={16}/>All</Button>
-                <Button variant={activeFilterType === 'image' ? 'default' : 'secondary'} onClick={() => setActiveFilterType('image')} className="rounded-md h-9 px-4 flex items-center gap-2"><Image size={16}/>Image</Button>
-                <Button variant={activeFilterType === 'video' ? 'default' : 'secondary'} onClick={() => setActiveFilterType('video')} className="rounded-md h-9 px-4 flex items-center gap-2"><Video size={16}/>Video</Button>
+                <Button variant={activeFilterType === 'image' ? 'default' : 'secondary'} onClick={() => setActiveFilterType(activeFilterType === 'image' ? 'all' : 'image')} className="rounded-md h-9 px-4 flex items-center gap-2"><Image size={16}/>Image</Button>
+                <Button variant={activeFilterType === 'video' ? 'default' : 'secondary'} onClick={() => setActiveFilterType(activeFilterType === 'video' ? 'all' : 'video')} className="rounded-md h-9 px-4 flex items-center gap-2"><Video size={16}/>Video</Button>
               </div>
             )}
           </header>
@@ -402,7 +388,3 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
-
-    
-
-    
