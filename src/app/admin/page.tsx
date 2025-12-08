@@ -5,7 +5,11 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { 
-  Search
+  Search,
+  Sparkles,
+  TrendingUp,
+  Image,
+  Video
 } from 'lucide-react';
 import { AdminPinCard } from '@/components/AdminPinCard';
 import { Button } from '@/components/ui/button';
@@ -32,6 +36,9 @@ const getInitialPins = () => {
 const INITIAL_LOAD_COUNT = 15;
 const BATCH_SIZE = 10;
 
+type SortFilter = 'new' | 'top';
+type TypeFilter = 'image' | 'video';
+
 function AdminPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -48,6 +55,7 @@ function AdminPageContent() {
   const [hasMore, setHasMore] = useState(true);
   const pinsLoadedCount = useRef(0);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
+  const [activeFilters, setActiveFilters] = useState<{ sort: SortFilter | null, type: TypeFilter | null }>({ sort: null, type: null });
   
   const fetchPins = useCallback(() => {
     setInitialLoading(true);
@@ -107,14 +115,39 @@ function AdminPageContent() {
         setPinsForInfiniteScroll(allPins);
         setPinsToDisplay(allPins.slice(0, INITIAL_LOAD_COUNT));
         setHasMore(allPins.length > INITIAL_LOAD_COUNT);
+        setActiveFilters({ sort: null, type: null });
       } else {
         const lowerCaseQuery = searchQuery.toLowerCase();
-        const filtered = allPins.filter(pin => {
+        let filtered = allPins.filter(pin => {
           const titleMatch = pin.title.toLowerCase().includes(lowerCaseQuery);
           const descriptionMatch = pin.description.toLowerCase().includes(lowerCaseQuery);
           const tagsMatch = pin.tags.some(tag => tag.toLowerCase().includes(lowerCaseQuery));
           return titleMatch || descriptionMatch || tagsMatch;
         });
+
+        // Apply type filter
+        if (activeFilters.type) {
+            filtered = filtered.filter(p => p.mediaType === activeFilters.type);
+        }
+
+        // Apply sort filter
+        if (activeFilters.sort) {
+            // Create a mutable copy for sorting
+            filtered = [...filtered];
+            switch(activeFilters.sort) {
+                case 'new':
+                    filtered.sort((a, b) => {
+                        const dateA = parseInt(a.id.split('-')[1]);
+                        const dateB = parseInt(b.id.split('-')[1]);
+                        return dateB - dateA;
+                    });
+                    break;
+                case 'top':
+                    filtered.sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
+                    break;
+            }
+        }
+        
         setPinsToDisplay(filtered);
         setHasMore(false); // Disable infinite scroll during search
       }
@@ -122,7 +155,7 @@ function AdminPageContent() {
     
     const debounceTimer = setTimeout(performSearch, 300);
     return () => clearTimeout(debounceTimer);
-  }, [searchQuery, allPins, initialLoading]);
+  }, [searchQuery, allPins, initialLoading, activeFilters]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -132,7 +165,14 @@ function AdminPageContent() {
   const handlePinDeleted = (deletedPinId: string) => {
     const updatedPins = allPins.filter(p => p.id !== deletedPinId);
     setAllPins(updatedPins);
+    // Also update the currently displayed pins to reflect deletion immediately
     setPinsToDisplay(pinsToDisplay.filter(p => p.id !== deletedPinId));
+    // If we were in a search, refilter/search. For simplicity, just refetching
+    if (searchQuery.trim()){
+      const lowerCaseQuery = searchQuery.toLowerCase();
+      const filtered = updatedPins.filter(pin => pin.title.toLowerCase().includes(lowerCaseQuery));
+      setPinsToDisplay(filtered);
+    }
   }
   
   const handlePinUploadedOrUpdated = () => {
@@ -142,6 +182,14 @@ function AdminPageContent() {
   const handleOpenUploadModal = (pin = null) => {
     setPinToEdit(pin);
     setUploadModalOpen(true);
+  }
+  
+  const handleFilterClick = (filter: SortFilter | TypeFilter, group: 'sort' | 'type') => {
+    setActiveFilters(prev => {
+        const currentFilterValue = prev[group];
+        const newFilterValue = currentFilterValue === filter ? null : filter;
+        return { ...prev, [group]: newFilterValue };
+    });
   }
 
   const renderAuthButtons = () => {
@@ -200,6 +248,42 @@ function AdminPageContent() {
                 {renderAuthButtons()}
               </div>
             </div>
+            {searchQuery && (
+              <div className="flex items-center justify-center gap-4 mt-4">
+                <Button 
+                    variant={activeFilters.sort === 'new' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('new', 'sort')}
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
+                >
+                    <Sparkles size={16} />
+                    <span>New</span>
+                </Button>
+                <Button 
+                    variant={activeFilters.sort === 'top' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('top', 'sort')}
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
+                >
+                    <TrendingUp size={16} />
+                    <span>Top</span>
+                </Button>
+                <Button 
+                    variant={activeFilters.type === 'image' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('image', 'type')}
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
+                >
+                    <Image size={16} />
+                    <span>Image</span>
+                </Button>
+                <Button 
+                    variant={activeFilters.type === 'video' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('video', 'type')}
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
+                >
+                    <Video size={16} />
+                    <span>Video</span>
+                </Button>
+              </div>
+            )}
           </header>
 
           <div className="px-4 pt-8 pb-12">
@@ -258,3 +342,5 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
+
+    
