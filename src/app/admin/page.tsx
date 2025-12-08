@@ -10,7 +10,7 @@ import {
   TrendingUp,
   Image,
   Video,
-  MoreHorizontal
+  MoreVertical
 } from 'lucide-react';
 import { AdminPinCard } from '@/components/AdminPinCard';
 import { Button } from '@/components/ui/button';
@@ -204,7 +204,7 @@ function AdminPageContent() {
           Upload
       </Button>
       <Button variant="ghost" size="icon" className="rounded-full">
-        <MoreHorizontal className="h-5 w-5" />
+        <MoreVertical className="h-5 w-5" />
       </Button>
       </>
     );
