@@ -15,18 +15,11 @@ const VerticalAdCard = () => {
 
   return (
     <div className="w-full rounded-2xl overflow-hidden bg-gray-200" style={{ aspectRatio: '1 / 2' }}>
-      {/* 
-        This is a placeholder for your vertical ad. 
-        Replace the data-ad-slot with your actual AdSense slot ID.
-        The ad will be responsive and fill the container, maintaining a 1:2 aspect ratio.
-      */}
       <ins
         className="adsbygoogle"
-        style={{ display: 'block', width: '100%', height: '100%' }}
-        data-ad-client="ca-pub-4631472959109930" // This is your client ID
-        data-ad-slot="8755873243" // This is your new vertical ad slot ID
-        data-ad-format="auto"
-        data-full-width-responsive="true"
+        style={{ display: 'inline-block', width: '300px', height: '600px' }}
+        data-ad-client="ca-pub-4631472959109930"
+        data-ad-slot="8755873243"
       ></ins>
     </div>
   );
