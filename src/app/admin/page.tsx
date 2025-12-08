@@ -18,7 +18,8 @@ import {
   Send,
   ArrowDownToLine,
   Eye,
-  X
+  X,
+  Filter as FilterIcon
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -77,9 +78,9 @@ function AdminPageContent() {
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [activeSearchFilters, setActiveSearchFilters] = useState<{ sort: SearchSortFilter | null, type: SearchTypeFilter | null }>({ sort: null, type: null });
 
-  const [isInsightView, setIsInsightView] = useState(false);
-  const [activeInsightSort, setActiveInsightSort] = useState<InsightSortFilter>('views');
-  const [activeInsightType, setActiveInsightType] = useState<InsightTypeFilter>('all');
+  const [isFilterView, setIsFilterView] = useState(false);
+  const [activeFilterSort, setActiveFilterSort] = useState<InsightSortFilter>('views');
+  const [activeFilterType, setActiveFilterType] = useState<InsightTypeFilter>('all');
   
   const [userRole, setUserRole] = useState<string | null>(null);
   
@@ -115,10 +116,10 @@ function AdminPageContent() {
     });
   }
 
-  const toggleInsightView = () => {
-    const enteringInsightView = !isInsightView;
-    setIsInsightView(enteringInsightView);
-    if (enteringInsightView) {
+  const toggleFilterView = () => {
+    const enteringFilterView = !isFilterView;
+    setIsFilterView(enteringFilterView);
+    if (enteringFilterView) {
         setSearchQuery(''); // Clear search when entering insight view
     }
   };
@@ -129,14 +130,14 @@ function AdminPageContent() {
     const performFilterAndSort = () => {
         let processedPins = [...allPins];
 
-        // Mode 1: Insight View
-        if (isInsightView) {
+        // Mode 1: Filter View
+        if (isFilterView) {
             // Filter by type
-            if (activeInsightType !== 'all') {
-                processedPins = processedPins.filter(p => p.mediaType === activeInsightType);
+            if (activeFilterType !== 'all') {
+                processedPins = processedPins.filter(p => p.mediaType === activeFilterType);
             }
             // Sort results
-            processedPins.sort((a, b) => (b[activeInsightSort] || 0) - (a[activeInsightSort] || 0));
+            processedPins.sort((a, b) => (b[activeFilterSort] || 0) - (a[activeFilterSort] || 0));
 
         // Mode 2: Search View
         } else if (searchQuery.trim()) {
@@ -173,11 +174,11 @@ function AdminPageContent() {
     const debounceTimer = setTimeout(performFilterAndSort, 200);
     return () => clearTimeout(debounceTimer);
 
-  }, [searchQuery, allPins, initialLoading, isAuthenticated, activeSearchFilters, isInsightView, activeInsightSort, activeInsightType]);
+  }, [searchQuery, allPins, initialLoading, isAuthenticated, activeSearchFilters, isFilterView, activeFilterSort, activeFilterType]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsInsightView(false);
+    setIsFilterView(false);
     router.push(`/admin?q=${encodeURIComponent(searchQuery.trim())}`, { scroll: false });
   }
 
@@ -198,8 +199,8 @@ function AdminPageContent() {
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newQuery = e.target.value;
     // If user starts typing, exit insight view
-    if (newQuery.trim() !== '' && isInsightView) {
-      setIsInsightView(false);
+    if (newQuery.trim() !== '' && isFilterView) {
+      setIsFilterView(false);
     }
     setSearchQuery(newQuery);
   }
@@ -217,9 +218,9 @@ function AdminPageContent() {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={toggleInsightView}>
-            <BarChart className="mr-2 h-4 w-4" />
-            <span>Insights</span>
+          <DropdownMenuItem onSelect={toggleFilterView}>
+            <FilterIcon className="mr-2 h-4 w-4" />
+            <span>Filter</span>
           </DropdownMenuItem>
           {userRole === 'superadmin' && (
             <DropdownMenuItem onSelect={() => setManagerModalOpen(true)}>
@@ -300,7 +301,7 @@ function AdminPageContent() {
             </div>
             
             {/* Search Filters */}
-            {searchQuery && !isInsightView && (
+            {searchQuery && !isFilterView && (
               <div className="flex items-center justify-center gap-4 mt-4">
                 <Button 
                     variant={activeSearchFilters.sort === 'new' ? 'default' : 'secondary'} 
@@ -338,21 +339,18 @@ function AdminPageContent() {
             )}
             
             {/* Insight Filters */}
-            {isInsightView && (
-              <div className="flex flex-col gap-4 mt-4">
-                  <div className="flex items-center justify-center gap-2">
-                      <span className="text-sm font-semibold text-gray-500">Sort by:</span>
-                      <Button variant={activeInsightSort === 'views' ? 'default' : 'secondary'} onClick={() => setActiveInsightSort('views')} size="sm"><Eye size={16} className="mr-1.5"/>Most Viewed</Button>
-                      <Button variant={activeInsightSort === 'likes' ? 'default' : 'secondary'} onClick={() => setActiveInsightSort('likes')} size="sm"><Heart size={16} className="mr-1.5"/>Most Liked</Button>
-                      <Button variant={activeInsightSort === 'shares' ? 'default' : 'secondary'} onClick={() => setActiveInsightSort('shares')} size="sm"><Send size={16} className="mr-1.5"/>Most Shared</Button>
-                      <Button variant={activeInsightSort === 'downloads' ? 'default' : 'secondary'} onClick={() => setActiveInsightSort('downloads')} size="sm"><ArrowDownToLine size={16} className="mr-1.5"/>Most Downloaded</Button>
-                  </div>
-                  <div className="flex items-center justify-center gap-2">
-                      <span className="text-sm font-semibold text-gray-500">Type:</span>
-                      <Button variant={activeInsightType === 'all' ? 'default' : 'secondary'} onClick={() => setActiveInsightType('all')} size="sm"><Grid size={16} className="mr-1.5"/>All</Button>
-                      <Button variant={activeInsightType === 'image' ? 'default' : 'secondary'} onClick={() => setActiveInsightType('image')} size="sm"><Image size={16} className="mr-1.5"/>Image</Button>
-                      <Button variant={activeInsightType === 'video' ? 'default' : 'secondary'} onClick={() => setActiveInsightType('video')} size="sm"><Video size={16} className="mr-1.5"/>Video</Button>
-                  </div>
+            {isFilterView && (
+              <div className="flex items-center justify-center flex-wrap gap-4 mt-4">
+                <Button variant={activeFilterSort === 'views' ? 'default' : 'secondary'} onClick={() => setActiveFilterSort('views')} className="rounded-md h-9 px-4 flex items-center gap-2"><Eye size={16}/>Most Viewed</Button>
+                <Button variant={activeFilterSort === 'likes' ? 'default' : 'secondary'} onClick={() => setActiveFilterSort('likes')} className="rounded-md h-9 px-4 flex items-center gap-2"><Heart size={16}/>Most Liked</Button>
+                <Button variant={activeFilterSort === 'shares' ? 'default' : 'secondary'} onClick={() => setActiveFilterSort('shares')} className="rounded-md h-9 px-4 flex items-center gap-2"><Send size={16}/>Most Shared</Button>
+                <Button variant={activeFilterSort === 'downloads' ? 'default' : 'secondary'} onClick={() => setActiveFilterSort('downloads')} className="rounded-md h-9 px-4 flex items-center gap-2"><ArrowDownToLine size={16}/>Most Downloaded</Button>
+                
+                <div className="h-6 w-px bg-gray-300 mx-2"></div>
+                
+                <Button variant={activeFilterType === 'all' ? 'default' : 'secondary'} onClick={() => setActiveFilterType('all')} className="rounded-md h-9 px-4 flex items-center gap-2"><Grid size={16}/>All</Button>
+                <Button variant={activeFilterType === 'image' ? 'default' : 'secondary'} onClick={() => setActiveFilterType('image')} className="rounded-md h-9 px-4 flex items-center gap-2"><Image size={16}/>Image</Button>
+                <Button variant={activeFilterType === 'video' ? 'default' : 'secondary'} onClick={() => setActiveFilterType('video')} className="rounded-md h-9 px-4 flex items-center gap-2"><Video size={16}/>Video</Button>
               </div>
             )}
           </header>
@@ -374,7 +372,7 @@ function AdminPageContent() {
 
                 {pinsToDisplay.length === 0 && (
                   <div className="py-16 text-center text-gray-500">
-                    {searchQuery && !isInsightView ? (
+                    {searchQuery && !isFilterView ? (
                         <>
                             <h2 className="text-2xl font-semibold mb-2">No results found for &quot;{searchQuery}&quot;.</h2>
                             <p>Try a different keyword or adjust your filters.</p>
@@ -404,5 +402,7 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
+
+    
 
     
