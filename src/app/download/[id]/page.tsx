@@ -160,9 +160,11 @@ export default function PinPage() {
       );
     }
     return (
-      <Button onClick={() => setLoginModalOpen(true)} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
-        Join
-      </Button>
+      <a href="https://github.com/sponsors/google" target="_blank" rel="noopener noreferrer">
+        <Button className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
+          Donate
+        </Button>
+      </a>
     )
   }
   
