@@ -13,7 +13,10 @@ import {
   MoreVertical,
   LogOut,
   BarChart,
-  Grid
+  Grid,
+  Heart,
+  Send,
+  ArrowDownToLine
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -28,14 +31,11 @@ import UploadDialog from '@/components/UploadDialog';
 import { slugify } from '@/lib/utils';
 import AdminAuth from '@/components/AdminAuth';
 import ManagerDialog from '@/components/ManagerDialog';
-import InsightDialog from '@/components/InsightDialog';
-
 
 const getInitialPins = () => {
     if (typeof window !== 'undefined') {
         try {
             const pins = JSON.parse(localStorage.getItem('userPins') || '[]');
-            // Ensure all pins have a non-random viewCount and a slug
             return pins.map(pin => ({
                 ...pin,
                 slug: pin.slug || slugify(pin.title),
@@ -51,8 +51,8 @@ const getInitialPins = () => {
     return [];
 }
 
-type SearchSortFilter = 'new' | 'top';
-type SearchTypeFilter = 'image' | 'video';
+type SortFilter = 'new' | 'views' | 'likes' | 'shares' | 'downloads';
+type TypeFilter = 'all' | 'image' | 'video';
 
 function AdminPageContent() {
   const searchParams = useSearchParams();
@@ -61,7 +61,6 @@ function AdminPageContent() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isUploadModalOpen, setUploadModalOpen] = useState(false);
   const [isManagerModalOpen, setManagerModalOpen] = useState(false);
-  const [isInsightModalOpen, setInsightModalOpen] = useState(false);
   const [pinToEdit, setPinToEdit] = useState(null);
 
   const [allPins, setAllPins] = useState<any[]>([]);
@@ -70,15 +69,15 @@ function AdminPageContent() {
   const [initialLoading, setInitialLoading] = useState(true);
   
   const [searchQuery, setSearchQuery] = useState(initialQuery);
-  const [activeSearchFilters, setActiveSearchFilters] = useState<{ sort: SearchSortFilter | null, type: SearchTypeFilter | null }>({ sort: null, type: null });
+  const [activeSort, setActiveSort] = useState<SortFilter>('new');
+  const [activeType, setActiveType] = useState<TypeFilter>('all');
   
   const [userRole, setUserRole] = useState<string | null>(null);
   
   const fetchPins = useCallback(() => {
     setInitialLoading(true);
     const pinsData = getInitialPins();
-    const sortedPins = pinsData.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
-    setAllPins(sortedPins);
+    setAllPins(pinsData);
     setInitialLoading(false);
   }, []);
 
@@ -103,49 +102,50 @@ function AdminPageContent() {
     if (initialLoading || !isAuthenticated) return;
 
     const performFilterAndSort = () => {
-        let filteredPins = [...allPins];
+        let processedPins = [...allPins];
 
+        // 1. Filter by search query
         if (searchQuery.trim()) {
             const lowerCaseQuery = searchQuery.toLowerCase();
-            filteredPins = filteredPins.filter(pin => {
+            processedPins = processedPins.filter(pin => {
                 const titleMatch = pin.title.toLowerCase().includes(lowerCaseQuery);
                 const descriptionMatch = pin.description.toLowerCase().includes(lowerCaseQuery);
                 const tagsMatch = pin.tags.some(tag => tag.toLowerCase().includes(lowerCaseQuery));
                 return titleMatch || descriptionMatch || tagsMatch;
             });
-            
-            // Apply search-specific filters
-            if (activeSearchFilters.type) {
-                filteredPins = filteredPins.filter(p => p.mediaType === activeSearchFilters.type);
-            }
-            if (activeSearchFilters.sort) {
-                switch(activeSearchFilters.sort) {
-                    case 'new':
-                        filteredPins.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
-                        break;
-                    case 'top':
-                        filteredPins.sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
-                        break;
-                }
-            }
-        } else {
-           // When not searching, apply default sort (newest first)
-            filteredPins.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
+        }
+        
+        // 2. Filter by media type
+        if (activeType !== 'all') {
+            processedPins = processedPins.filter(p => p.mediaType === activeType);
         }
 
-        setPinsToDisplay(filteredPins);
+        // 3. Sort the results
+        switch(activeSort) {
+            case 'new':
+                processedPins.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
+                break;
+            case 'views':
+                processedPins.sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
+                break;
+            case 'likes':
+                processedPins.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+                break;
+            case 'shares':
+                processedPins.sort((a, b) => (b.shares || 0) - (a.shares || 0));
+                break;
+            case 'downloads':
+                processedPins.sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
+                break;
+        }
+
+        setPinsToDisplay(processedPins);
     };
 
     const debounceTimer = setTimeout(performFilterAndSort, 200);
     return () => clearTimeout(debounceTimer);
 
-  }, [searchQuery, allPins, initialLoading, activeSearchFilters, isAuthenticated]);
-  
-  useEffect(() => {
-    if (!searchQuery.trim()) {
-      setActiveSearchFilters({ sort: null, type: null });
-    }
-  }, [searchQuery]);
+  }, [searchQuery, allPins, initialLoading, activeSort, activeType, isAuthenticated]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -166,14 +166,6 @@ function AdminPageContent() {
     setUploadModalOpen(true);
   }
   
-  const handleFilterClick = (filter: SearchSortFilter | SearchTypeFilter, group: 'sort' | 'type') => {
-    setActiveSearchFilters(prev => {
-        const currentFilterValue = prev[group];
-        const newFilterValue = currentFilterValue === filter ? null : filter;
-        return { ...prev, [group]: newFilterValue };
-    });
-  }
-
   const renderAuthButtons = () => {
     return (
       <>
@@ -193,10 +185,6 @@ function AdminPageContent() {
               <span>Managers</span>
             </DropdownMenuItem>
           )}
-           <DropdownMenuItem onSelect={() => setInsightModalOpen(true)}>
-              <BarChart className="mr-2 h-4 w-4" />
-              <span>Insight</span>
-            </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={handleSignOut}>
             <LogOut className="mr-2 h-4 w-4" />
@@ -228,11 +216,6 @@ function AdminPageContent() {
       <ManagerDialog 
         isOpen={isManagerModalOpen}
         onOpenChange={setManagerModalOpen}
-      />
-      <InsightDialog
-        isOpen={isInsightModalOpen}
-        onOpenChange={setInsightModalOpen}
-        pins={allPins}
       />
       <div className="flex h-screen w-full bg-white font-sans text-gray-900 overflow-hidden">
         <main 
@@ -273,42 +256,24 @@ function AdminPageContent() {
                 {renderAuthButtons()}
               </div>
             </div>
-            {searchQuery && (
-              <div className="flex items-center justify-center gap-4 mt-4">
-                <Button 
-                    variant={activeSearchFilters.sort === 'new' ? 'default' : 'secondary'} 
-                    onClick={() => handleFilterClick('new', 'sort')}
-                    className="rounded-md h-9 px-4 flex items-center gap-2"
-                >
-                    <Sparkles size={16} />
-                    <span>New</span>
-                </Button>
-                <Button 
-                    variant={activeSearchFilters.sort === 'top' ? 'default' : 'secondary'} 
-                    onClick={() => handleFilterClick('top', 'sort')}
-                    className="rounded-md h-9 px-4 flex items-center gap-2"
-                >
-                    <TrendingUp size={16} />
-                    <span>Top</span>
-                </Button>
-                <Button 
-                    variant={activeSearchFilters.type === 'image' ? 'default' : 'secondary'} 
-                    onClick={() => handleFilterClick('image', 'type')}
-                    className="rounded-md h-9 px-4 flex items-center gap-2"
-                >
-                    <Image size={16} />
-                    <span>Image</span>
-                </Button>
-                <Button 
-                    variant={activeSearchFilters.type === 'video' ? 'default' : 'secondary'} 
-                    onClick={() => handleFilterClick('video', 'type')}
-                    className="rounded-md h-9 px-4 flex items-center gap-2"
-                >
-                    <Video size={16} />
-                    <span>Video</span>
-                </Button>
-              </div>
-            )}
+            
+            <div className="flex items-center justify-between gap-4 mt-4">
+                <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold text-gray-500">Sort by:</span>
+                    <Button variant={activeSort === 'new' ? 'default' : 'secondary'} onClick={() => setActiveSort('new')} size="sm"><Sparkles size={16} className="mr-1.5"/>Newest</Button>
+                    <Button variant={activeSort === 'views' ? 'default' : 'secondary'} onClick={() => setActiveSort('views')} size="sm"><TrendingUp size={16} className="mr-1.5"/>Most Viewed</Button>
+                    <Button variant={activeSort === 'likes' ? 'default' : 'secondary'} onClick={() => setActiveSort('likes')} size="sm"><Heart size={16} className="mr-1.5"/>Most Liked</Button>
+                    <Button variant={activeSort === 'shares' ? 'default' : 'secondary'} onClick={() => setActiveSort('shares')} size="sm"><Send size={16} className="mr-1.5"/>Most Shared</Button>
+                    <Button variant={activeSort === 'downloads' ? 'default' : 'secondary'} onClick={() => setActiveSort('downloads')} size="sm"><ArrowDownToLine size={16} className="mr-1.5"/>Most Downloaded</Button>
+                </div>
+                <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold text-gray-500">Type:</span>
+                    <Button variant={activeType === 'all' ? 'default' : 'secondary'} onClick={() => setActiveType('all')} size="sm"><Grid size={16} className="mr-1.5"/>All</Button>
+                    <Button variant={activeType === 'image' ? 'default' : 'secondary'} onClick={() => setActiveType('image')} size="sm"><Image size={16} className="mr-1.5"/>Image</Button>
+                    <Button variant={activeType === 'video' ? 'default' : 'secondary'} onClick={() => setActiveType('video')} size="sm"><Video size={16} className="mr-1.5"/>Video</Button>
+                </div>
+            </div>
+
           </header>
 
           <div className="px-4 pt-8 pb-12">
@@ -335,8 +300,8 @@ function AdminPageContent() {
                         </>
                     ) : (
                         <>
-                            <h2 className="text-2xl font-semibold mb-2">Your gallery is empty.</h2>
-                            <p>Upload your first image or video to see it here.</p>
+                            <h2 className="text-2xl font-semibold mb-2">No content to display.</h2>
+                            <p>Try adjusting your filters or upload some content.</p>
                         </>
                     )}
                   </div>
