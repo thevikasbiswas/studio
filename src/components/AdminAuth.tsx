@@ -22,21 +22,27 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
 
-    let validPasswords = [ADMIN_PASSWORD];
+    let managerPasswords: string[] = [];
     try {
-        const managerPasswords = JSON.parse(localStorage.getItem('managerPasswords') || '[]').map(p => p.password);
-        validPasswords = [...validPasswords, ...managerPasswords];
+        managerPasswords = JSON.parse(localStorage.getItem('managerPasswords') || '[]').map(p => p.password);
     } catch(e) {
         console.error("Could not parse manager passwords", e);
     }
+    
+    let role = null;
+    if (password === ADMIN_PASSWORD) {
+        role = 'superadmin';
+    } else if (managerPasswords.includes(password)) {
+        role = 'manager';
+    }
 
-
-    if (validPasswords.includes(password)) {
+    if (role) {
       toast({
         title: 'Success!',
         description: 'You are now logged in as an administrator.',
       });
       sessionStorage.setItem('isAdminAuthenticated', 'true');
+      sessionStorage.setItem('adminRole', role);
       onAuthenticated();
     } else {
       setError('Invalid password. Please try again.');
@@ -105,5 +111,3 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
 };
 
 export default AdminAuth;
-
-    

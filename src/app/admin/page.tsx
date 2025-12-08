@@ -70,6 +70,7 @@ function AdminPageContent() {
   const pinsLoadedCount = useRef(0);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [activeFilters, setActiveFilters] = useState<{ sort: SortFilter | null, type: TypeFilter | null }>({ sort: null, type: null });
+  const [userRole, setUserRole] = useState<string | null>(null);
   
   const fetchPins = useCallback(() => {
     setInitialLoading(true);
@@ -83,13 +84,17 @@ function AdminPageContent() {
   }, []);
 
   useEffect(() => {
+    const role = sessionStorage.getItem('adminRole');
     if (isAuthenticated) {
+        setUserRole(role);
         fetchPins();
     }
   }, [fetchPins, isAuthenticated]);
 
   const handleSignOut = () => {
     sessionStorage.removeItem('isAdminAuthenticated');
+    sessionStorage.removeItem('adminRole');
+    setUserRole(null);
     setIsAuthenticated(false);
   }
 
@@ -226,11 +231,13 @@ function AdminPageContent() {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => setManagerModalOpen(true)}>
-            <Sparkles className="mr-2 h-4 w-4" />
-            <span>Managers</span>
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
+          {userRole === 'superadmin' && (
+            <DropdownMenuItem onSelect={() => setManagerModalOpen(true)}>
+              <Sparkles className="mr-2 h-4 w-4" />
+              <span>Managers</span>
+            </DropdownMenuItem>
+          )}
+          {userRole === 'superadmin' && <DropdownMenuSeparator />}
           <DropdownMenuItem onSelect={handleSignOut}>
             <LogOut className="mr-2 h-4 w-4" />
             <span>Sign Out</span>
@@ -391,5 +398,3 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
-
-    
