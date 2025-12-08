@@ -35,6 +35,8 @@ const getInitialPins = () => {
 const INITIAL_LOAD_COUNT = 15;
 const BATCH_SIZE = 10;
 
+type FilterType = 'newest' | 'top' | 'image' | 'video';
+
 function HomePageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -52,6 +54,7 @@ function HomePageContent() {
   const [hasMore, setHasMore] = useState(true);
   const pinsLoadedCount = useRef(0);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
+  const [activeFilter, setActiveFilter] = useState<FilterType | null>(null);
   
   const fetchPins = useCallback(() => {
     setInitialLoading(true);
@@ -111,14 +114,37 @@ function HomePageContent() {
         setPinsForInfiniteScroll(allPins);
         setPinsToDisplay(allPins.slice(0, INITIAL_LOAD_COUNT));
         setHasMore(allPins.length > INITIAL_LOAD_COUNT);
+        setActiveFilter(null);
       } else {
         const lowerCaseQuery = searchQuery.toLowerCase();
-        const filtered = allPins.filter(pin => {
+        let filtered = allPins.filter(pin => {
           const titleMatch = pin.title.toLowerCase().includes(lowerCaseQuery);
           const descriptionMatch = pin.description.toLowerCase().includes(lowerCaseQuery);
           const tagsMatch = pin.tags.some(tag => tag.toLowerCase().includes(lowerCaseQuery));
           return titleMatch || descriptionMatch || tagsMatch;
         });
+
+        if (activeFilter) {
+            switch(activeFilter) {
+                case 'newest':
+                    filtered.sort((a, b) => {
+                        const dateA = parseInt(a.id.split('-')[1]);
+                        const dateB = parseInt(b.id.split('-')[1]);
+                        return dateB - dateA;
+                    });
+                    break;
+                case 'top':
+                    filtered.sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
+                    break;
+                case 'image':
+                    filtered = filtered.filter(p => p.mediaType === 'image');
+                    break;
+                case 'video':
+                    filtered = filtered.filter(p => p.mediaType === 'video');
+                    break;
+            }
+        }
+
         setPinsToDisplay(filtered);
         setHasMore(false); // Disable infinite scroll during search
       }
@@ -126,7 +152,7 @@ function HomePageContent() {
     
     const debounceTimer = setTimeout(performSearch, 300);
     return () => clearTimeout(debounceTimer);
-  }, [searchQuery, allPins, initialLoading]);
+  }, [searchQuery, allPins, initialLoading, activeFilter]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -157,6 +183,14 @@ function HomePageContent() {
         </Button>
       </a>
     )
+  }
+
+  const handleFilterClick = (filter: FilterType) => {
+    if (activeFilter === filter) {
+        setActiveFilter(null); // Toggle off if clicked again
+    } else {
+        setActiveFilter(filter);
+    }
   }
 
   return (
@@ -203,6 +237,38 @@ function HomePageContent() {
                 {renderAuthButtons()}
               </div>
             </div>
+            {searchQuery && (
+              <div className="flex items-center justify-center gap-4 mt-4">
+                <Button 
+                    variant={activeFilter === 'newest' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('newest')}
+                    className="rounded-full"
+                >
+                    Newest
+                </Button>
+                <Button 
+                    variant={activeFilter === 'top' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('top')}
+                    className="rounded-full"
+                >
+                    Top
+                </Button>
+                <Button 
+                    variant={activeFilter === 'image' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('image')}
+                    className="rounded-full"
+                >
+                    Image
+                </Button>
+                <Button 
+                    variant={activeFilter === 'video' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('video')}
+                    className="rounded-full"
+                >
+                    Video
+                </Button>
+              </div>
+            )}
           </header>
 
           <div className="px-4 pt-8 pb-12">
@@ -261,3 +327,5 @@ export default function HomePage() {
     </React.Suspense>
   );
 }
+
+    
