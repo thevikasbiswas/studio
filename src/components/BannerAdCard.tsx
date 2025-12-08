@@ -19,7 +19,7 @@ const BannerAdCard = () => {
           className="adsbygoogle"
           style={{ display: 'inline-block', width: '728px', height: '90px' }}
           data-ad-client="ca-pub-4631472959109930"
-          data-ad-slot="5555555555" // Replace with your actual 728x90 ad slot ID
+          data-ad-slot="1025449239"
         ></ins>
       </div>
     </div>
