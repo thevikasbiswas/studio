@@ -94,7 +94,7 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
       <img 
         src={pin.imageUrl} 
         alt={pin.title}
-        className={`w-full object-cover transition-transform duration-2000 ease-in-out group-hover:scale-105`}
+        className={`w-full object-cover transition-transform duration-5000 ease-in-out group-hover:scale-105`}
         style={{ display: 'block' }}
       />
     );
