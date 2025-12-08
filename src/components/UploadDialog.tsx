@@ -14,6 +14,7 @@ import {
   Dialog,
   DialogContent,
 } from '@/components/ui/dialog';
+import { slugify } from '@/lib/utils';
 
 interface UploadDialogProps {
   isOpen: boolean;
@@ -117,9 +118,11 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
   const handleUpdate = async () => {
     setIsUploading(true);
     try {
+        const slug = slugify(title);
         const updatedPin = {
             ...pinToEdit,
             title,
+            slug,
             description,
             tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
         };
@@ -170,6 +173,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
             const newPin = {
                 id: `user-${Date.now()}-${Math.random()}`,
                 title,
+                slug: slugify(title),
                 description,
                 tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
                 imageUrl: base64Preview,

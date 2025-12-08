@@ -12,11 +12,13 @@ import { useUser } from '@/firebase';
 import LoginModal from '@/components/LoginModal';
 import { Button } from '@/components/ui/button';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
+import { slugify } from '@/lib/utils';
 
 
 // Define the structure of a Pin
 interface Pin {
   id: string;
+  slug: string;
   title: string;
   description: string;
   tags: string[];
@@ -32,9 +34,10 @@ function getAllPins(): Pin[] {
   if (typeof window !== 'undefined') {
     try {
       const pins = JSON.parse(localStorage.getItem('userPins') || '[]');
-      // Ensure all pins have default counts
+      // Ensure all pins have default counts and a slug
       return pins.map(pin => ({
           ...pin,
+          slug: pin.slug || slugify(pin.title),
           viewCount: pin.viewCount || 0,
           likes: pin.likes || 0,
           downloads: pin.downloads || 0,
@@ -48,15 +51,15 @@ function getAllPins(): Pin[] {
 }
 
 
-function getPin(id: string, allPins: Pin[]): Pin | undefined {
-  return allPins.find((pin) => pin.id === id);
+function getPin(slug: string, allPins: Pin[]): Pin | undefined {
+  return allPins.find((pin) => pin.slug === slug);
 }
 
 // The Pin Detail Page Component
 export default function PinPage() {
   const params = useParams();
   const router = useRouter();
-  const id = params.id as string;
+  const slug = params.slug as string;
   const { user, isUserLoading } = useUser();
 
   const [pin, setPin] = useState<Pin | null>(null);
@@ -71,9 +74,9 @@ export default function PinPage() {
 
 
   useEffect(() => {
-    if (id) {
+    if (slug) {
       const allPins = getAllPins();
-      const foundPin = getPin(id, allPins);
+      const foundPin = getPin(slug, allPins);
 
       if (foundPin) {
         setPin(foundPin);
@@ -88,7 +91,7 @@ export default function PinPage() {
         
         // Increment view count
         const updatedPins = allPins.map(p => {
-            if (p.id === id) {
+            if (p.id === foundPin.id) {
                 return { ...p, viewCount: (p.viewCount || 0) + 1 };
             }
             return p;
@@ -97,14 +100,14 @@ export default function PinPage() {
         
         // Check if liked from local storage
         const likedPins = JSON.parse(localStorage.getItem('likedPins') || '{}');
-        if (likedPins[id]) {
+        if (likedPins[foundPin.id]) {
             setIsLiked(true);
         }
 
       }
       setLoading(false);
     }
-  }, [id]);
+  }, [slug]);
 
   useEffect(() => {
     if (pin) {

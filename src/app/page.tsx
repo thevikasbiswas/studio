@@ -13,14 +13,16 @@ import { useUser } from '@/firebase';
 import LoginModal from '@/components/LoginModal';
 import { Button } from '@/components/ui/button';
 import UploadDialog from '@/components/UploadDialog';
+import { slugify } from '@/lib/utils';
 
 const getInitialPins = () => {
     if (typeof window !== 'undefined') {
         try {
             const pins = JSON.parse(localStorage.getItem('userPins') || '[]');
-            // Ensure all pins have a non-random viewCount
+            // Ensure all pins have a non-random viewCount and a slug
             return pins.map(pin => ({
                 ...pin,
+                slug: pin.slug || slugify(pin.title),
                 viewCount: pin.viewCount || 0
             }));
         } catch (error) {
@@ -259,5 +261,3 @@ export default function HomePage() {
     </React.Suspense>
   );
 }
-
-    

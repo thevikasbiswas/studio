@@ -114,7 +114,7 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
     >
-        <Link href={`/download/${pin.id}`} passHref>
+        <Link href={`/download/${pin.slug}`} passHref>
             <div>
                 <MediaElement />
             </div>
