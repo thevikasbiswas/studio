@@ -9,7 +9,8 @@ import {
   Sparkles,
   TrendingUp,
   Image,
-  Video
+  Video,
+  MoreHorizontal
 } from 'lucide-react';
 import { AdminPinCard } from '@/components/AdminPinCard';
 import { Button } from '@/components/ui/button';
@@ -198,9 +199,14 @@ function AdminPageContent() {
 
   const renderAuthButtons = () => {
     return (
+      <>
        <Button onClick={() => handleOpenUploadModal()} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
           Upload
       </Button>
+      <Button variant="ghost" size="icon" className="rounded-full">
+        <MoreHorizontal className="h-5 w-5" />
+      </Button>
+      </>
     );
   }
 
@@ -252,7 +258,7 @@ function AdminPageContent() {
                 </div>
               </form>
               
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
                 {renderAuthButtons()}
               </div>
             </div>
@@ -350,5 +356,3 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
-
-    
