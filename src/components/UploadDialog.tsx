@@ -134,10 +134,32 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     disabled: isEditMode,
   });
 
+  const generateUniqueSlug = (baseSlug: string, existingPins: any[]): string => {
+    let finalSlug = baseSlug;
+    let counter = 1;
+    const existingSlugs = new Set(existingPins.map(p => p.slug));
+
+    while (existingSlugs.has(finalSlug)) {
+        finalSlug = `${baseSlug}-${counter}`;
+        counter++;
+    }
+    return finalSlug;
+  };
+
   const handleUpdate = async () => {
     setIsUploading(true);
     try {
-        const slug = pinToEdit.slug || slugify(title); // Keep old slug or generate new if it doesn't exist
+        const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
+        let slug = pinToEdit.slug;
+
+        // If title changed, we may need a new slug
+        if (pinToEdit.title !== title) {
+            const baseSlug = slugify(title);
+            // Exclude the current pin from the uniqueness check
+            const otherPins = existingPins.filter(p => p.id !== pinToEdit.id);
+            slug = generateUniqueSlug(baseSlug, otherPins);
+        }
+
         const updatedPin = {
             ...pinToEdit,
             title,
@@ -145,7 +167,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
             description,
             tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
         };
-        const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
+        
         const pinIndex = existingPins.findIndex(p => p.id === pinToEdit.id);
         
         if (pinIndex !== -1) {
@@ -189,10 +211,14 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
         const base64Preview = reader.result as string;
 
         try {
+            const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
+            const baseSlug = slugify(title);
+            const finalSlug = generateUniqueSlug(baseSlug, existingPins);
+
             const newPin = {
                 id: `user-${Date.now()}-${Math.random()}`,
                 title,
-                slug: slugify(title),
+                slug: finalSlug,
                 description,
                 tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
                 imageUrl: base64Preview,
@@ -200,7 +226,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                 viewCount: 0,
             };
 
-            const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
             
             try {
               localStorage.setItem('userPins', JSON.stringify([newPin, ...existingPins]));
