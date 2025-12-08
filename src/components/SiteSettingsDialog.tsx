@@ -136,37 +136,41 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
         <div className="grid gap-6 py-4">
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="siteName" className="text-right">Site Name</Label>
-            <Input
-              id="siteName"
-              value={siteName}
-              onChange={(e) => setSiteName(e.target.value)}
-              className="col-span-3"
-              placeholder="e.g., Pindown"
-            />
+            <div className="col-span-3">
+              <Input
+                id="siteName"
+                value={siteName}
+                onChange={(e) => setSiteName(e.target.value)}
+                placeholder="e.g., Pindown"
+              />
+              <p className="text-sm text-gray-500 mt-1.5">The name that appears in the browser tab.</p>
+            </div>
           </div>
-          <p className="text-sm text-gray-500 col-start-2 col-span-3 -mt-4">The name that appears in the browser tab.</p>
 
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="siteTitle" className="text-right">Site Title</Label>
-            <Input
-              id="siteTitle"
-              value={siteTitle}
-              onChange={(e) => setSiteTitle(e.target.value)}
-              className="col-span-3"
-               placeholder="e.g., Pindown - Free AI Art & Videos"
-            />
+            <div className="col-span-3">
+              <Input
+                id="siteTitle"
+                value={siteTitle}
+                onChange={(e) => setSiteTitle(e.target.value)}
+                placeholder="e.g., Pindown - Free AI Art & Videos"
+              />
+              <p className="text-sm text-gray-500 mt-1.5">The title used by search engines for SEO.</p>
+            </div>
           </div>
-           <p className="text-sm text-gray-500 col-start-2 col-span-3 -mt-4">The title used by search engines.</p>
 
           <div className="grid grid-cols-4 items-start gap-4">
             <Label htmlFor="metaDescription" className="text-right pt-2">Description</Label>
-            <Textarea
-              id="metaDescription"
-              value={metaDescription}
-              onChange={(e) => setMetaDescription(e.target.value)}
-              className="col-span-3"
-              placeholder="Describe your site for search engines."
-            />
+            <div className="col-span-3">
+              <Textarea
+                id="metaDescription"
+                value={metaDescription}
+                onChange={(e) => setMetaDescription(e.target.value)}
+                placeholder="Describe your site for search engines."
+              />
+               <p className="text-sm text-gray-500 mt-1.5">The meta description for your site's homepage.</p>
+            </div>
           </div>
           
            <div className="grid grid-cols-4 items-start gap-4">
