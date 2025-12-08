@@ -144,7 +144,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
                           </div>
                       </div>
                       {/* Favicon Upload */}
-                      <div className="space-y-2 ml-4">
+                      <div className="space-y-2">
                           <Label htmlFor="favicon" className="font-medium">Favicon</Label>
                           <div className="flex items-center gap-4">
                               <div
