@@ -19,7 +19,11 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (password === ADMIN_PASSWORD) {
+
+    const managerPasswords = JSON.parse(localStorage.getItem('managerPasswords') || '[]').map(p => p.password);
+    const validPasswords = [ADMIN_PASSWORD, ...managerPasswords];
+
+    if (validPasswords.includes(password)) {
       toast({
         title: 'Success!',
         description: 'You are now logged in as an administrator.',

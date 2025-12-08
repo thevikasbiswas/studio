@@ -12,11 +12,19 @@ import {
   Video,
   MoreVertical
 } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { AdminPinCard } from '@/components/AdminPinCard';
 import { Button } from '@/components/ui/button';
 import UploadDialog from '@/components/UploadDialog';
 import { slugify } from '@/lib/utils';
 import AdminAuth from '@/components/AdminAuth';
+import ManagerDialog from '@/components/ManagerDialog';
+
 
 const getInitialPins = () => {
     if (typeof window !== 'undefined') {
@@ -47,6 +55,7 @@ function AdminPageContent() {
   const initialQuery = searchParams.get('q') || '';
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isUploadModalOpen, setUploadModalOpen] = useState(false);
+  const [isManagerModalOpen, setManagerModalOpen] = useState(false);
   const [pinToEdit, setPinToEdit] = useState(null);
 
   const [allPins, setAllPins] = useState([]);
@@ -203,9 +212,18 @@ function AdminPageContent() {
        <Button onClick={() => handleOpenUploadModal()} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
           Upload
       </Button>
-      <Button variant="ghost" size="icon" className="rounded-full">
-        <MoreVertical className="h-5 w-5" />
-      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" className="rounded-full">
+            <MoreVertical className="h-5 w-5" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={() => setManagerModalOpen(true)}>
+            Managers
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       </>
     );
   }
@@ -221,6 +239,10 @@ function AdminPageContent() {
         onOpenChange={setUploadModalOpen} 
         onPinUploaded={handlePinUploadedOrUpdated}
         pinToEdit={pinToEdit}
+      />
+      <ManagerDialog 
+        isOpen={isManagerModalOpen}
+        onOpenChange={setManagerModalOpen}
       />
       <div className="flex h-screen w-full bg-white font-sans text-gray-900 overflow-hidden">
         <main 
