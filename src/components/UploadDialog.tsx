@@ -264,8 +264,8 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-4xl p-0">
-          <form id="upload-dialog-form" onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-lg p-6 sm:p-8 md:p-10">
-            <div className="grid md:grid-cols-2 gap-8">
+          <form id="upload-dialog-form" onSubmit={handleSubmit}>
+            <div className="grid md:grid-cols-2 gap-8 p-10">
               
               <div className="flex flex-col space-y-4">
                 <div
@@ -302,7 +302,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                     placeholder="Add a title"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="mt-2 text-lg p-4 bg-gray-100 rounded-xl border-none placeholder:text-gray-500 focus:ring-2 focus:ring-red-400"
+                    className="text-2xl font-bold p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
                     required
                   />
                 </div>
@@ -312,7 +312,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                     placeholder="Add a detailed description"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className="mt-2 text-base p-4 bg-gray-100 rounded-xl border-none placeholder:text-gray-500 focus:ring-2 focus:ring-red-400"
+                    className="text-base p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
                     rows={5}
                   />
                 </div>
@@ -323,7 +323,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                     placeholder="Add tags (e.g. art, design, nature)"
                     value={tags}
                     onChange={(e) => setTags(e.target.value)}
-                    className="mt-2 text-base p-4 bg-gray-100 rounded-xl border-none placeholder:text-gray-500 focus:ring-2 focus:ring-red-400"
+                    className="text-base p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
                   />
                 </div>
                 <div className="flex-grow"></div>
@@ -331,7 +331,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                     <Button 
                         type="submit" 
                         form="upload-dialog-form"
-                        className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-5 rounded-full"
+                        className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-full"
                         disabled={isUploading || (!file && !isEditMode)}
                     >
                         {isUploading ? (isEditMode ? 'Saving...' : 'Publishing...') : (isEditMode ? 'Save Changes' : 'Publish')}
