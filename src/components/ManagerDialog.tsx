@@ -102,14 +102,14 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
         description="Are you sure you want to delete this manager's access? This action cannot be undone."
       />
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-5xl p-0 max-h-[90vh] grid grid-rows-[auto,1fr]">
+        <DialogContent className="sm:max-w-5xl p-0 h-[80vh] max-h-[700px] grid grid-rows-[auto,1fr]">
           <DialogHeader className="p-6 pb-4">
             <DialogTitle className="text-2xl font-bold">Manage Access</DialogTitle>
             <DialogDescription>
               Create or remove passwords for other managers.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid md:grid-cols-2 gap-x-6 overflow-hidden">
+          <div className="grid md:grid-cols-2 gap-x-6 overflow-hidden h-full">
             {/* Create New Manager Section */}
             <div className="p-6 pt-0 flex flex-col space-y-4 border-b md:border-b-0 md:border-r border-border">
               <h3 className="font-semibold text-lg">Create New Manager</h3>
@@ -144,7 +144,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
             </div>
 
             {/* Manager List Section */}
-            <div className="p-6 pt-2 md:pt-6 flex flex-col min-h-0">
+            <div className="p-6 pt-2 md:pt-6 flex flex-col min-h-0 h-full">
                 <h3 className="font-semibold text-lg mb-4">Manager List</h3>
                 <div className="relative flex-1">
                     <ScrollArea className="absolute h-full w-full">
