@@ -35,7 +35,8 @@ const getInitialPins = () => {
 const INITIAL_LOAD_COUNT = 15;
 const BATCH_SIZE = 10;
 
-type FilterType = 'newest' | 'top' | 'image' | 'video';
+type SortFilter = 'new' | 'top';
+type TypeFilter = 'image' | 'video';
 
 function HomePageContent() {
   const searchParams = useSearchParams();
@@ -54,7 +55,7 @@ function HomePageContent() {
   const [hasMore, setHasMore] = useState(true);
   const pinsLoadedCount = useRef(0);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
-  const [activeFilter, setActiveFilter] = useState<FilterType | null>(null);
+  const [activeFilters, setActiveFilters] = useState<{ sort: SortFilter | null, type: TypeFilter | null }>({ sort: null, type: null });
   
   const fetchPins = useCallback(() => {
     setInitialLoading(true);
@@ -114,7 +115,7 @@ function HomePageContent() {
         setPinsForInfiniteScroll(allPins);
         setPinsToDisplay(allPins.slice(0, INITIAL_LOAD_COUNT));
         setHasMore(allPins.length > INITIAL_LOAD_COUNT);
-        setActiveFilter(null);
+        setActiveFilters({ sort: null, type: null });
       } else {
         const lowerCaseQuery = searchQuery.toLowerCase();
         let filtered = allPins.filter(pin => {
@@ -124,9 +125,15 @@ function HomePageContent() {
           return titleMatch || descriptionMatch || tagsMatch;
         });
 
-        if (activeFilter) {
-            switch(activeFilter) {
-                case 'newest':
+        // Apply type filter
+        if (activeFilters.type) {
+            filtered = filtered.filter(p => p.mediaType === activeFilters.type);
+        }
+
+        // Apply sort filter
+        if (activeFilters.sort) {
+            switch(activeFilters.sort) {
+                case 'new':
                     filtered.sort((a, b) => {
                         const dateA = parseInt(a.id.split('-')[1]);
                         const dateB = parseInt(b.id.split('-')[1]);
@@ -135,12 +142,6 @@ function HomePageContent() {
                     break;
                 case 'top':
                     filtered.sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
-                    break;
-                case 'image':
-                    filtered = filtered.filter(p => p.mediaType === 'image');
-                    break;
-                case 'video':
-                    filtered = filtered.filter(p => p.mediaType === 'video');
                     break;
             }
         }
@@ -152,7 +153,7 @@ function HomePageContent() {
     
     const debounceTimer = setTimeout(performSearch, 300);
     return () => clearTimeout(debounceTimer);
-  }, [searchQuery, allPins, initialLoading, activeFilter]);
+  }, [searchQuery, allPins, initialLoading, activeFilters]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -185,12 +186,12 @@ function HomePageContent() {
     )
   }
 
-  const handleFilterClick = (filter: FilterType) => {
-    if (activeFilter === filter) {
-        setActiveFilter(null); // Toggle off if clicked again
-    } else {
-        setActiveFilter(filter);
-    }
+  const handleFilterClick = (filter: SortFilter | TypeFilter, group: 'sort' | 'type') => {
+    setActiveFilters(prev => {
+        const currentFilterValue = prev[group];
+        const newFilterValue = currentFilterValue === filter ? null : filter;
+        return { ...prev, [group]: newFilterValue };
+    });
   }
 
   return (
@@ -240,30 +241,30 @@ function HomePageContent() {
             {searchQuery && (
               <div className="flex items-center justify-center gap-4 mt-4">
                 <Button 
-                    variant={activeFilter === 'newest' ? 'default' : 'secondary'} 
-                    onClick={() => handleFilterClick('newest')}
-                    className="rounded-full"
+                    variant={activeFilters.sort === 'new' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('new', 'sort')}
+                    className="rounded-md"
                 >
-                    Newest
+                    New
                 </Button>
                 <Button 
-                    variant={activeFilter === 'top' ? 'default' : 'secondary'} 
-                    onClick={() => handleFilterClick('top')}
-                    className="rounded-full"
+                    variant={activeFilters.sort === 'top' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('top', 'sort')}
+                    className="rounded-md"
                 >
                     Top
                 </Button>
                 <Button 
-                    variant={activeFilter === 'image' ? 'default' : 'secondary'} 
-                    onClick={() => handleFilterClick('image')}
-                    className="rounded-full"
+                    variant={activeFilters.type === 'image' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('image', 'type')}
+                    className="rounded-md"
                 >
                     Image
                 </Button>
                 <Button 
-                    variant={activeFilter === 'video' ? 'default' : 'secondary'} 
-                    onClick={() => handleFilterClick('video')}
-                    className="rounded-full"
+                    variant={activeFilters.type === 'video' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('video', 'type')}
+                    className="rounded-md"
                 >
                     Video
                 </Button>
@@ -327,5 +328,3 @@ export default function HomePage() {
     </React.Suspense>
   );
 }
-
-    
