@@ -3,7 +3,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { Eye, Trash2, Play, Pencil } from 'lucide-react';
+import { Eye, Trash2, Play, Pencil, Heart, Send, ArrowDownToLine } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import ConfirmationDialog from './ConfirmationDialog';
 
@@ -127,24 +127,40 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
         )}
         
         {hovered && (
-          <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3 flex flex-col justify-center items-center">
-             <button
-              onClick={handleEditClick}
-              className="absolute top-2 left-2 p-2 bg-black/50 hover:bg-blue-600 rounded-full text-white transition-colors"
-              aria-label="Edit media"
-            >
-              <Pencil size={16} />
-            </button>
-            <button
-              onClick={handleDeleteClick}
-              className="absolute top-2 right-2 p-2 bg-black/50 hover:bg-red-600 rounded-full text-white transition-colors"
-              aria-label="Delete media"
-            >
-              <Trash2 size={16} />
-            </button>
+          <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3 flex flex-col justify-between items-center">
+             <div className="w-full flex justify-between">
+                <button
+                onClick={handleEditClick}
+                className="p-2 bg-black/50 hover:bg-blue-600 rounded-full text-white transition-colors"
+                aria-label="Edit media"
+                >
+                <Pencil size={16} />
+                </button>
+                <button
+                onClick={handleDeleteClick}
+                className="p-2 bg-black/50 hover:bg-red-600 rounded-full text-white transition-colors"
+                aria-label="Delete media"
+                >
+                <Trash2 size={16} />
+                </button>
+             </div>
              <div className="flex items-center justify-center text-white font-semibold">
                 <Eye size={18} className="mr-2" />
                 <span>{formatNumber(pin.viewCount || 0)}</span>
+             </div>
+             <div className="flex items-center justify-center gap-4 text-white text-xs font-semibold">
+                <div className="flex items-center gap-1">
+                    <Heart size={14} />
+                    <span>{formatNumber(pin.likes || 0)}</span>
+                </div>
+                <div className="flex items-center gap-1">
+                    <Send size={14} />
+                    <span>{formatNumber(pin.shares || 0)}</span>
+                </div>
+                <div className="flex items-center gap-1">
+                    <ArrowDownToLine size={14} />
+                    <span>{formatNumber(pin.downloads || 0)}</span>
+                </div>
              </div>
           </div>
         )}
