@@ -83,6 +83,15 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     }
   }, [pinToEdit, isEditMode, resetForm, isOpen]);
 
+  const fileToDataUri = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = (error) => reject(error);
+      reader.readAsDataURL(file);
+    });
+  };
+
   const handleAIAnalysis = async (file: File) => {
     if (!file) return;
 
@@ -92,24 +101,16 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     setTags('Analyzing with AI...');
 
     try {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onloadend = async () => {
-        const base64media = reader.result as string;
-        const result = await analyzeMedia({ mediaDataUri: base64media });
+      const mediaDataUri = await fileToDataUri(file);
+      const result = await analyzeMedia({ mediaDataUri });
 
-        setTitle(result.title);
-        setDescription(result.description);
-        setTags(result.tags.join(', '));
-        toast({
-          title: "Analysis Complete!",
-          description: "The AI has generated a title, description, and tags for you.",
-        });
-        setIsAnalyzing(false);
-      }
-      reader.onerror = (error) => {
-          throw new Error("Could not read file for analysis.");
-      }
+      setTitle(result.title);
+      setDescription(result.description);
+      setTags(result.tags.join(', '));
+      toast({
+        title: "Analysis Complete!",
+        description: "The AI has generated a title, description, and tags for you.",
+      });
     } catch (error) {
       console.error("AI analysis failed", error);
       toast({
@@ -121,6 +122,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
       setTitle('');
       setDescription('');
       setTags('');
+    } finally {
       setIsAnalyzing(false);
     }
   };
@@ -255,76 +257,61 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     }
     setIsUploading(true);
 
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onloadend = async () => {
-        const base64Preview = reader.result as string;
+    try {
+      const base64Preview = await fileToDataUri(file);
+      const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
+      const baseSlug = slugify(title);
+      const finalSlug = generateUniqueSlug(baseSlug, existingPins);
 
-        try {
-            const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
-            const baseSlug = slugify(title);
-            const finalSlug = generateUniqueSlug(baseSlug, existingPins);
+      const newPin = {
+          id: `user-${Date.now()}-${Math.random()}`,
+          title,
+          slug: finalSlug,
+          description,
+          tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
+          imageUrl: base64Preview,
+          mediaType: file.type.startsWith('video/') ? 'video' : 'image',
+          viewCount: 0,
+      };
 
-            const newPin = {
-                id: `user-${Date.now()}-${Math.random()}`,
-                title,
-                slug: finalSlug,
-                description,
-                tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
-                imageUrl: base64Preview,
-                mediaType: file.type.startsWith('video/') ? 'video' : 'image',
-                viewCount: 0,
-            };
-
-            
-            try {
-              localStorage.setItem('userPins', JSON.stringify([newPin, ...existingPins]));
-            } catch (error: any) {
-              if (error.name === 'QuotaExceededError') {
-                toast({
-                  variant: "destructive",
-                  title: "Storage Limit Reached",
-                  description: "Browser storage is full. Please clear some space or use a smaller file.",
-                });
-              } else {
-                 toast({
-                  variant: "destructive",
-                  title: "Save Error",
-                  description: 'There was an error saving your pin. Please try again.',
-                });
-              }
-              setIsUploading(false);
-              return;
-            }
-
-            toast({
-              title: "Media Published!",
-              description: "Your new media is now live.",
-            });
-            
-            onPinUploaded();
-            onOpenChange(false);
-            resetForm();
-
-        } catch (error) {
-            console.error("Failed to save pin", error);
-            toast({
-              variant: "destructive",
-              title: "Save Error",
-              description: 'There was an error saving your pin. Please try again.',
-            });
-        } finally {
-            setIsUploading(false);
-        }
-    }
-    reader.onerror = () => {
-        console.error("Failed to read file");
-        toast({
+      try {
+        localStorage.setItem('userPins', JSON.stringify([newPin, ...existingPins]));
+      } catch (error: any) {
+        if (error.name === 'QuotaExceededError') {
+          toast({
             variant: "destructive",
-            title: "Upload Error",
-            description: 'Could not read the selected file.',
-        });
+            title: "Storage Limit Reached",
+            description: "Browser storage is full. Please clear some space or use a smaller file.",
+          });
+        } else {
+           toast({
+            variant: "destructive",
+            title: "Save Error",
+            description: 'There was an error saving your pin. Please try again.',
+          });
+        }
         setIsUploading(false);
+        return;
+      }
+
+      toast({
+        title: "Media Published!",
+        description: "Your new media is now live.",
+      });
+      
+      onPinUploaded();
+      onOpenChange(false);
+      resetForm();
+
+    } catch (error) {
+      console.error("Failed to save pin", error);
+      toast({
+        variant: "destructive",
+        title: "Save Error",
+        description: 'There was an error saving your pin. Please try again.',
+      });
+    } finally {
+      setIsUploading(false);
     }
   }
 
@@ -376,7 +363,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                 <div className="flex flex-col space-y-4">
                   <div
                     {...getRootProps()}
-                    className={`flex flex-col items-center justify-center p-4 border-2 border-dashed rounded-2xl h-full min-h-[450px] text-center
+                    className={`relative flex flex-col items-center justify-center p-4 border-2 border-dashed rounded-2xl h-full min-h-[450px] text-center
                       ${isEditMode ? 'bg-gray-200' : 'bg-gray-50'}
                       ${isDragActive ? 'border-red-500' : 'border-gray-300'}
                       ${preview ? 'p-0 border-none' : ''}
