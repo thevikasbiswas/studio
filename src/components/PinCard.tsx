@@ -49,7 +49,7 @@ export const PinCard = ({ pin }) => {
           <video 
             ref={videoRef}
             src={pin.imageUrl} 
-            className="w-full h-full object-cover" 
+            className="w-full h-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-105" 
             preload="auto"
             loop 
             muted 
@@ -67,7 +67,7 @@ export const PinCard = ({ pin }) => {
         <img 
             src={pin.imageUrl} 
             alt={pin.title}
-            className={`w-full object-cover`}
+            className={`w-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-105`}
             style={{ display: 'block' }}
         />
     );
