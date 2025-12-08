@@ -3,7 +3,7 @@
 
 import React, { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Upload } from 'lucide-react';
+import { Upload, Sparkles } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,6 +19,8 @@ import {
 import { slugify } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Label } from '@/components/ui/label';
+import { analyzeMedia } from '@/ai/flows/analyze-media-flow';
+
 
 interface UploadDialogProps {
   isOpen: boolean;
@@ -34,6 +36,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
   const [description, setDescription] = useState('');
   const [tags, setTags] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [uploadStats, setUploadStats] = useState({ total: 0, images: 0, videos: 0 });
   const router = useRouter();
   const { toast } = useToast();
@@ -47,6 +50,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     setDescription('');
     setTags('');
     setIsUploading(false);
+    setIsAnalyzing(false);
   }, []);
 
   useEffect(() => {
@@ -55,8 +59,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
       setDescription(pinToEdit.description || '');
       setTags((pinToEdit.tags || []).join(', '));
       setPreview(pinToEdit.imageUrl);
-      // We don't set the file object because we can't recreate it
-      // The upload input will be disabled in edit mode anyway
     } else {
       resetForm();
     }
@@ -81,8 +83,51 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     }
   }, [pinToEdit, isEditMode, resetForm, isOpen]);
 
+  const handleAIAnalysis = async (file: File) => {
+    if (!file) return;
+
+    setIsAnalyzing(true);
+    setTitle('Analyzing with AI...');
+    setDescription('Analyzing with AI...');
+    setTags('Analyzing with AI...');
+
+    try {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onloadend = async () => {
+        const base64media = reader.result as string;
+        const result = await analyzeMedia({ mediaDataUri: base64media });
+
+        setTitle(result.title);
+        setDescription(result.description);
+        setTags(result.tags.join(', '));
+        toast({
+          title: "Analysis Complete!",
+          description: "The AI has generated a title, description, and tags for you.",
+        });
+        setIsAnalyzing(false);
+      }
+      reader.onerror = (error) => {
+          throw new Error("Could not read file for analysis.");
+      }
+    } catch (error) {
+      console.error("AI analysis failed", error);
+      toast({
+        variant: "destructive",
+        title: "AI Analysis Failed",
+        description: "Could not analyze the media. Please fill in the details manually.",
+      });
+      // Reset fields if analysis fails
+      setTitle('');
+      setDescription('');
+      setTags('');
+      setIsAnalyzing(false);
+    }
+  };
+
+
   const onDrop = useCallback((acceptedFiles: File[]) => {
-    if (isEditMode) return; // Don't allow dropping new files in edit mode for now
+    if (isEditMode) return;
 
     const selectedFile = acceptedFiles[0];
     if (!selectedFile) return;
@@ -94,11 +139,13 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     const objectUrl = URL.createObjectURL(selectedFile);
     setFile(selectedFile);
     setPreview(objectUrl);
+    
+    // Kick off AI analysis
+    handleAIAnalysis(selectedFile);
   }, [preview, isEditMode]);
   
   useEffect(() => {
     return () => {
-      // Don't revoke URL if it's from pinToEdit
       if (preview && !isEditMode) {
         URL.revokeObjectURL(preview);
       }
@@ -157,10 +204,8 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
         const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
         let slug = pinToEdit.slug;
 
-        // If title changed, we may need a new slug
         if (pinToEdit.title !== title) {
             const baseSlug = slugify(title);
-            // Exclude the current pin from the uniqueness check
             const otherPins = existingPins.filter(p => p.id !== pinToEdit.id);
             slug = generateUniqueSlug(baseSlug, otherPins);
         }
@@ -310,6 +355,15 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     return <img src={preview} alt="Preview" className="w-full h-full object-contain rounded-lg" />;
   };
 
+  const renderAnalysisSpinner = () => (
+    <div className="absolute inset-0 bg-white/80 flex items-center justify-center rounded-xl z-10">
+        <div className="flex items-center gap-2 text-gray-700">
+            <Sparkles className="h-5 w-5 animate-spin" />
+            <span className="font-semibold">Analyzing...</span>
+        </div>
+    </div>
+  );
+
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-4xl p-0 grid grid-rows-[auto,1fr,auto] max-h-[90vh]">
@@ -347,8 +401,8 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                 </div>
 
                 <div className="space-y-6 flex flex-col h-full">
-                  <div className="space-y-2">
-                    <Label htmlFor="dialog-title">Title</Label>
+                  <div className="space-y-2 relative">
+                    <Label htmlFor="dialog-title" className="text-sm font-medium text-gray-700">Title</Label>
                     <Input
                       id="dialog-title"
                       type="text"
@@ -357,10 +411,12 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                       onChange={(e) => setTitle(e.target.value)}
                       className="text-base p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
                       required
+                      disabled={isAnalyzing}
                     />
+                     {isAnalyzing && renderAnalysisSpinner()}
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="dialog-description">Description</Label>
+                  <div className="space-y-2 relative">
+                    <Label htmlFor="dialog-description" className="text-sm font-medium text-gray-700">Description</Label>
                     <Textarea
                       id="dialog-description"
                       placeholder="Add a detailed description"
@@ -368,10 +424,12 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                       onChange={(e) => setDescription(e.target.value)}
                       className="text-base p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
                       rows={5}
+                      disabled={isAnalyzing}
                     />
+                    {isAnalyzing && renderAnalysisSpinner()}
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="dialog-tags">Tags</Label>
+                  <div className="space-y-2 relative">
+                    <Label htmlFor="dialog-tags" className="text-sm font-medium text-gray-700">Tags</Label>
                     <Input
                       id="dialog-tags"
                       type="text"
@@ -379,7 +437,9 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                       value={tags}
                       onChange={(e) => setTags(e.target.value)}
                       className="text-base p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
+                      disabled={isAnalyzing}
                     />
+                    {isAnalyzing && renderAnalysisSpinner()}
                   </div>
                 </div>
               </div>
@@ -394,7 +454,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                     type="submit" 
                     form="upload-dialog-form"
                     className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-full"
-                    disabled={isUploading || (!file && !isEditMode)}
+                    disabled={isUploading || isAnalyzing || (!file && !isEditMode)}
                 >
                     {isUploading ? (isEditMode ? 'Saving...' : 'Publishing...') : (isEditMode ? 'Save Changes' : 'Publish')}
                 </Button>
@@ -406,5 +466,3 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 };
 
 export default UploadDialog;
-
-    
