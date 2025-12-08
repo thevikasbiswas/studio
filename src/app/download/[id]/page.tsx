@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Download, Search, Heart, Send, ArrowDownToLine } from 'lucide-react';
+import { Download, Search, Heart, Send, ArrowDownToLine, Eye } from 'lucide-react';
 import { notFound, useParams, useRouter } from 'next/navigation';
 import { PinCard } from '@/components/PinCard';
 import { useToast } from '@/components/ui/use-toast';
@@ -330,24 +330,30 @@ export default function PinPage() {
                 </div>
                 
                 <div className="mt-8 flex items-center justify-between">
-                    <div className="flex items-center gap-4 text-gray-700">
-                        <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-6 text-gray-700">
+                        <div className="flex items-center gap-1.5">
                           <div onClick={handleLikeClick} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
-                              <Heart size={24} className={`${isLiked ? 'text-red-600 fill-red-600' : 'text-gray-700'}`} />
+                              <Heart size={22} className={`${isLiked ? 'text-red-600 fill-red-600' : 'text-gray-700'}`} />
                           </div>
                           <span className="font-medium text-sm">{pin.likes || 0}</span>
                         </div>
-                         <div className="flex items-center gap-1">
+                         <div className="flex items-center gap-1.5">
                           <div onClick={handleShareClick} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
-                              <Send size={24} />
+                              <Send size={22} />
                           </div>
                            <span className="font-medium text-sm">{pin.shares || 0}</span>
                         </div>
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-1.5">
                           <div className="p-2 rounded-full">
-                              <ArrowDownToLine size={24} />
+                              <ArrowDownToLine size={22} />
                           </div>
                            <span className="font-medium text-sm">{pin.downloads || 0}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <div className="p-2 rounded-full">
+                              <Eye size={22} />
+                          </div>
+                           <span className="font-medium text-sm">{pin.viewCount || 0}</span>
                         </div>
                     </div>
                     <button onClick={handleDownload} className="bg-red-600 text-white font-bold py-3 px-5 rounded-full hover:bg-red-700 transition-colors">
@@ -360,10 +366,13 @@ export default function PinPage() {
           
           {relatedPins.length > 0 && (
             <div className="w-full px-4 pt-8 pb-12">
-              <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 max-w-7xl mx-auto">
-                {relatedPins.map((relatedPin) => (
-                  <PinCard key={relatedPin.id} pin={relatedPin} />
-                ))}
+              <div className="max-w-7xl mx-auto">
+                  <h2 className="text-2xl font-semibold mb-6">Related Media</h2>
+                  <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4">
+                    {relatedPins.map((relatedPin) => (
+                      <PinCard key={relatedPin.id} pin={relatedPin} />
+                    ))}
+                  </div>
               </div>
             </div>
           )}
