@@ -23,8 +23,8 @@ const VerticalAdCard = () => {
       <ins
         className="adsbygoogle"
         style={{ display: 'block', width: '100%', height: '100%' }}
-        data-ad-client="ca-pub-4631472959109930" // Replace with your client ID if different
-        data-ad-slot="1234567890" // IMPORTANT: Replace with your new vertical ad slot ID
+        data-ad-client="ca-pub-4631472959109930" // This is your client ID
+        data-ad-slot="8755873243" // This is your new vertical ad slot ID
         data-ad-format="auto"
         data-full-width-responsive="true"
       ></ins>
