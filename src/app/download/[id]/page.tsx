@@ -332,6 +332,12 @@ export default function PinPage() {
                 <div className="mt-8 flex items-center justify-between">
                     <div className="flex items-center gap-6 text-gray-700">
                         <div className="flex items-center gap-1.5">
+                          <div className="p-2 rounded-full">
+                              <Eye size={22} />
+                          </div>
+                           <span className="font-medium text-sm">{pin.viewCount || 0}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
                           <div onClick={handleLikeClick} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
                               <Heart size={22} className={`${isLiked ? 'text-red-600 fill-red-600' : 'text-gray-700'}`} />
                           </div>
@@ -348,12 +354,6 @@ export default function PinPage() {
                               <ArrowDownToLine size={22} />
                           </div>
                            <span className="font-medium text-sm">{pin.downloads || 0}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <div className="p-2 rounded-full">
-                              <Eye size={22} />
-                          </div>
-                           <span className="font-medium text-sm">{pin.viewCount || 0}</span>
                         </div>
                     </div>
                     <button onClick={handleDownload} className="bg-red-600 text-white font-bold py-3 px-5 rounded-full hover:bg-red-700 transition-colors">
