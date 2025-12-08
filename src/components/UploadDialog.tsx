@@ -29,7 +29,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
   const [description, setDescription] = useState('');
   const [tags, setTags] = useState('');
   const [isUploading, setIsUploading] = useState(false);
-  const [pinCount, setPinCount] = useState(0);
+  const [uploadStats, setUploadStats] = useState({ total: 0, images: 0, videos: 0 });
   const router = useRouter();
   const { toast } = useToast();
 
@@ -59,10 +59,19 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     if (isOpen) {
         try {
             const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
-            setPinCount(existingPins.length);
+            const stats = existingPins.reduce((acc, pin) => {
+                acc.total++;
+                if (pin.mediaType === 'image') {
+                    acc.images++;
+                } else if (pin.mediaType === 'video') {
+                    acc.videos++;
+                }
+                return acc;
+            }, { total: 0, images: 0, videos: 0 });
+            setUploadStats(stats);
         } catch (error) {
             console.error("Failed to read pins from local storage", error);
-            setPinCount(0);
+            setUploadStats({ total: 0, images: 0, videos: 0 });
         }
     }
   }, [pinToEdit, isEditMode, resetForm, isOpen]);
@@ -337,8 +346,11 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                   />
                 </div>
                 <div className="flex-grow"></div>
-                 <div className="flex justify-between items-center">
-                    <p className="text-sm text-gray-500">You have {pinCount} uploads.</p>
+                 <div className="flex justify-between items-end">
+                    <div className="text-sm text-gray-500">
+                        <p><span className="font-bold">{uploadStats.total}</span> total uploads</p>
+                        <p>{uploadStats.images} images, {uploadStats.videos} videos</p>
+                    </div>
                     <Button 
                         type="submit" 
                         form="upload-dialog-form"
@@ -357,5 +369,3 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 };
 
 export default UploadDialog;
-
-    
