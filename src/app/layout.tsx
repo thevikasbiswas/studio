@@ -6,18 +6,59 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from "@/firebase";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { slugify } from "@/lib/utils";
 
 const inter = Inter({ subsets: ["latin"] });
+
+// Define a simple type for our settings
+interface SiteSettings {
+  name?: string;
+  title?: string;
+  description?: string;
+  favicon?: string;
+  logo?: string;
+}
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [settings, setSettings] = useState<SiteSettings>({});
 
   useEffect(() => {
+    // This effect runs on the client to apply settings from localStorage
+    if (typeof window !== 'undefined') {
+      const savedSettings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
+      setSettings(savedSettings);
+
+      if (savedSettings.name) {
+        document.title = savedSettings.name;
+      }
+
+      // Update meta description
+      let metaDesc = document.querySelector('meta[name="description"]');
+      if (!metaDesc) {
+        metaDesc = document.createElement('meta');
+        metaDesc.setAttribute('name', 'description');
+        document.head.appendChild(metaDesc);
+      }
+      metaDesc.setAttribute('content', savedSettings.description || 'A Pinterest-like app.');
+
+      // Update favicon
+      let faviconLink = document.querySelector('link[rel="icon"]');
+      if (!faviconLink) {
+        faviconLink = document.createElement('link');
+        faviconLink.setAttribute('rel', 'icon');
+        document.head.appendChild(faviconLink);
+      }
+      faviconLink.setAttribute('href', savedSettings.favicon || '/favicon.ico');
+    }
+  }, []);
+
+  useEffect(() => {
+    // Slug migration logic
     if (typeof window !== 'undefined') {
       const migrationCompleted = localStorage.getItem('slugMigrationV2');
       if (!migrationCompleted) {
@@ -65,8 +106,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <title>Pindown</title>
-        <meta name="description" content="A Pinterest-like app." />
+        {/* The title and meta description will be dynamically updated by the useEffect hook */}
+        <title>{settings.title || 'Pindown'}</title>
+        <meta name="description" content={settings.description || "A Pinterest-like app."} />
       </head>
       <body className={inter.className}>
         <FirebaseClientProvider>

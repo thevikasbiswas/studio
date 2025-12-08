@@ -1,7 +1,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -20,6 +20,19 @@ interface LoginModalProps {
 
 const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
   const auth = useAuth();
+  const [siteLogo, setSiteLogo] = useState("https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png");
+  const [siteName, setSiteName] = useState("Pindown");
+  const [siteDescription, setSiteDescription] = useState("Download Free AI Images & Videos, 100% Royalty-Free AI Content for Commercial Use");
+
+
+  useEffect(() => {
+    if (isOpen) {
+      const settings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
+      if (settings.logo) setSiteLogo(settings.logo);
+      if (settings.name) setSiteName(settings.name);
+      if (settings.description) setSiteDescription(settings.description);
+    }
+  }, [isOpen]);
 
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
@@ -36,8 +49,8 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
       <DialogContent className="sm:max-w-[425px]">
         <div className="flex flex-col items-center justify-center pt-6">
           <img 
-            src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
-            alt="Pindown Logo" 
+            src={siteLogo}
+            alt={siteName + " Logo"}
             className="h-14 w-auto object-contain mb-4"
             onError={(e : any) => {
               e.target.onerror = null; 
@@ -46,10 +59,10 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
           />
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold text-center">
-              Welcome to Pindown
+              Welcome to {siteName}
             </DialogTitle>
             <DialogDescription className="text-center px-4 text-sm">
-              Download Free AI Images & Videos, 100% Royalty-Free AI Content for Commercial Use
+              {siteDescription}
             </DialogDescription>
           </DialogHeader>
         </div>

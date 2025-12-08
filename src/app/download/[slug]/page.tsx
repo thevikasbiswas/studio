@@ -73,9 +73,19 @@ export default function PinPage() {
   const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const { toast } = useToast();
   const hasIncrementedView = useRef(false);
+  const [siteLogo, setSiteLogo] = useState("https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png");
+  const [siteTitle, setSiteTitle] = useState("Pindown");
 
 
   useEffect(() => {
+     const settings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
+    if (settings.logo) {
+      setSiteLogo(settings.logo);
+    }
+    if (settings.name) {
+      setSiteTitle(settings.name);
+    }
+
     if (slug && !hasIncrementedView.current) {
         const allPins = getAllPins();
         const foundPin = getPin(slug, allPins);
@@ -95,7 +105,7 @@ export default function PinPage() {
 
             if (updatedPin) {
                 setPin(updatedPin);
-                document.title = `${updatedPin.title} | Pindown`;
+                document.title = `${updatedPin.title} | ${settings.name || 'Pindown'}`;
 
                 const related = updatedPins.filter(p => {
                     if (p.id === updatedPin.id) return false;
@@ -275,8 +285,8 @@ export default function PinPage() {
             <Link href="/" passHref>
               <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
                 <img 
-                  src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
-                  alt="Pindown Logo" 
+                  src={siteLogo}
+                  alt={siteTitle + " Logo"}
                   className="h-12 w-auto object-contain"
                   onError={(e: any) => {
                     e.target.onerror = null; 

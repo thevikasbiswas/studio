@@ -19,7 +19,8 @@ import {
   ArrowDownToLine,
   Eye,
   X,
-  Filter as FilterIcon
+  Filter as FilterIcon,
+  Settings
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -34,6 +35,7 @@ import UploadDialog from '@/components/UploadDialog';
 import { slugify } from '@/lib/utils';
 import AdminAuth from '@/components/AdminAuth';
 import ManagerDialog from '@/components/ManagerDialog';
+import SiteSettingsDialog from '@/components/SiteSettingsDialog';
 
 const getInitialPins = () => {
     if (typeof window !== 'undefined') {
@@ -68,6 +70,7 @@ function AdminPageContent() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isUploadModalOpen, setUploadModalOpen] = useState(false);
   const [isManagerModalOpen, setManagerModalOpen] = useState(false);
+  const [isSettingsModalOpen, setSettingsModalOpen] = useState(false);
   const [pinToEdit, setPinToEdit] = useState(null);
 
   const [allPins, setAllPins] = useState<any[]>([]);
@@ -83,6 +86,8 @@ function AdminPageContent() {
   const [activeFilterType, setActiveFilterType] = useState<InsightTypeFilter>('all');
   
   const [userRole, setUserRole] = useState<string | null>(null);
+
+  const [siteLogo, setSiteLogo] = useState("https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png");
   
   const fetchPins = useCallback(() => {
     setInitialLoading(true);
@@ -98,6 +103,11 @@ function AdminPageContent() {
       setIsAuthenticated(true);
       setUserRole(role);
       fetchPins();
+    }
+
+    const settings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
+    if (settings.logo) {
+      setSiteLogo(settings.logo);
     }
   }, [fetchPins]);
 
@@ -136,23 +146,20 @@ function AdminPageContent() {
         }
         
         // Then sort results
+        let sortField: 'viewCount' | 'likes' | 'shares' | 'downloads' | 'id' = 'id';
         switch(activeFilterSort) {
-            case 'views':
-                processedPins.sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
-                break;
-            case 'likes':
-                processedPins.sort((a, b) => (b.likes || 0) - (a.likes || 0));
-                break;
-            case 'shares':
-                processedPins.sort((a, b) => (b.shares || 0) - (a.shares || 0));
-                break;
-            case 'downloads':
-                processedPins.sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
-                break;
+            case 'views': sortField = 'viewCount'; break;
+            case 'likes': sortField = 'likes'; break;
+            case 'shares': sortField = 'shares'; break;
+            case 'downloads': sortField = 'downloads'; break;
             case 'newest':
             default:
                  processedPins.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
                  break;
+        }
+
+        if (sortField !== 'id') {
+             processedPins.sort((a, b) => (b[sortField] || 0) - (a[sortField] || 0));
         }
 
     } else if (searchQuery.trim()) {
@@ -220,6 +227,13 @@ function AdminPageContent() {
     setActiveFilterSort(prev => (prev === sort ? 'newest' : sort));
   };
 
+  const onSettingsSaved = (settings) => {
+    if (settings.logo) {
+      setSiteLogo(settings.logo);
+    }
+    // The layout will handle updating title/favicon
+  };
+
 
   const renderAuthButtons = () => {
     return (
@@ -244,6 +258,10 @@ function AdminPageContent() {
               <span>Managers</span>
             </DropdownMenuItem>
           )}
+          <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)}>
+            <Settings className="mr-2 h-4 w-4" />
+            <span>Site Settings</span>
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={handleSignOut}>
             <LogOut className="mr-2 h-4 w-4" />
@@ -276,6 +294,11 @@ function AdminPageContent() {
         isOpen={isManagerModalOpen}
         onOpenChange={setManagerModalOpen}
       />
+      <SiteSettingsDialog
+        isOpen={isSettingsModalOpen}
+        onOpenChange={setSettingsModalOpen}
+        onSettingsSaved={onSettingsSaved}
+      />
       <div className="flex h-screen w-full bg-white font-sans text-gray-900 overflow-hidden">
         <main 
           className="flex-1 h-full overflow-y-auto"
@@ -287,7 +310,7 @@ function AdminPageContent() {
               <Link href="/" passHref>
                 <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
                   <img 
-                    src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
+                    src={siteLogo}
                     alt="Pindown Logo" 
                     className="h-12 w-auto object-contain"
                     onError={(e : any) => {
