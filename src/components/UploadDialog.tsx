@@ -12,8 +12,12 @@ import { useToast } from '@/components/ui/use-toast';
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from '@/components/ui/dialog';
 import { slugify } from '@/lib/utils';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface UploadDialogProps {
   isOpen: boolean;
@@ -307,90 +311,97 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-4xl p-0">
-          <form id="upload-dialog-form" onSubmit={handleSubmit}>
-            <div className="grid md:grid-cols-2 gap-8 p-10">
-              
-              <div className="flex flex-col space-y-4">
-                <div
-                  {...getRootProps()}
-                  className={`flex flex-col items-center justify-center p-4 border-2 border-dashed rounded-2xl h-full min-h-[450px] text-center
-                    ${isEditMode ? 'bg-gray-200' : 'bg-gray-50'}
-                    ${isDragActive ? 'border-red-500' : 'border-gray-300'}
-                    ${preview ? 'p-0 border-none' : ''}
-                    ${!preview && !isEditMode ? 'cursor-pointer' : 'cursor-default'}
-                  `}
-                >
-                  <input {...getInputProps()} />
-                  {preview ? (
-                    renderPreview()
-                  ) : (
-                    <div className="flex flex-col items-center gap-4 text-gray-600">
-                      <div className="flex items-center justify-center w-14 h-14 bg-gray-200 rounded-full">
-                        <Upload className="h-7 w-7" />
+      <DialogContent className="max-w-4xl p-0 grid grid-rows-[auto,1fr,auto] max-h-[90vh]">
+        <DialogHeader className="p-6 pb-2">
+            <DialogTitle className="text-xl">{isEditMode ? 'Edit Media' : 'Upload Media'}</DialogTitle>
+        </DialogHeader>
+          <form id="upload-dialog-form" onSubmit={handleSubmit} className="overflow-hidden">
+            <ScrollArea className="h-full">
+              <div className="grid md:grid-cols-2 gap-8 px-6 pb-6">
+                <div className="flex flex-col space-y-4">
+                  <div
+                    {...getRootProps()}
+                    className={`flex flex-col items-center justify-center p-4 border-2 border-dashed rounded-2xl h-full min-h-[450px] text-center
+                      ${isEditMode ? 'bg-gray-200' : 'bg-gray-50'}
+                      ${isDragActive ? 'border-red-500' : 'border-gray-300'}
+                      ${preview ? 'p-0 border-none' : ''}
+                      ${!preview && !isEditMode ? 'cursor-pointer' : 'cursor-default'}
+                    `}
+                  >
+                    <input {...getInputProps()} />
+                    {preview ? (
+                      renderPreview()
+                    ) : (
+                      <div className="flex flex-col items-center gap-4 text-gray-600">
+                        <div className="flex items-center justify-center w-14 h-14 bg-gray-200 rounded-full">
+                          <Upload className="h-7 w-7" />
+                        </div>
+                        <p className="font-semibold text-lg">Choose a file, paste an image, or drag and drop it here</p>
+                        <p className="text-sm text-gray-500 px-6">
+                          We recommend using high-quality .jpg files less than 20MB or .mp4 files.
+                        </p>
                       </div>
-                      <p className="font-semibold text-lg">Choose a file, paste an image, or drag and drop it here</p>
-                      <p className="text-sm text-gray-500 px-6">
-                        We recommend using high-quality .jpg files less than 20MB or .mp4 files.
-                      </p>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
-              </div>
 
-              <div className="space-y-6 flex flex-col h-full">
-                <div>
-                  <Input
-                    id="dialog-title"
-                    type="text"
-                    placeholder="Add a title"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    className="text-2xl font-bold p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
-                    required
-                  />
-                </div>
-                <div>
-                  <Textarea
-                    id="dialog-description"
-                    placeholder="Add a detailed description"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    className="text-base p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
-                    rows={5}
-                  />
-                </div>
-                 <div>
-                  <Input
-                    id="dialog-tags"
-                    type="text"
-                    placeholder="Add tags (e.g. art, design, nature)"
-                    value={tags}
-                    onChange={(e) => setTags(e.target.value)}
-                    className="text-base p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
-                  />
-                </div>
-                <div className="flex-grow"></div>
-                 <div className="flex justify-between items-end">
-                    <div className="text-sm text-gray-500">
-                        <p><span className="font-bold">{uploadStats.total}</span> total uploads</p>
-                        <p>{uploadStats.images} images, {uploadStats.videos} videos</p>
-                    </div>
-                    <Button 
-                        type="submit" 
-                        form="upload-dialog-form"
-                        className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-full"
-                        disabled={isUploading || (!file && !isEditMode)}
-                    >
-                        {isUploading ? (isEditMode ? 'Saving...' : 'Publishing...') : (isEditMode ? 'Save Changes' : 'Publish')}
-                    </Button>
+                <div className="space-y-6 flex flex-col h-full">
+                  <div>
+                    <Input
+                      id="dialog-title"
+                      type="text"
+                      placeholder="Add a title"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      className="text-2xl font-bold p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Textarea
+                      id="dialog-description"
+                      placeholder="Add a detailed description"
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      className="text-base p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
+                      rows={5}
+                    />
+                  </div>
+                  <div>
+                    <Input
+                      id="dialog-tags"
+                      type="text"
+                      placeholder="Add tags (e.g. art, design, nature)"
+                      value={tags}
+                      onChange={(e) => setTags(e.target.value)}
+                      className="text-base p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
+            </ScrollArea>
           </form>
+          <DialogFooter className="p-6 pt-0 border-t">
+             <div className="flex justify-between items-center w-full">
+                <div className="text-sm text-gray-500">
+                    <p><span className="font-bold">{uploadStats.total}</span> total uploads</p>
+                    <p>{uploadStats.images} images, {uploadStats.videos} videos</p>
+                </div>
+                <Button 
+                    type="submit" 
+                    form="upload-dialog-form"
+                    className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-full"
+                    disabled={isUploading || (!file && !isEditMode)}
+                >
+                    {isUploading ? (isEditMode ? 'Saving...' : 'Publishing...') : (isEditMode ? 'Save Changes' : 'Publish')}
+                </Button>
+            </div>
+          </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 };
 
 export default UploadDialog;
+
+    
