@@ -14,11 +14,11 @@ const VerticalAdCard = () => {
   }, []);
 
   return (
-    <div className="w-full rounded-2xl overflow-hidden bg-gray-200" style={{ aspectRatio: '9 / 16' }}>
+    <div className="w-full rounded-2xl overflow-hidden bg-gray-200" style={{ aspectRatio: '1 / 2' }}>
       {/* 
         This is a placeholder for your vertical ad. 
         Replace the data-ad-slot with your actual AdSense slot ID.
-        The ad will be responsive and fill the container, maintaining a 9:16 aspect ratio.
+        The ad will be responsive and fill the container, maintaining a 1:2 aspect ratio.
       */}
       <ins
         className="adsbygoogle"
