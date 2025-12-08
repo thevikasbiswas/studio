@@ -19,7 +19,6 @@ import {
 import { slugify } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Label } from '@/components/ui/label';
-import { analyzeMedia } from '@/ai/flows/analyze-media-flow';
 
 interface UploadDialogProps {
   isOpen: boolean;
@@ -109,28 +108,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     });
   };
 
-  const handleAIAnalysis = async (file: File) => {
-    setIsAnalyzing(true);
-    try {
-      const dataUri = await fileToDataUri(file);
-      const result = await analyzeMedia({ mediaDataUri: dataUri });
-      if (result) {
-        setTitle(result.title);
-        setDescription(result.description);
-        setTags(result.tags.join(', '));
-      }
-    } catch (error) {
-      console.error('AI analysis failed:', error);
-      toast({
-        variant: 'destructive',
-        title: 'AI Analysis Failed',
-        description: 'Could not generate suggestions. Please enter details manually.',
-      });
-    } finally {
-      setIsAnalyzing(false);
-    }
-  };
-
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (isEditMode) return;
 
@@ -144,7 +121,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     const objectUrl = URL.createObjectURL(selectedFile);
     setFile(selectedFile);
     setPreview(objectUrl);
-    // handleAIAnalysis(selectedFile);
   }, [preview, isEditMode]);
   
   useEffect(() => {
@@ -484,6 +460,5 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 };
 
 export default UploadDialog;
-
 
     
