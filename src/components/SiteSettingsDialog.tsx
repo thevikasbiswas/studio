@@ -130,14 +130,14 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
                           <Label htmlFor="logo" className="font-medium">Logo</Label>
                           <div
                               {...getLogoRootProps()}
-                              className="mt-1 flex justify-center items-center p-6 border-2 border-gray-300 border-dashed rounded-xl cursor-pointer hover:border-red-400 transition bg-gray-50 aspect-video"
+                              className="mt-1 flex justify-center items-center p-6 border-2 border-gray-300 border-dashed rounded-xl cursor-pointer hover:border-red-400 transition bg-gray-50 h-24"
                               >
                               <input {...getLogoInputProps()} />
                               {logo ? (
-                                  <img src={logo} alt="Logo preview" className="max-h-24 object-contain" />
+                                  <img src={logo} alt="Logo preview" className="max-h-full object-contain" />
                               ) : (
                                   <div className="space-y-1 text-center">
-                                  <ImageIcon className="mx-auto h-12 w-12 text-gray-400" />
+                                  <ImageIcon className="mx-auto h-8 w-8 text-gray-400" />
                                   <p className="text-sm text-gray-600">Click or drag to upload</p>
                                   </div>
                               )}
