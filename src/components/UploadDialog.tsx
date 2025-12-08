@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Upload, Sparkles } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
@@ -19,6 +19,7 @@ import {
 import { slugify } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Label } from '@/components/ui/label';
+import { analyzeMedia } from '@/ai/flows/analyze-media-flow';
 
 interface UploadDialogProps {
   isOpen: boolean;
@@ -35,6 +36,13 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
   const [tags, setTags] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [uploadStats, setUploadStats] = useState({ total: 0, images: 0, videos: 0 });
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+
+  // State for tag suggestions
+  const [allTags, setAllTags] = useState<string[]>([]);
+  const [tagSuggestions, setTagSuggestions] = useState<string[]>([]);
+  const tagsInputRef = useRef<HTMLInputElement>(null);
+  
   const router = useRouter();
   const { toast } = useToast();
 
@@ -47,6 +55,8 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     setDescription('');
     setTags('');
     setIsUploading(false);
+    setIsAnalyzing(false);
+    setTagSuggestions([]);
   }, []);
 
   useEffect(() => {
@@ -72,13 +82,24 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                 return acc;
             }, { total: 0, images: 0, videos: 0 });
             setUploadStats(stats);
+            
+            // Extract all unique tags
+            const uniqueTags = new Set<string>();
+            existingPins.forEach(pin => {
+                if(pin.tags && Array.isArray(pin.tags)) {
+                    pin.tags.forEach(tag => uniqueTags.add(tag.toLowerCase()));
+                }
+            });
+            setAllTags(Array.from(uniqueTags));
+
         } catch (error) {
             console.error("Failed to read pins from local storage", error);
             setUploadStats({ total: 0, images: 0, videos: 0 });
+            setAllTags([]);
         }
     }
   }, [pinToEdit, isEditMode, resetForm, isOpen]);
-
+  
   const fileToDataUri = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -86,6 +107,28 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
       reader.onerror = (error) => reject(error);
       reader.readAsDataURL(file);
     });
+  };
+
+  const handleAIAnalysis = async (file: File) => {
+    setIsAnalyzing(true);
+    try {
+      const dataUri = await fileToDataUri(file);
+      const result = await analyzeMedia({ mediaDataUri: dataUri });
+      if (result) {
+        setTitle(result.title);
+        setDescription(result.description);
+        setTags(result.tags.join(', '));
+      }
+    } catch (error) {
+      console.error('AI analysis failed:', error);
+      toast({
+        variant: 'destructive',
+        title: 'AI Analysis Failed',
+        description: 'Could not generate suggestions. Please enter details manually.',
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
   };
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
@@ -101,6 +144,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     const objectUrl = URL.createObjectURL(selectedFile);
     setFile(selectedFile);
     setPreview(objectUrl);
+    // handleAIAnalysis(selectedFile);
   }, [preview, isEditMode]);
   
   useEffect(() => {
@@ -136,6 +180,33 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
       window.removeEventListener('paste', handlePaste);
     };
   }, [isOpen, onDrop, isEditMode]);
+  
+  const handleTagsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setTags(value);
+
+    const currentTags = value.split(',').map(t => t.trim());
+    const lastTagFragment = currentTags[currentTags.length - 1].toLowerCase();
+
+    if (lastTagFragment) {
+        const filteredSuggestions = allTags.filter(tag => 
+            tag.toLowerCase().startsWith(lastTagFragment) && 
+            !currentTags.slice(0, -1).includes(tag)
+        );
+        setTagSuggestions(filteredSuggestions);
+    } else {
+        setTagSuggestions([]);
+    }
+  };
+
+  const handleSuggestionClick = (suggestion: string) => {
+    const currentTags = tags.split(',').map(t => t.trim());
+    currentTags[currentTags.length - 1] = suggestion;
+    setTags(currentTags.join(', ') + ', ');
+    setTagSuggestions([]);
+    tagsInputRef.current?.focus();
+  };
+
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -344,7 +415,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                       placeholder="Add a title"
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      className="text-base p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
+                      className="text-base p-3 bg-gray-50 rounded-xl border-gray-200 placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
                       required
                     />
                   </div>
@@ -355,26 +426,44 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                       placeholder="Add a detailed description"
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
-                      className="text-base p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
+                      className="text-base p-3 bg-gray-50 rounded-xl border-gray-200 placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
                       rows={5}
                     />
                   </div>
                   <div className="space-y-2 relative">
                     <Label htmlFor="dialog-tags" className="text-sm font-medium text-gray-700">Tags</Label>
-                    <Input
+                     <Input
                       id="dialog-tags"
+                      ref={tagsInputRef}
                       type="text"
                       placeholder="Add tags (e.g. art, design, nature)"
                       value={tags}
-                      onChange={(e) => setTags(e.target.value)}
-                      className="text-base p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
+                      onChange={handleTagsChange}
+                      onBlur={() => setTimeout(() => setTagSuggestions([]), 150)}
+                      className="text-base p-3 bg-gray-50 rounded-xl border-gray-200 placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
                     />
+                    {tagSuggestions.length > 0 && (
+                        <div className="absolute z-10 w-full bg-white border border-gray-200 rounded-md shadow-lg mt-1 max-h-40 overflow-y-auto">
+                            {tagSuggestions.map((suggestion, index) => (
+                                <div
+                                    key={index}
+                                    className="px-4 py-2 cursor-pointer hover:bg-gray-100"
+                                    onMouseDown={(e) => {
+                                        e.preventDefault();
+                                        handleSuggestionClick(suggestion);
+                                    }}
+                                >
+                                    {suggestion}
+                                </div>
+                            ))}
+                        </div>
+                    )}
                   </div>
                 </div>
               </div>
             </ScrollArea>
           </form>
-          <DialogFooter className="p-6 pt-4 border-t">
+          <DialogFooter className="p-6 pt-4 border-t mt-auto">
              <div className="flex justify-between items-center w-full">
                 <div className="text-sm text-gray-500">
                     <p><span className="font-bold">{uploadStats.total}</span> total uploads ({uploadStats.images} images, {uploadStats.videos} videos)</p>
@@ -383,7 +472,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                     type="submit" 
                     form="upload-dialog-form"
                     className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-full"
-                    disabled={isUploading || (!file && !isEditMode)}
+                    disabled={isUploading || isAnalyzing || (!file && !isEditMode)}
                 >
                     {isUploading ? (isEditMode ? 'Saving...' : 'Publishing...') : (isEditMode ? 'Save Changes' : 'Publish')}
                 </Button>
@@ -395,3 +484,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 };
 
 export default UploadDialog;
+
+
+    
