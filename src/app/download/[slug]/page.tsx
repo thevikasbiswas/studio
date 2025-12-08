@@ -74,39 +74,47 @@ export default function PinPage() {
 
 
   useEffect(() => {
+    let isMounted = true;
     if (slug) {
       const allPins = getAllPins();
       const foundPin = getPin(slug, allPins);
 
       if (foundPin) {
-        setPin(foundPin);
-
-        // Find related pins
-        const related = allPins.filter(p => {
-          if (p.id === foundPin.id) return false;
-          // Simple tag-based relation
-          return p.tags.some(tag => foundPin.tags.includes(tag));
-        });
-        setRelatedPins(related.slice(0, 10)); // Limit related pins for performance
-        
-        // Increment view count
+        // Increment view count and update state in one go
         const updatedPins = allPins.map(p => {
-            if (p.id === foundPin.id) {
-                return { ...p, viewCount: (p.viewCount || 0) + 1 };
-            }
-            return p;
+          if (p.id === foundPin.id) {
+            return { ...p, viewCount: (p.viewCount || 0) + 1 };
+          }
+          return p;
         });
         localStorage.setItem('userPins', JSON.stringify(updatedPins));
         
-        // Check if liked from local storage
-        const likedPins = JSON.parse(localStorage.getItem('likedPins') || '{}');
-        if (likedPins[foundPin.id]) {
-            setIsLiked(true);
-        }
+        const updatedPin = updatedPins.find(p => p.id === foundPin.id);
+        
+        if (isMounted && updatedPin) {
+          setPin(updatedPin);
 
+          // Find related pins
+          const related = allPins.filter(p => {
+            if (p.id === updatedPin.id) return false;
+            return p.tags.some(tag => updatedPin.tags.includes(tag));
+          });
+          setRelatedPins(related.slice(0, 10));
+          
+          // Check if liked from local storage
+          const likedPins = JSON.parse(localStorage.getItem('likedPins') || '{}');
+          if (likedPins[updatedPin.id]) {
+            setIsLiked(true);
+          }
+        }
       }
-      setLoading(false);
+      if (isMounted) {
+        setLoading(false);
+      }
     }
+    return () => {
+      isMounted = false;
+    };
   }, [slug]);
 
   useEffect(() => {
@@ -383,5 +391,3 @@ export default function PinPage() {
     </>
   );
 }
-
-    
