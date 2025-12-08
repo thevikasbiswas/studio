@@ -13,10 +13,6 @@ import {
   MoreVertical,
   LogOut,
   BarChart,
-  Heart,
-  Send,
-  ArrowDownToLine,
-  Eye,
   Grid
 } from 'lucide-react';
 import {
@@ -32,6 +28,7 @@ import UploadDialog from '@/components/UploadDialog';
 import { slugify } from '@/lib/utils';
 import AdminAuth from '@/components/AdminAuth';
 import ManagerDialog from '@/components/ManagerDialog';
+import InsightDialog from '@/components/InsightDialog';
 
 
 const getInitialPins = () => {
@@ -54,11 +51,8 @@ const getInitialPins = () => {
     return [];
 }
 
-const INITIAL_LOAD_COUNT = 15;
-const BATCH_SIZE = 10;
-
-type SortFilter = 'all' |'new' | 'viewed' | 'liked' | 'shared' | 'downloaded';
-type TypeFilter = 'image' | 'video' | null;
+type SearchSortFilter = 'new' | 'top';
+type SearchTypeFilter = 'image' | 'video';
 
 function AdminPageContent() {
   const searchParams = useSearchParams();
@@ -67,33 +61,36 @@ function AdminPageContent() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isUploadModalOpen, setUploadModalOpen] = useState(false);
   const [isManagerModalOpen, setManagerModalOpen] = useState(false);
+  const [isInsightModalOpen, setInsightModalOpen] = useState(false);
   const [pinToEdit, setPinToEdit] = useState(null);
 
-  const [allPins, setAllPins] = useState([]);
-  const [pinsToDisplay, setPinsToDisplay] = useState([]);
+  const [allPins, setAllPins] = useState<any[]>([]);
+  const [pinsToDisplay, setPinsToDisplay] = useState<any[]>([]);
   
   const [initialLoading, setInitialLoading] = useState(true);
   
   const [searchQuery, setSearchQuery] = useState(initialQuery);
-  const [activeSort, setActiveSort] = useState<SortFilter>('all');
-  const [activeType, setActiveType] = useState<TypeFilter>(null);
+  const [activeSearchFilters, setActiveSearchFilters] = useState<{ sort: SearchSortFilter | null, type: SearchTypeFilter | null }>({ sort: null, type: null });
   
   const [userRole, setUserRole] = useState<string | null>(null);
   
   const fetchPins = useCallback(() => {
     setInitialLoading(true);
     const pinsData = getInitialPins();
-    setAllPins(pinsData);
+    const sortedPins = pinsData.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
+    setAllPins(sortedPins);
     setInitialLoading(false);
   }, []);
 
   useEffect(() => {
     const role = sessionStorage.getItem('adminRole');
-    if (isAuthenticated) {
-        setUserRole(role);
-        fetchPins();
+    const authStatus = sessionStorage.getItem('isAdminAuthenticated') === 'true';
+    if (authStatus) {
+      setIsAuthenticated(true);
+      setUserRole(role);
+      fetchPins();
     }
-  }, [fetchPins, isAuthenticated]);
+  }, [fetchPins]);
 
   const handleSignOut = () => {
     sessionStorage.removeItem('isAdminAuthenticated');
@@ -108,7 +105,6 @@ function AdminPageContent() {
     const performFilterAndSort = () => {
         let filteredPins = [...allPins];
 
-        // 1. Filter by search query
         if (searchQuery.trim()) {
             const lowerCaseQuery = searchQuery.toLowerCase();
             filteredPins = filteredPins.filter(pin => {
@@ -117,35 +113,24 @@ function AdminPageContent() {
                 const tagsMatch = pin.tags.some(tag => tag.toLowerCase().includes(lowerCaseQuery));
                 return titleMatch || descriptionMatch || tagsMatch;
             });
-        }
-
-        // 2. Filter by media type
-        if (activeType) {
-            filteredPins = filteredPins.filter(p => p.mediaType === activeType);
-        }
-
-        // 3. Sort
-        switch(activeSort) {
-            case 'new':
-                filteredPins.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
-                break;
-            case 'viewed':
-                filteredPins.sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
-                break;
-            case 'liked':
-                filteredPins.sort((a, b) => (b.likes || 0) - (a.likes || 0));
-                break;
-            case 'shared':
-                filteredPins.sort((a, b) => (b.shares || 0) - (a.shares || 0));
-                break;
-            case 'downloaded':
-                filteredPins.sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
-                break;
-            case 'all':
-            default:
-                // Default chronological order (newest first)
-                filteredPins.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
-                break;
+            
+            // Apply search-specific filters
+            if (activeSearchFilters.type) {
+                filteredPins = filteredPins.filter(p => p.mediaType === activeSearchFilters.type);
+            }
+            if (activeSearchFilters.sort) {
+                switch(activeSearchFilters.sort) {
+                    case 'new':
+                        filteredPins.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
+                        break;
+                    case 'top':
+                        filteredPins.sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
+                        break;
+                }
+            }
+        } else {
+           // When not searching, apply default sort (newest first)
+            filteredPins.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
         }
 
         setPinsToDisplay(filteredPins);
@@ -154,7 +139,13 @@ function AdminPageContent() {
     const debounceTimer = setTimeout(performFilterAndSort, 200);
     return () => clearTimeout(debounceTimer);
 
-  }, [searchQuery, allPins, initialLoading, activeSort, activeType, isAuthenticated]);
+  }, [searchQuery, allPins, initialLoading, activeSearchFilters, isAuthenticated]);
+  
+  useEffect(() => {
+    if (!searchQuery.trim()) {
+      setActiveSearchFilters({ sort: null, type: null });
+    }
+  }, [searchQuery]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -175,6 +166,14 @@ function AdminPageContent() {
     setUploadModalOpen(true);
   }
   
+  const handleFilterClick = (filter: SearchSortFilter | SearchTypeFilter, group: 'sort' | 'type') => {
+    setActiveSearchFilters(prev => {
+        const currentFilterValue = prev[group];
+        const newFilterValue = currentFilterValue === filter ? null : filter;
+        return { ...prev, [group]: newFilterValue };
+    });
+  }
+
   const renderAuthButtons = () => {
     return (
       <>
@@ -194,6 +193,10 @@ function AdminPageContent() {
               <span>Managers</span>
             </DropdownMenuItem>
           )}
+           <DropdownMenuItem onSelect={() => setInsightModalOpen(true)}>
+              <BarChart className="mr-2 h-4 w-4" />
+              <span>Insight</span>
+            </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={handleSignOut}>
             <LogOut className="mr-2 h-4 w-4" />
@@ -206,7 +209,12 @@ function AdminPageContent() {
   }
 
   if (!isAuthenticated) {
-    return <AdminAuth onAuthenticated={() => setIsAuthenticated(true)} />;
+    return <AdminAuth onAuthenticated={() => {
+        setIsAuthenticated(true)
+        const role = sessionStorage.getItem('adminRole');
+        setUserRole(role);
+        fetchPins();
+    }} />;
   }
 
   return (
@@ -220,6 +228,11 @@ function AdminPageContent() {
       <ManagerDialog 
         isOpen={isManagerModalOpen}
         onOpenChange={setManagerModalOpen}
+      />
+      <InsightDialog
+        isOpen={isInsightModalOpen}
+        onOpenChange={setInsightModalOpen}
+        pins={allPins}
       />
       <div className="flex h-screen w-full bg-white font-sans text-gray-900 overflow-hidden">
         <main 
@@ -248,7 +261,7 @@ function AdminPageContent() {
                   <Search className="text-gray-500" size={20} />
                   <input 
                     type="text" 
-                    placeholder="Search" 
+                    placeholder="Search by title, description, or tag..." 
                     className="bg-transparent border-none outline-none w-full text-base placeholder-gray-500 font-normal"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -260,20 +273,42 @@ function AdminPageContent() {
                 {renderAuthButtons()}
               </div>
             </div>
-              <div className="flex items-center justify-center gap-2 mt-4 flex-wrap">
-                <Button variant={activeSort === 'all' ? 'default' : 'secondary'} onClick={() => setActiveSort('all')} className="rounded-md h-9 px-4 flex items-center gap-2"><Grid size={16} /><span>All</span></Button>
-                <Button variant={activeSort === 'new' ? 'default' : 'secondary'} onClick={() => setActiveSort('new')} className="rounded-md h-9 px-4 flex items-center gap-2"><Sparkles size={16} /><span>Newest</span></Button>
-                <Button variant={activeSort === 'viewed' ? 'default' : 'secondary'} onClick={() => setActiveSort('viewed')} className="rounded-md h-9 px-4 flex items-center gap-2"><Eye size={16} /><span>Most Viewed</span></Button>
-                <Button variant={activeSort === 'liked' ? 'default' : 'secondary'} onClick={() => setActiveSort('liked')} className="rounded-md h-9 px-4 flex items-center gap-2"><Heart size={16} /><span>Most Liked</span></Button>
-                <Button variant={activeSort === 'shared' ? 'default' : 'secondary'} onClick={() => setActiveSort('shared')} className="rounded-md h-9 px-4 flex items-center gap-2"><Send size={16} /><span>Most Shared</span></Button>
-                <Button variant={activeSort === 'downloaded' ? 'default' : 'secondary'} onClick={() => setActiveSort('downloaded')} className="rounded-md h-9 px-4 flex items-center gap-2"><ArrowDownToLine size={16} /><span>Most Downloaded</span></Button>
-                
-                <div className="h-6 w-px bg-gray-300 mx-2"></div>
-                
-                <Button variant={activeType === null ? 'default' : 'secondary'} onClick={() => setActiveType(null)} className="rounded-md h-9 px-4">All Types</Button>
-                <Button variant={activeType === 'image' ? 'default' : 'secondary'} onClick={() => setActiveType('image')} className="rounded-md h-9 px-4 flex items-center gap-2"><Image size={16} /><span>Images</span></Button>
-                <Button variant={activeType === 'video' ? 'default' : 'secondary'} onClick={() => setActiveType('video')} className="rounded-md h-9 px-4 flex items-center gap-2"><Video size={16} /><span>Videos</span></Button>
+            {searchQuery && (
+              <div className="flex items-center justify-center gap-4 mt-4">
+                <Button 
+                    variant={activeSearchFilters.sort === 'new' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('new', 'sort')}
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
+                >
+                    <Sparkles size={16} />
+                    <span>New</span>
+                </Button>
+                <Button 
+                    variant={activeSearchFilters.sort === 'top' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('top', 'sort')}
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
+                >
+                    <TrendingUp size={16} />
+                    <span>Top</span>
+                </Button>
+                <Button 
+                    variant={activeSearchFilters.type === 'image' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('image', 'type')}
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
+                >
+                    <Image size={16} />
+                    <span>Image</span>
+                </Button>
+                <Button 
+                    variant={activeSearchFilters.type === 'video' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('video', 'type')}
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
+                >
+                    <Video size={16} />
+                    <span>Video</span>
+                </Button>
               </div>
+            )}
           </header>
 
           <div className="px-4 pt-8 pb-12">
