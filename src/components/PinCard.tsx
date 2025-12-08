@@ -67,7 +67,7 @@ export const PinCard = ({ pin }) => {
         <img 
             src={pin.imageUrl} 
             alt={pin.title}
-            className={`w-full object-cover transition-transform duration-1000 ease-in-out group-hover:scale-105`}
+            className={`w-full object-cover transition-transform duration-2000 ease-in-out group-hover:scale-105`}
             style={{ display: 'block' }}
         />
     );
