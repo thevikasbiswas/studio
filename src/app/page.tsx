@@ -6,7 +6,11 @@ import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { 
   Heart,
-  Search
+  Search,
+  Sparkles,
+  TrendingUp,
+  Image,
+  Video
 } from 'lucide-react';
 import { PinCard } from '@/components/PinCard';
 import { useUser } from '@/firebase';
@@ -243,30 +247,34 @@ function HomePageContent() {
                 <Button 
                     variant={activeFilters.sort === 'new' ? 'default' : 'secondary'} 
                     onClick={() => handleFilterClick('new', 'sort')}
-                    className="rounded-md"
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
                 >
-                    New
+                    <Sparkles size={16} />
+                    <span>New</span>
                 </Button>
                 <Button 
                     variant={activeFilters.sort === 'top' ? 'default' : 'secondary'} 
                     onClick={() => handleFilterClick('top', 'sort')}
-                    className="rounded-md"
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
                 >
-                    Top
+                    <TrendingUp size={16} />
+                    <span>Top</span>
                 </Button>
                 <Button 
                     variant={activeFilters.type === 'image' ? 'default' : 'secondary'} 
                     onClick={() => handleFilterClick('image', 'type')}
-                    className="rounded-md"
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
                 >
-                    Image
+                    <Image size={16} />
+                    <span>Image</span>
                 </Button>
                 <Button 
                     variant={activeFilters.type === 'video' ? 'default' : 'secondary'} 
                     onClick={() => handleFilterClick('video', 'type')}
-                    className="rounded-md"
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
                 >
-                    Video
+                    <Video size={16} />
+                    <span>Video</span>
                 </Button>
               </div>
             )}
