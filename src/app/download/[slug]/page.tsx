@@ -13,6 +13,7 @@ import LoginModal from '@/components/LoginModal';
 import { Button } from '@/components/ui/button';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import { slugify } from '@/lib/utils';
+import BannerAdCard from '@/components/BannerAdCard';
 
 
 // Define the structure of a Pin
@@ -366,10 +367,11 @@ export default function PinPage() {
             </div>
           </div>
           
+          <BannerAdCard />
+
           {relatedPins.length > 0 && (
             <div className="w-full px-4 pt-8 pb-12">
               <div className="max-w-7xl mx-auto">
-                  <h2 className="text-xl font-bold mb-6 text-center text-gray-800">Related Media</h2>
                   <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4">
                     {relatedPins.map((relatedPin) => (
                       <PinCard key={relatedPin.id} pin={relatedPin} />
@@ -383,5 +385,3 @@ export default function PinPage() {
     </>
   );
 }
-
-    
