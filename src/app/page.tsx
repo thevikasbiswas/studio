@@ -13,6 +13,7 @@ import { useUser } from '@/firebase';
 import LoginModal from '@/components/LoginModal';
 import { Button } from '@/components/ui/button';
 import UploadDialog from '@/components/UploadDialog';
+import { PayPalIcon } from '@/components/PayPalIcon';
 
 const getInitialPins = () => {
     if (typeof window !== 'undefined') {
@@ -149,8 +150,9 @@ function HomePageContent() {
     }
     return (
       <a href="https://github.com/sponsors/google" target="_blank" rel="noopener noreferrer">
-        <Button className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
-          Donate
+         <Button className="bg-black text-white rounded-full px-4 py-3 text-base font-bold hover:bg-gray-800 transition-colors flex items-center gap-2">
+            <PayPalIcon className="w-5 h-5" />
+            <span>Donate</span>
         </Button>
       </a>
     )
@@ -258,3 +260,5 @@ export default function HomePage() {
     </React.Suspense>
   );
 }
+
+    
