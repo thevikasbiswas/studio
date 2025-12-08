@@ -116,8 +116,11 @@ function AdminPageContent() {
   }
 
   const toggleInsightView = () => {
-    setIsInsightView(!isInsightView);
-    setSearchQuery(''); // Clear search when entering/exiting insight view
+    const enteringInsightView = !isInsightView;
+    setIsInsightView(enteringInsightView);
+    if (enteringInsightView) {
+        setSearchQuery(''); // Clear search when entering insight view
+    }
   };
 
   useEffect(() => {
@@ -192,6 +195,15 @@ function AdminPageContent() {
     setUploadModalOpen(true);
   }
   
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newQuery = e.target.value;
+    // If user starts typing, exit insight view
+    if (newQuery.trim() !== '' && isInsightView) {
+      setIsInsightView(false);
+    }
+    setSearchQuery(newQuery);
+  }
+
   const renderAuthButtons = () => {
     return (
       <>
@@ -207,7 +219,7 @@ function AdminPageContent() {
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={toggleInsightView}>
             <BarChart className="mr-2 h-4 w-4" />
-            <span>{isInsightView ? 'Exit Insights' : 'Insights'}</span>
+            <span>Insights</span>
           </DropdownMenuItem>
           {userRole === 'superadmin' && (
             <DropdownMenuItem onSelect={() => setManagerModalOpen(true)}>
@@ -277,7 +289,7 @@ function AdminPageContent() {
                     placeholder="Search by title, description, or tag..." 
                     className="bg-transparent border-none outline-none w-full text-base placeholder-gray-500 font-normal"
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={handleSearchChange}
                   />
                 </div>
               </form>
@@ -392,5 +404,3 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
-
-    
