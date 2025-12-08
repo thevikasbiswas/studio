@@ -120,7 +120,7 @@ function AdminPageContent() {
     const enteringFilterView = !isFilterView;
     setIsFilterView(enteringFilterView);
     if (enteringFilterView) {
-        setSearchQuery(''); // Clear search when entering insight view
+        setSearchQuery(''); // Clear search when entering filter view
     }
   };
 
@@ -229,7 +229,7 @@ function AdminPageContent() {
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="rounded-full">
+          <Button variant="ghost" size="icon" className="rounded-full focus-visible:ring-0 focus-visible:ring-offset-0">
             <MoreVertical className="h-5 w-5" />
           </Button>
         </DropdownMenuTrigger>
@@ -413,7 +413,3 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
-
-    
-
-    
