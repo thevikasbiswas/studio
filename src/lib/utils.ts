@@ -9,6 +9,7 @@ export function slugify(text: string): string {
   if (!text) {
     return ""
   }
+  const timestamp = Date.now();
   return text
     .toString()
     .toLowerCase()
@@ -16,5 +17,6 @@ export function slugify(text: string): string {
     .replace(/[^\w\-]+/g, '')       // Remove all non-word chars
     .replace(/\-\-+/g, '-')         // Replace multiple - with single -
     .replace(/^-+/, '')             // Trim - from start of text
-    .replace(/-+$/, '');            // Trim - from end of text
+    .replace(/-+$/, '')             // Trim - from end of text
+    .concat(`-${timestamp}`);       // Append timestamp to ensure uniqueness
 }

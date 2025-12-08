@@ -137,7 +137,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
   const handleUpdate = async () => {
     setIsUploading(true);
     try {
-        const slug = slugify(title);
+        const slug = pinToEdit.slug || slugify(title); // Keep old slug or generate new if it doesn't exist
         const updatedPin = {
             ...pinToEdit,
             title,
