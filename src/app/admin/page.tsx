@@ -15,6 +15,7 @@ import { AdminPinCard } from '@/components/AdminPinCard';
 import { Button } from '@/components/ui/button';
 import UploadDialog from '@/components/UploadDialog';
 import { slugify } from '@/lib/utils';
+import AdminAuth from '@/components/AdminAuth';
 
 const getInitialPins = () => {
     if (typeof window !== 'undefined') {
@@ -43,6 +44,7 @@ function AdminPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const initialQuery = searchParams.get('q') || '';
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isUploadModalOpen, setUploadModalOpen] = useState(false);
   const [pinToEdit, setPinToEdit] = useState(null);
 
@@ -69,8 +71,10 @@ function AdminPageContent() {
   }, []);
 
   useEffect(() => {
-    fetchPins();
-  }, [fetchPins]);
+    if (isAuthenticated) {
+        fetchPins();
+    }
+  }, [fetchPins, isAuthenticated]);
 
 
   const loadMorePins = useCallback(() => {
@@ -106,7 +110,7 @@ function AdminPageContent() {
 
 
   useEffect(() => {
-    if (initialLoading) return;
+    if (initialLoading || !isAuthenticated) return;
 
     const performSearch = () => {
       if (searchQuery.trim() === '') {
@@ -155,7 +159,7 @@ function AdminPageContent() {
     
     const debounceTimer = setTimeout(performSearch, 300);
     return () => clearTimeout(debounceTimer);
-  }, [searchQuery, allPins, initialLoading, activeFilters]);
+  }, [searchQuery, allPins, initialLoading, activeFilters, isAuthenticated]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -198,6 +202,10 @@ function AdminPageContent() {
           Upload
       </Button>
     );
+  }
+
+  if (!isAuthenticated) {
+    return <AdminAuth onAuthenticated={() => setIsAuthenticated(true)} />;
   }
 
   return (
