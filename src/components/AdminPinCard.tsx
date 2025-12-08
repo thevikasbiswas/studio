@@ -3,7 +3,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { Eye, Trash2, Play, FilePenLine } from 'lucide-react';
+import { Eye, Trash2, Play, Pencil } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import ConfirmationDialog from './ConfirmationDialog';
 
@@ -133,7 +133,7 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
               className="absolute top-2 left-2 p-2 bg-black/50 hover:bg-blue-600 rounded-full text-white transition-colors"
               aria-label="Edit media"
             >
-              <FilePenLine size={16} />
+              <Pencil size={16} />
             </button>
             <button
               onClick={handleDeleteClick}
