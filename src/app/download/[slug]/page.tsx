@@ -202,13 +202,7 @@ export default function PinPage() {
     if (isUserLoading) {
       return <div className="w-24 h-12 flex items-center justify-center"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div></div>
     }
-    if (user) {
-      return (
-        <Link href="/profile">
-          <img src={user.photoURL || 'https://placehold.co/48x48'} alt="User profile" className="w-12 h-12 rounded-full cursor-pointer" />
-        </Link>
-      );
-    }
+    
     return (
       <a href="https://github.com/sponsors/google" target="_blank" rel="noopener noreferrer" className="group">
         <Button variant="outline" className="bg-white text-black rounded-full px-4 py-3 text-base font-bold hover:bg-gray-100 transition-colors flex items-center gap-2 border-gray-300">
