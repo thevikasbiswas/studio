@@ -37,9 +37,10 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
     }
 
     if (role) {
+      const roleName = role === 'superadmin' ? 'an administrator' : 'a manager';
       toast({
         title: 'Success!',
-        description: 'You are now logged in as an administrator.',
+        description: `You are now logged in as ${roleName}.`,
       });
       sessionStorage.setItem('isAdminAuthenticated', 'true');
       sessionStorage.setItem('adminRole', role);
