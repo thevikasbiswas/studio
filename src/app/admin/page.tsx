@@ -10,13 +10,15 @@ import {
   TrendingUp,
   Image,
   Video,
-  MoreVertical
+  MoreVertical,
+  LogOut
 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
 import { AdminPinCard } from '@/components/AdminPinCard';
 import { Button } from '@/components/ui/button';
@@ -85,6 +87,11 @@ function AdminPageContent() {
         fetchPins();
     }
   }, [fetchPins, isAuthenticated]);
+
+  const handleSignOut = () => {
+    sessionStorage.removeItem('isAdminAuthenticated');
+    setIsAuthenticated(false);
+  }
 
 
   const loadMorePins = useCallback(() => {
@@ -220,7 +227,13 @@ function AdminPageContent() {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={() => setManagerModalOpen(true)}>
-            Managers
+            <Sparkles className="mr-2 h-4 w-4" />
+            <span>Managers</span>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={handleSignOut}>
+            <LogOut className="mr-2 h-4 w-4" />
+            <span>Sign Out</span>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -378,3 +391,5 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
+
+    

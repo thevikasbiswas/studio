@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
+import { Eye, EyeOff } from 'lucide-react';
 
 interface AdminAuthProps {
   onAuthenticated: () => void;
@@ -15,13 +16,20 @@ const ADMIN_PASSWORD = 'Vkb@2580456'; // This is the hardcoded password
 const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const { toast } = useToast();
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
 
-    const managerPasswords = JSON.parse(localStorage.getItem('managerPasswords') || '[]').map(p => p.password);
-    const validPasswords = [ADMIN_PASSWORD, ...managerPasswords];
+    let validPasswords = [ADMIN_PASSWORD];
+    try {
+        const managerPasswords = JSON.parse(localStorage.getItem('managerPasswords') || '[]').map(p => p.password);
+        validPasswords = [...validPasswords, ...managerPasswords];
+    } catch(e) {
+        console.error("Could not parse manager passwords", e);
+    }
+
 
     if (validPasswords.includes(password)) {
       toast({
@@ -59,10 +67,10 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
           <p className="text-gray-500">Enter the password to manage content.</p>
         </div>
         <form onSubmit={handleLogin} className="space-y-6">
-          <div>
+          <div className="relative">
             <Input
               id="password"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               placeholder="Password"
               value={password}
               onChange={(e) => {
@@ -72,6 +80,16 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
               className="text-base p-3"
               required
             />
+             <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="h-5 w-5 text-gray-500" /> : <Eye className="h-5 w-5 text-gray-500" />}
+              </Button>
           </div>
           {error && <p className="text-sm text-red-600">{error}</p>}
           <Button
@@ -87,3 +105,5 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
 };
 
 export default AdminAuth;
+
+    

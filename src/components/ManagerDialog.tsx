@@ -33,8 +33,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState<string | null>(null);
-  const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({});
-
+  
   const { toast } = useToast();
 
   useEffect(() => {
@@ -89,10 +88,6 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
     });
   };
 
-  const togglePasswordVisibility = (id: string) => {
-    setVisiblePasswords(prev => ({ ...prev, [id]: !prev[id] }));
-  };
-
   return (
     <>
       <ConfirmationDialog
@@ -107,15 +102,16 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
         description="Are you sure you want to delete this manager's access? This action cannot be undone."
       />
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-3xl grid-rows-[auto_1fr] p-0 max-h-[90vh]">
-          <DialogHeader className="p-6 pb-0">
+        <DialogContent className="sm:max-w-3xl p-0 max-h-[90vh] grid grid-rows-[auto,1fr]">
+          <DialogHeader className="p-6 pb-4">
             <DialogTitle className="text-2xl font-bold">Manage Access</DialogTitle>
             <DialogDescription>
               Create or remove passwords for other managers.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid md:grid-cols-2 gap-0">
-            <div className="p-6 flex flex-col space-y-4">
+          <div className="grid md:grid-cols-2 gap-x-6 overflow-hidden">
+            {/* Create New Manager Section */}
+            <div className="p-6 pt-0 flex flex-col space-y-4 border-b md:border-b-0 md:border-r border-border">
               <h3 className="font-semibold text-lg">Create New Manager</h3>
               <div className="space-y-2">
                 <div className="relative">
@@ -147,48 +143,37 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
               </Button>
             </div>
 
-            <div className="flex flex-col min-h-0">
-                <Separator orientation="vertical" className="hidden md:block absolute h-full"/>
-                 <div className="p-6">
-                    <h3 className="font-semibold text-lg mb-4">Manager List</h3>
-                    <ScrollArea className="h-72">
-                        <div className="space-y-4 pr-6">
+            {/* Manager List Section */}
+            <div className="p-6 pt-2 md:pt-0 flex flex-col min-h-0">
+                <h3 className="font-semibold text-lg mb-4">Manager List</h3>
+                <div className="relative flex-1">
+                    <ScrollArea className="absolute h-full w-full">
+                        <div className="space-y-3 pr-4">
                         {managers.length > 0 ? (
                             managers.map((manager) => (
                             <div key={manager.id} className="flex items-center justify-between p-3 bg-gray-100 rounded-lg">
-                                <div className="flex items-center">
-                                <span className="font-mono text-sm mr-4">
-                                    {visiblePasswords[manager.id] ? manager.password : '••••••••'}
+                                <span className="font-mono text-sm break-all pr-2">
+                                    {manager.password}
                                 </span>
-                                </div>
-                                <div className="flex gap-2">
                                 <Button
                                     variant="ghost"
                                     size="icon"
-                                    className="h-8 w-8"
-                                    onClick={() => togglePasswordVisibility(manager.id)}
-                                >
-                                    {visiblePasswords[manager.id] ? <EyeOff size={16} /> : <Eye size={16} />}
-                                </Button>
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="text-destructive hover:text-destructive h-8 w-8"
+                                    className="text-destructive hover:text-destructive h-8 w-8 flex-shrink-0"
                                     onClick={() => setIsConfirmingDelete(manager.id)}
                                 >
                                     <Trash2 size={16} />
                                 </Button>
-                                </div>
                             </div>
                             ))
                         ) : (
-                            <p className="text-sm text-gray-500 text-center py-8">No additional managers created.</p>
+                            <div className="h-full flex items-center justify-center">
+                                <p className="text-sm text-gray-500 text-center py-8">No additional managers created.</p>
+                            </div>
                         )}
                         </div>
                     </ScrollArea>
-                 </div>
+                </div>
             </div>
-
           </div>
         </DialogContent>
       </Dialog>
@@ -197,3 +182,5 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
 };
 
 export default ManagerDialog;
+
+    
