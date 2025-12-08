@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Download, Search, Heart, Send, Bookmark } from 'lucide-react';
+import { Download, Search, Heart, Send, ArrowDownToLine } from 'lucide-react';
 import { notFound, useParams, useRouter } from 'next/navigation';
 import { PinCard } from '@/components/PinCard';
 import { useToast } from '@/components/ui/use-toast';
@@ -23,16 +23,22 @@ interface Pin {
   imageUrl: string;
   mediaType: 'image' | 'video';
   viewCount?: number;
+  likes?: number;
+  downloads?: number;
+  shares?: number;
 }
 
 function getAllPins(): Pin[] {
   if (typeof window !== 'undefined') {
     try {
       const pins = JSON.parse(localStorage.getItem('userPins') || '[]');
-      // Ensure all pins have a non-random viewCount
+      // Ensure all pins have default counts
       return pins.map(pin => ({
           ...pin,
-          viewCount: pin.viewCount || 0
+          viewCount: pin.viewCount || 0,
+          likes: pin.likes || 0,
+          downloads: pin.downloads || 0,
+          shares: pin.shares || 0,
       }));
     } catch (error) {
       console.error("Failed to parse user pins from localStorage", error);
@@ -58,7 +64,6 @@ export default function PinPage() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [isLiked, setIsLiked] = useState(false);
-  const [isSaved, setIsSaved] = useState(false);
   const [isShareModalOpen, setShareModalOpen] = useState(false);
   const [isLoginModalOpen, setLoginModalOpen] = useState(false);
   const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -89,6 +94,12 @@ export default function PinPage() {
             return p;
         });
         localStorage.setItem('userPins', JSON.stringify(updatedPins));
+        
+        // Check if liked from local storage
+        const likedPins = JSON.parse(localStorage.getItem('likedPins') || '{}');
+        if (likedPins[id]) {
+            setIsLiked(true);
+        }
 
       }
       setLoading(false);
@@ -108,21 +119,57 @@ export default function PinPage() {
     }
   };
 
+  const updatePinInStorage = (pinId: string, updates: Partial<Pin>) => {
+    const allPins = getAllPins();
+    const updatedPins = allPins.map(p => {
+      if (p.id === pinId) {
+        return { ...p, ...updates };
+      }
+      return p;
+    });
+    localStorage.setItem('userPins', JSON.stringify(updatedPins));
+    return updatedPins.find(p => p.id === pinId);
+  };
+  
   const handleLikeClick = () => {
+    if (!pin) return;
+    const likedPins = JSON.parse(localStorage.getItem('likedPins') || '{}');
+    let newLikes = pin.likes || 0;
+
+    if (isLiked) {
+        newLikes = Math.max(0, newLikes - 1);
+        delete likedPins[pin.id];
+    } else {
+        newLikes += 1;
+        likedPins[pin.id] = true;
+    }
+    
     setIsLiked(!isLiked);
+    localStorage.setItem('likedPins', JSON.stringify(likedPins));
+    
+    const updatedPin = updatePinInStorage(pin.id, { likes: newLikes });
+    if(updatedPin) setPin(updatedPin);
   };
 
   const handleShareClick = () => {
     setShareModalOpen(true);
   };
-
-  const handleSaveClick = () => {
-    setIsSaved(!isSaved);
+  
+  const onShare = () => {
+    if (!pin) return;
+    const newShares = (pin.shares || 0) + 1;
+    const updatedPin = updatePinInStorage(pin.id, { shares: newShares });
+    if (updatedPin) setPin(updatedPin);
   };
+
 
   const handleDownload = (e: React.MouseEvent) => {
     e.preventDefault();
     if (!pin) return;
+    
+    const newDownloads = (pin.downloads || 0) + 1;
+    const updatedPin = updatePinInStorage(pin.id, { downloads: newDownloads });
+    if (updatedPin) setPin(updatedPin);
 
     const fileExtension = pin.mediaType === 'video' ? '.mp4' : '.jpg';
     const filename = `${pin.title.replace(/\s+/g, '_')}${fileExtension}`;
@@ -215,6 +262,7 @@ export default function PinPage() {
             onOpenChange={setShareModalOpen}
             pin={pin}
             toast={toast}
+            onShared={onShare}
         />
       )}
       <ConfirmationDialog
@@ -282,15 +330,24 @@ export default function PinPage() {
                 </div>
                 
                 <div className="mt-8 flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-gray-700">
-                        <div onClick={handleLikeClick} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
-                            <Heart size={24} className={`${isLiked ? 'text-red-600 fill-red-600' : 'text-gray-700'}`} />
+                    <div className="flex items-center gap-4 text-gray-700">
+                        <div className="flex items-center gap-1">
+                          <div onClick={handleLikeClick} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
+                              <Heart size={24} className={`${isLiked ? 'text-red-600 fill-red-600' : 'text-gray-700'}`} />
+                          </div>
+                          <span className="font-medium text-sm">{pin.likes || 0}</span>
                         </div>
-                        <div onClick={handleSaveClick} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
-                            <Bookmark size={24} className={`transition-colors ${isSaved ? 'text-black fill-black' : 'text-gray-700'}`} />
+                        <div className="flex items-center gap-1">
+                          <div onClick={handleDownload} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
+                              <ArrowDownToLine size={24} />
+                          </div>
+                           <span className="font-medium text-sm">{pin.downloads || 0}</span>
                         </div>
-                        <div onClick={handleShareClick} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
-                            <Send size={24} />
+                        <div className="flex items-center gap-1">
+                          <div onClick={handleShareClick} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
+                              <Send size={24} />
+                          </div>
+                           <span className="font-medium text-sm">{pin.shares || 0}</span>
                         </div>
                     </div>
                     <button onClick={handleDownload} className="bg-red-600 text-white font-bold py-3 px-5 rounded-full hover:bg-red-700 transition-colors">
@@ -315,5 +372,3 @@ export default function PinPage() {
     </>
   );
 }
-
-    

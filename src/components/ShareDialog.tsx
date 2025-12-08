@@ -23,6 +23,7 @@ interface ShareDialogProps {
   onOpenChange: (isOpen: boolean) => void;
   pin: Pin;
   toast: ReturnType<typeof useToast>['toast'];
+  onShared: () => void;
 }
 
 // Inline SVGs for social icons
@@ -56,17 +57,23 @@ const XIcon = () => (
 )
 
 
-const ShareDialog: React.FC<ShareDialogProps> = ({ isOpen, onOpenChange, pin, toast }) => {
+const ShareDialog: React.FC<ShareDialogProps> = ({ isOpen, onOpenChange, pin, toast, onShared }) => {
   if (!pin) return null;
 
   const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/download/${pin.id}` : '';
   const shareText = `Check out this: ${pin.title}`;
 
+  const handleShare = (shareAction: () => void) => {
+    shareAction();
+    onShared();
+    onOpenChange(false);
+  }
+
   const shareOptions = [
     {
       name: 'Copy Link',
       icon: <Copy size={28} />,
-      action: () => {
+      action: () => handleShare(() => {
         navigator.clipboard.writeText(shareUrl).then(() => {
             toast({
               title: "Copied!",
@@ -80,32 +87,28 @@ const ShareDialog: React.FC<ShareDialogProps> = ({ isOpen, onOpenChange, pin, to
               description: "Failed to copy link.",
             });
         });
-        onOpenChange(false);
-      },
+      }),
     },
     {
       name: 'WhatsApp',
       icon: <WhatsAppIcon />,
-      action: () => {
+      action: () => handleShare(() => {
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`, '_blank');
-        onOpenChange(false);
-      },
+      }),
     },
     {
       name: 'Facebook',
       icon: <FacebookIcon />,
-      action: () => {
+      action: () => handleShare(() => {
         window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`, '_blank');
-        onOpenChange(false);
-      },
+      }),
     },
     {
       name: 'X',
       icon: <XIcon />,
-      action: () => {
+      action: () => handleShare(() => {
         window.open(`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`, '_blank');
-        onOpenChange(false);
-      },
+      }),
     },
   ];
 
@@ -138,7 +141,3 @@ const ShareDialog: React.FC<ShareDialogProps> = ({ isOpen, onOpenChange, pin, to
 };
 
 export default ShareDialog;
-
-    
-
-    
