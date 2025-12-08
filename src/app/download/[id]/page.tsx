@@ -337,17 +337,17 @@ export default function PinPage() {
                           </div>
                           <span className="font-medium text-sm">{pin.likes || 0}</span>
                         </div>
-                        <div className="flex items-center gap-1">
-                          <div onClick={handleDownload} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
-                              <ArrowDownToLine size={24} />
-                          </div>
-                           <span className="font-medium text-sm">{pin.downloads || 0}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
+                         <div className="flex items-center gap-1">
                           <div onClick={handleShareClick} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
                               <Send size={24} />
                           </div>
                            <span className="font-medium text-sm">{pin.shares || 0}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <div className="p-2 rounded-full">
+                              <ArrowDownToLine size={24} />
+                          </div>
+                           <span className="font-medium text-sm">{pin.downloads || 0}</span>
                         </div>
                     </div>
                     <button onClick={handleDownload} className="bg-red-600 text-white font-bold py-3 px-5 rounded-full hover:bg-red-700 transition-colors">
