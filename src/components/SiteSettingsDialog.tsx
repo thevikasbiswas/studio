@@ -109,7 +109,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl grid-rows-[auto,1fr,auto] p-0 max-h-[90vh]">
+      <DialogContent className="sm:max-w-2xl grid-rows-[auto,1fr,auto] p-0 max-h-[90vh]">
         <DialogHeader className="p-6 pb-4">
           <DialogTitle className="text-2xl font-bold">Settings</DialogTitle>
           <DialogDescription>
