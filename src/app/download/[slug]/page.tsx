@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Download, Search, Heart, Send, ArrowDownToLine, Eye } from 'lucide-react';
 import { notFound, useParams, useRouter } from 'next/navigation';
@@ -71,57 +71,48 @@ export default function PinPage() {
   const [isLoginModalOpen, setLoginModalOpen] = useState(false);
   const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const { toast } = useToast();
+  const hasIncrementedView = useRef(false);
 
 
   useEffect(() => {
-    let isMounted = true;
-    if (slug) {
-      const allPins = getAllPins();
-      const foundPin = getPin(slug, allPins);
+    if (slug && !hasIncrementedView.current) {
+        const allPins = getAllPins();
+        const foundPin = getPin(slug, allPins);
 
-      if (foundPin) {
-        // Increment view count and update state in one go
-        const updatedPins = allPins.map(p => {
-          if (p.id === foundPin.id) {
-            return { ...p, viewCount: (p.viewCount || 0) + 1 };
-          }
-          return p;
-        });
-        localStorage.setItem('userPins', JSON.stringify(updatedPins));
-        
-        const updatedPin = updatedPins.find(p => p.id === foundPin.id);
-        
-        if (isMounted && updatedPin) {
-          setPin(updatedPin);
+        if (foundPin) {
+            // Increment view count and update localStorage in one go
+            const updatedPins = allPins.map(p => {
+                if (p.id === foundPin.id) {
+                    return { ...p, viewCount: (p.viewCount || 0) + 1 };
+                }
+                return p;
+            });
+            localStorage.setItem('userPins', JSON.stringify(updatedPins));
+            
+            // Now use the updated data to set state
+            const updatedPin = updatedPins.find(p => p.id === foundPin.id);
 
-          // Find related pins
-          const related = allPins.filter(p => {
-            if (p.id === updatedPin.id) return false;
-            return p.tags.some(tag => updatedPin.tags.includes(tag));
-          });
-          setRelatedPins(related.slice(0, 10));
-          
-          // Check if liked from local storage
-          const likedPins = JSON.parse(localStorage.getItem('likedPins') || '{}');
-          if (likedPins[updatedPin.id]) {
-            setIsLiked(true);
-          }
+            if (updatedPin) {
+                setPin(updatedPin);
+                document.title = `${updatedPin.title} | Pindown`;
+
+                const related = updatedPins.filter(p => {
+                    if (p.id === updatedPin.id) return false;
+                    return p.tags.some(tag => updatedPin.tags.includes(tag));
+                });
+                setRelatedPins(related.slice(0, 10));
+
+                const likedPins = JSON.parse(localStorage.getItem('likedPins') || '{}');
+                if (likedPins[updatedPin.id]) {
+                    setIsLiked(true);
+                }
+            }
+            hasIncrementedView.current = true; // Mark as incremented for this page load
         }
-      }
-      if (isMounted) {
         setLoading(false);
-      }
     }
-    return () => {
-      isMounted = false;
-    };
   }, [slug]);
 
-  useEffect(() => {
-    if (pin) {
-      document.title = `${pin.title} | Pindown`;
-    }
-  }, [pin]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -378,6 +369,7 @@ export default function PinPage() {
           {relatedPins.length > 0 && (
             <div className="w-full px-4 pt-8 pb-12">
               <div className="max-w-7xl mx-auto">
+                  <h2 className="text-xl font-bold mb-6 text-center text-gray-800">Related Media</h2>
                   <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4">
                     {relatedPins.map((relatedPin) => (
                       <PinCard key={relatedPin.id} pin={relatedPin} />
@@ -391,3 +383,5 @@ export default function PinPage() {
     </>
   );
 }
+
+    
