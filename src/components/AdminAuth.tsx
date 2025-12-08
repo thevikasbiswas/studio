@@ -10,7 +10,7 @@ interface AdminAuthProps {
   onAuthenticated: () => void;
 }
 
-const ADMIN_PASSWORD = 'pindownadmin'; // This is the hardcoded password
+const ADMIN_PASSWORD = 'Vkb@2580456'; // This is the hardcoded password
 
 const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
   const [password, setPassword] = useState('');
@@ -83,5 +83,3 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
 };
 
 export default AdminAuth;
-
-    
