@@ -108,7 +108,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold">Settings</DialogTitle>
           <DialogDescription>
