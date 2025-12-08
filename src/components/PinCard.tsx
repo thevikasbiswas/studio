@@ -89,11 +89,7 @@ export const PinCard = ({ pin }) => {
         )}
 
         {hovered && (
-          <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3 flex flex-col justify-center items-center">
-             <div className="flex items-center justify-center text-white font-semibold">
-                <Eye size={18} className="mr-2" />
-                <span>{formatNumber(pin.viewCount || 0)}</span>
-             </div>
+          <div className="absolute inset-0 bg-black/40 transition-opacity duration-200">
           </div>
         )}
       </div>
