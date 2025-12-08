@@ -150,6 +150,7 @@ function AdminPageContent() {
                 processedPins.sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
                 break;
             case 'newest':
+            default:
                  processedPins.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
                  break;
         }
@@ -213,6 +214,10 @@ function AdminPageContent() {
 
   const handleFilterTypeClick = (type: 'image' | 'video') => {
     setActiveFilterType(prev => (prev === type ? 'all' : type));
+  };
+  
+  const handleFilterSortClick = (sort: InsightSortFilter) => {
+    setActiveFilterSort(prev => (prev === sort ? 'newest' : sort));
   };
 
 
@@ -350,11 +355,10 @@ function AdminPageContent() {
             
             {isFilterView && (
               <div className="flex items-center justify-center flex-wrap gap-4 mt-4">
-                <Button variant={activeFilterSort === 'newest' ? 'default' : 'secondary'} onClick={() => setActiveFilterSort('newest')} className="rounded-md h-9 px-4 flex items-center gap-2"><Sparkles size={16}/>Newest</Button>
-                <Button variant={activeFilterSort === 'views' ? 'default' : 'secondary'} onClick={() => setActiveFilterSort('views')} className="rounded-md h-9 px-4 flex items-center gap-2"><Eye size={16}/>Most Viewed</Button>
-                <Button variant={activeFilterSort === 'likes' ? 'default' : 'secondary'} onClick={() => setActiveFilterSort('likes')} className="rounded-md h-9 px-4 flex items-center gap-2"><Heart size={16}/>Most Liked</Button>
-                <Button variant={activeFilterSort === 'shares' ? 'default' : 'secondary'} onClick={() => setActiveFilterSort('shares')} className="rounded-md h-9 px-4 flex items-center gap-2"><Send size={16}/>Most Shared</Button>
-                <Button variant={activeFilterSort === 'downloads' ? 'default' : 'secondary'} onClick={() => setActiveFilterSort('downloads')} className="rounded-md h-9 px-4 flex items-center gap-2"><ArrowDownToLine size={16}/>Most Downloaded</Button>
+                <Button variant={activeFilterSort === 'views' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('views')} className="rounded-md h-9 px-4 flex items-center gap-2"><Eye size={16}/>Most Viewed</Button>
+                <Button variant={activeFilterSort === 'likes' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('likes')} className="rounded-md h-9 px-4 flex items-center gap-2"><Heart size={16}/>Most Liked</Button>
+                <Button variant={activeFilterSort === 'shares' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('shares')} className="rounded-md h-9 px-4 flex items-center gap-2"><Send size={16}/>Most Shared</Button>
+                <Button variant={activeFilterSort === 'downloads' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('downloads')} className="rounded-md h-9 px-4 flex items-center gap-2"><ArrowDownToLine size={16}/>Most Downloaded</Button>
                 <div className="h-6 w-px bg-gray-300 mx-2"></div>
                 <Button variant={activeFilterType === 'image' ? 'default' : 'secondary'} onClick={() => handleFilterTypeClick('image')} className="rounded-md h-9 px-4 flex items-center gap-2"><Image size={16}/>Image</Button>
                 <Button variant={activeFilterType === 'video' ? 'default' : 'secondary'} onClick={() => handleFilterTypeClick('video')} className="rounded-md h-9 px-4 flex items-center gap-2"><Video size={16}/>Video</Button>
@@ -409,5 +413,7 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
+
+    
 
     
