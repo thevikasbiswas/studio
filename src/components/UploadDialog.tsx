@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/dialog';
 import { slugify } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Label } from '@/components/ui/label';
 
 interface UploadDialogProps {
   isOpen: boolean;
@@ -346,18 +347,20 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                 </div>
 
                 <div className="space-y-6 flex flex-col h-full">
-                  <div>
+                  <div className="space-y-2">
+                    <Label htmlFor="dialog-title">Title</Label>
                     <Input
                       id="dialog-title"
                       type="text"
                       placeholder="Add a title"
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      className="text-2xl font-bold p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
+                      className="text-base p-3 bg-gray-100 rounded-xl border-none placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
                       required
                     />
                   </div>
-                  <div>
+                  <div className="space-y-2">
+                    <Label htmlFor="dialog-description">Description</Label>
                     <Textarea
                       id="dialog-description"
                       placeholder="Add a detailed description"
@@ -367,7 +370,8 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                       rows={5}
                     />
                   </div>
-                  <div>
+                  <div className="space-y-2">
+                    <Label htmlFor="dialog-tags">Tags</Label>
                     <Input
                       id="dialog-tags"
                       type="text"
@@ -381,11 +385,10 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
               </div>
             </ScrollArea>
           </form>
-          <DialogFooter className="p-6 pt-0 border-t">
+          <DialogFooter className="p-6 pt-4 border-t">
              <div className="flex justify-between items-center w-full">
                 <div className="text-sm text-gray-500">
-                    <p><span className="font-bold">{uploadStats.total}</span> total uploads</p>
-                    <p>{uploadStats.images} images, {uploadStats.videos} videos</p>
+                    <p><span className="font-bold">{uploadStats.total}</span> total uploads ({uploadStats.images} images, {uploadStats.videos} videos)</p>
                 </div>
                 <Button 
                     type="submit" 
