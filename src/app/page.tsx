@@ -18,6 +18,8 @@ import LoginModal from '@/components/LoginModal';
 import { Button } from '@/components/ui/button';
 import UploadDialog from '@/components/UploadDialog';
 import { slugify } from '@/lib/utils';
+import AdCard from '@/components/AdCard';
+import VerticalAdCard from '@/components/VerticalAdCard';
 
 const getInitialPins = () => {
     if (typeof window !== 'undefined') {
@@ -50,9 +52,9 @@ function HomePageContent() {
   const [isLoginModalOpen, setLoginModalOpen] = useState(false);
   const [isUploadModalOpen, setUploadModalOpen] = useState(false);
 
-  const [allPins, setAllPins] = useState([]);
-  const [pinsToDisplay, setPinsToDisplay] = useState([]);
-  const [pinsForInfiniteScroll, setPinsForInfiniteScroll] = useState([]);
+  const [allPins, setAllPins] = useState<(any | {isAd: boolean, isVertical?: boolean})[]>([]);
+  const [pinsToDisplay, setPinsToDisplay] = useState<(any | {isAd: boolean, isVertical?: boolean})[]>([]);
+  const [pinsForInfiniteScroll, setPinsForInfiniteScroll] = useState<(any | {isAd: boolean, isVertical?: boolean})[]>([]);
 
   const [initialLoading, setInitialLoading] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -64,11 +66,24 @@ function HomePageContent() {
   const fetchPins = useCallback(() => {
     setInitialLoading(true);
     const pinsData = getInitialPins();
-    setAllPins(pinsData);
-    setPinsForInfiniteScroll(pinsData);
-    setPinsToDisplay(pinsData.slice(0, INITIAL_LOAD_COUNT));
+    
+    // Intersperse ads
+    const itemsWithAds = [];
+    let adCounter = 0;
+    for (let i = 0; i < pinsData.length; i++) {
+        itemsWithAds.push(pinsData[i]);
+        if (i === 2) { // Vertical ad after 2nd item
+            itemsWithAds.push({ isAd: true, isVertical: true, id: `ad-ver-${i}` });
+        } else if (i > 2 && (i + 1) % 12 === 0) { // Square ad every 12 items after that
+            itemsWithAds.push({ isAd: true, isVertical: false, id: `ad-sq-${i}` });
+        }
+    }
+
+    setAllPins(itemsWithAds);
+    setPinsForInfiniteScroll(itemsWithAds);
+    setPinsToDisplay(itemsWithAds.slice(0, INITIAL_LOAD_COUNT));
     pinsLoadedCount.current = INITIAL_LOAD_COUNT;
-    setHasMore(pinsData.length > INITIAL_LOAD_COUNT);
+    setHasMore(itemsWithAds.length > INITIAL_LOAD_COUNT);
     setInitialLoading(false);
   }, []);
 
@@ -114,15 +129,17 @@ function HomePageContent() {
 
     const performSearch = () => {
       if (searchQuery.trim() === '') {
-        // Reset to initial infinite scroll state
+        // Reset to initial infinite scroll state with ads
         pinsLoadedCount.current = INITIAL_LOAD_COUNT;
         setPinsForInfiniteScroll(allPins);
         setPinsToDisplay(allPins.slice(0, INITIAL_LOAD_COUNT));
         setHasMore(allPins.length > INITIAL_LOAD_COUNT);
         setActiveFilters({ sort: null, type: null });
       } else {
+        // Filter out ads during search
+        const pinsOnly = allPins.filter(item => !item.isAd);
         const lowerCaseQuery = searchQuery.toLowerCase();
-        let filtered = allPins.filter(pin => {
+        let filtered = pinsOnly.filter(pin => {
           const titleMatch = pin.title.toLowerCase().includes(lowerCaseQuery);
           const descriptionMatch = pin.description.toLowerCase().includes(lowerCaseQuery);
           const tagsMatch = pin.tags.some(tag => tag.toLowerCase().includes(lowerCaseQuery));
@@ -136,6 +153,8 @@ function HomePageContent() {
 
         // Apply sort filter
         if (activeFilters.sort) {
+            // Create a mutable copy for sorting
+            filtered = [...filtered];
             switch(activeFilters.sort) {
                 case 'new':
                     filtered.sort((a, b) => {
@@ -288,9 +307,13 @@ function HomePageContent() {
             ) : (
               <>
                 <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4">
-                  {pinsToDisplay.map((pin) => (
-                    <div key={pin.id} className="mb-4 break-inside-avoid">
-                      <PinCard pin={pin} />
+                  {pinsToDisplay.map((item) => (
+                    <div key={item.id} className="mb-4 break-inside-avoid">
+                      {item.isAd ? (
+                        item.isVertical ? <VerticalAdCard /> : <AdCard />
+                      ) : (
+                        <PinCard pin={item} />
+                      )}
                     </div>
                   ))}
                 </div>
