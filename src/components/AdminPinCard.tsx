@@ -3,7 +3,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { Eye, Trash2, Play } from 'lucide-react';
+import { Eye, Trash2, Play, FilePenLine } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import ConfirmationDialog from './ConfirmationDialog';
 
@@ -19,7 +19,7 @@ const formatNumber = (num: number): string => {
   return num.toString();
 };
 
-export const AdminPinCard = ({ pin, onPinDeleted }) => {
+export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
   const [hovered, setHovered] = useState(false);
   const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -50,6 +50,12 @@ export const AdminPinCard = ({ pin, onPinDeleted }) => {
     e.preventDefault();
     e.stopPropagation();
     setDeleteConfirmOpen(true);
+  };
+
+  const handleEditClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onEdit();
   };
 
   const handleDeleteConfirm = () => {
@@ -122,6 +128,13 @@ export const AdminPinCard = ({ pin, onPinDeleted }) => {
         
         {hovered && (
           <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3 flex flex-col justify-center items-center">
+             <button
+              onClick={handleEditClick}
+              className="absolute top-2 left-2 p-2 bg-black/50 hover:bg-blue-600 rounded-full text-white transition-colors"
+              aria-label="Edit media"
+            >
+              <FilePenLine size={16} />
+            </button>
             <button
               onClick={handleDeleteClick}
               className="absolute top-2 right-2 p-2 bg-black/50 hover:bg-red-600 rounded-full text-white transition-colors"

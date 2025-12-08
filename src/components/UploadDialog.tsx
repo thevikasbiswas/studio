@@ -19,9 +19,10 @@ interface UploadDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onPinUploaded: () => void;
+  pinToEdit?: any | null;
 }
 
-const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPinUploaded }) => {
+const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPinUploaded, pinToEdit }) => {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [title, setTitle] = useState('');
@@ -30,6 +31,8 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
   const [isUploading, setIsUploading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+
+  const isEditMode = !!pinToEdit;
 
   const resetForm = useCallback(() => {
     setFile(null);
@@ -40,7 +43,22 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     setIsUploading(false);
   }, []);
 
+  useEffect(() => {
+    if (isEditMode && pinToEdit) {
+      setTitle(pinToEdit.title || '');
+      setDescription(pinToEdit.description || '');
+      setTags((pinToEdit.tags || []).join(', '));
+      setPreview(pinToEdit.imageUrl);
+      // We don't set the file object because we can't recreate it
+      // The upload input will be disabled in edit mode anyway
+    } else {
+      resetForm();
+    }
+  }, [pinToEdit, isEditMode, resetForm]);
+
   const onDrop = useCallback((acceptedFiles: File[]) => {
+    if (isEditMode) return; // Don't allow dropping new files in edit mode for now
+
     const selectedFile = acceptedFiles[0];
     if (!selectedFile) return;
 
@@ -51,18 +69,19 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     const objectUrl = URL.createObjectURL(selectedFile);
     setFile(selectedFile);
     setPreview(objectUrl);
-  }, [preview]);
+  }, [preview, isEditMode]);
   
   useEffect(() => {
     return () => {
-      if (preview) {
+      // Don't revoke URL if it's from pinToEdit
+      if (preview && !isEditMode) {
         URL.revokeObjectURL(preview);
       }
     };
-  }, [preview]);
+  }, [preview, isEditMode]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || isEditMode) return;
 
     const handlePaste = (event: ClipboardEvent) => {
       const items = event.clipboardData?.items;
@@ -85,18 +104,54 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     return () => {
       window.removeEventListener('paste', handlePaste);
     };
-  }, [isOpen, onDrop]);
+  }, [isOpen, onDrop, isEditMode]);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept: { 'image/*': [], 'video/*': [] },
     multiple: false,
-    noClick: !!preview, // Disable click if there is a preview
+    noClick: !!preview,
+    disabled: isEditMode,
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!file) {
+  const handleUpdate = async () => {
+    setIsUploading(true);
+    try {
+        const updatedPin = {
+            ...pinToEdit,
+            title,
+            description,
+            tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
+        };
+        const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
+        const pinIndex = existingPins.findIndex(p => p.id === pinToEdit.id);
+        
+        if (pinIndex !== -1) {
+            existingPins[pinIndex] = updatedPin;
+            localStorage.setItem('userPins', JSON.stringify(existingPins));
+            toast({
+              title: "Media Updated!",
+              description: "Your changes have been saved.",
+            });
+            onPinUploaded();
+            onOpenChange(false);
+        } else {
+            throw new Error("Pin not found for update.");
+        }
+    } catch (error) {
+        console.error("Failed to update pin", error);
+        toast({
+          variant: "destructive",
+          title: "Update Error",
+          description: 'There was an error saving your changes. Please try again.',
+        });
+    } finally {
+        setIsUploading(false);
+    }
+  }
+
+  const handleCreate = async () => {
+     if (!file) {
       toast({
         variant: 'destructive',
         title: 'Upload Error',
@@ -173,6 +228,15 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
         });
         setIsUploading(false);
     }
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isEditMode) {
+      handleUpdate();
+    } else {
+      handleCreate();
+    }
   };
   
   const handleOpenChange = (open: boolean) => {
@@ -185,7 +249,9 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
   const renderPreview = () => {
     if (!preview) return null;
 
-    if (file?.type.startsWith('video/')) {
+    const mediaType = isEditMode ? pinToEdit.mediaType : file?.type;
+
+    if (mediaType?.startsWith('video/')) {
       return <video src={preview} controls autoPlay loop muted className="w-full h-full object-contain rounded-lg" />;
     }
     return <img src={preview} alt="Preview" className="w-full h-full object-contain rounded-lg" />;
@@ -200,10 +266,11 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
               <div className="flex flex-col space-y-4">
                 <div
                   {...getRootProps()}
-                  className={`flex flex-col items-center justify-center p-4 border-2 border-dashed rounded-2xl h-full min-h-[450px] text-center bg-gray-50
+                  className={`flex flex-col items-center justify-center p-4 border-2 border-dashed rounded-2xl h-full min-h-[450px] text-center
+                    ${isEditMode ? 'bg-gray-200' : 'bg-gray-50'}
                     ${isDragActive ? 'border-red-500' : 'border-gray-300'}
                     ${preview ? 'p-0 border-none' : ''}
-                    ${!preview ? 'cursor-pointer' : ''}
+                    ${!preview && !isEditMode ? 'cursor-pointer' : 'cursor-default'}
                   `}
                 >
                   <input {...getInputProps()} />
@@ -261,9 +328,9 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                         type="submit" 
                         form="upload-dialog-form"
                         className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-5 rounded-full"
-                        disabled={isUploading || !file}
+                        disabled={isUploading || (!file && !isEditMode)}
                     >
-                        {isUploading ? 'Publishing...' : 'Publish'}
+                        {isUploading ? (isEditMode ? 'Saving...' : 'Publishing...') : (isEditMode ? 'Save Changes' : 'Publish')}
                     </Button>
                 </div>
               </div>

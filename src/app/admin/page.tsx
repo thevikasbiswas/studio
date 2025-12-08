@@ -35,6 +35,7 @@ function AdminPageContent() {
   const router = useRouter();
   const initialQuery = searchParams.get('q') || '';
   const [isUploadModalOpen, setUploadModalOpen] = useState(false);
+  const [pinToEdit, setPinToEdit] = useState(null);
 
   const [allPins, setAllPins] = useState([]);
   const [pinsToDisplay, setPinsToDisplay] = useState([]);
@@ -132,13 +133,18 @@ function AdminPageContent() {
     setPinsToDisplay(pinsToDisplay.filter(p => p.id !== deletedPinId));
   }
   
-  const handlePinUploaded = () => {
+  const handlePinUploadedOrUpdated = () => {
     fetchPins(); // Refetch all pins
+  }
+
+  const handleOpenUploadModal = (pin = null) => {
+    setPinToEdit(pin);
+    setUploadModalOpen(true);
   }
 
   const renderAuthButtons = () => {
     return (
-       <Button onClick={() => setUploadModalOpen(true)} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
+       <Button onClick={() => handleOpenUploadModal()} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
           Upload
       </Button>
     );
@@ -146,7 +152,12 @@ function AdminPageContent() {
 
   return (
     <>
-      <UploadDialog isOpen={isUploadModalOpen} onOpenChange={setUploadModalOpen} onPinUploaded={handlePinUploaded} />
+      <UploadDialog 
+        isOpen={isUploadModalOpen} 
+        onOpenChange={setUploadModalOpen} 
+        onPinUploaded={handlePinUploadedOrUpdated}
+        pinToEdit={pinToEdit}
+      />
       <div className="flex h-screen w-full bg-white font-sans text-gray-900 overflow-hidden">
         <main 
           className="flex-1 h-full overflow-y-auto" 
@@ -199,7 +210,7 @@ function AdminPageContent() {
                 <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4">
                   {pinsToDisplay.map((pin) => (
                     <div key={pin.id} className="mb-4 break-inside-avoid">
-                      <AdminPinCard pin={pin} onPinDeleted={handlePinDeleted} />
+                      <AdminPinCard pin={pin} onPinDeleted={handlePinDeleted} onEdit={() => handleOpenUploadModal(pin)} />
                     </div>
                   ))}
                 </div>
