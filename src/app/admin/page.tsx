@@ -12,7 +12,10 @@ import {
   Video,
   MoreVertical,
   LogOut,
-  BarChart
+  BarChart,
+  Heart,
+  Send,
+  ArrowDownToLine
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -38,7 +41,10 @@ const getInitialPins = () => {
             return pins.map(pin => ({
                 ...pin,
                 slug: pin.slug || slugify(pin.title),
-                viewCount: pin.viewCount || 0
+                viewCount: pin.viewCount || 0,
+                likes: pin.likes || 0,
+                shares: pin.shares || 0,
+                downloads: pin.downloads || 0,
             }));
         } catch (error) {
             console.error("Failed to parse user pins from localStorage", error);
@@ -50,7 +56,7 @@ const getInitialPins = () => {
 const INITIAL_LOAD_COUNT = 15;
 const BATCH_SIZE = 10;
 
-type SortFilter = 'new' | 'top';
+type SortFilter = 'new' | 'top' | 'liked' | 'shared' | 'downloaded';
 type TypeFilter = 'image' | 'video';
 
 function AdminPageContent() {
@@ -173,6 +179,15 @@ function AdminPageContent() {
                     break;
                 case 'top':
                     filtered.sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
+                    break;
+                case 'liked':
+                    filtered.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+                    break;
+                case 'shared':
+                    filtered.sort((a, b) => (b.shares || 0) - (a.shares || 0));
+                    break;
+                case 'downloaded':
+                    filtered.sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
                     break;
             }
         }
@@ -317,7 +332,7 @@ function AdminPageContent() {
               </div>
             </div>
             {searchQuery && (
-              <div className="flex items-center justify-center gap-4 mt-4">
+              <div className="flex items-center justify-center gap-2 mt-4 flex-wrap">
                 <Button 
                     variant={activeFilters.sort === 'new' ? 'default' : 'secondary'} 
                     onClick={() => handleFilterClick('new', 'sort')}
@@ -333,6 +348,30 @@ function AdminPageContent() {
                 >
                     <TrendingUp size={16} />
                     <span>Top</span>
+                </Button>
+                <Button 
+                    variant={activeFilters.sort === 'liked' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('liked', 'sort')}
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
+                >
+                    <Heart size={16} />
+                    <span>Most Liked</span>
+                </Button>
+                <Button 
+                    variant={activeFilters.sort === 'shared' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('shared', 'sort')}
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
+                >
+                    <Send size={16} />
+                    <span>Most Shared</span>
+                </Button>
+                <Button 
+                    variant={activeFilters.sort === 'downloaded' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('downloaded', 'sort')}
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
+                >
+                    <ArrowDownToLine size={16} />
+                    <span>Most Downloaded</span>
                 </Button>
                 <Button 
                     variant={activeFilters.type === 'image' ? 'default' : 'secondary'} 
