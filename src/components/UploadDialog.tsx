@@ -436,7 +436,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       className="text-base p-3 bg-gray-50 rounded-xl border-gray-200 placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
-                      required
                     />
                   </div>
                   <div className="space-y-2 relative">
@@ -448,7 +447,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                       onChange={(e) => setDescription(e.target.value)}
                       className="text-base p-3 bg-gray-50 rounded-xl border-gray-200 placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
                       rows={5}
-                      required
                     />
                   </div>
                   <div className="space-y-2 relative">
@@ -462,7 +460,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                       onChange={handleTagsChange}
                       onBlur={() => setTimeout(() => setTagSuggestions([]), 150)}
                       className="text-base p-3 bg-gray-50 rounded-xl border-gray-200 placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
-                      required
                     />
                     {tagSuggestions.length > 0 && (
                         <div className="absolute z-10 w-full bg-white border border-gray-200 rounded-md shadow-lg mt-1 max-h-40 overflow-y-auto">
