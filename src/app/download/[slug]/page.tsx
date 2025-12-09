@@ -279,7 +279,7 @@ export default function PinPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        {renderLoadingScreen()}
+         {renderLoadingScreen()}
       </div>
     );
   }
@@ -336,11 +336,11 @@ export default function PinPage() {
         <header className="sticky top-0 z-40 bg-white p-4 w-full border-b">
           <div className="flex items-center gap-4 w-full max-w-7xl mx-auto">
             <Link href="/" passHref>
-              <div className="w-40 h-20 flex items-center justify-center cursor-pointer flex-shrink-0">
+              <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
                 <img 
                   src={siteSettings.logo || "https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"}
                   alt={(siteSettings.name || 'Pindown') + " Logo"}
-                  className="h-16 w-auto object-contain"
+                  className="h-10 w-auto object-contain"
                   onError={(e: any) => {
                     e.target.onerror = null; 
                     e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pindown"
@@ -458,5 +458,7 @@ export default function PinPage() {
     </>
   );
 }
+
+    
 
     

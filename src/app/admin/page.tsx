@@ -371,11 +371,11 @@ function AdminPageContent() {
             
             <div className="flex items-center gap-4 w-full">
               <Link href="/" passHref>
-                <div className="w-40 h-20 flex items-center justify-center cursor-pointer flex-shrink-0">
+                <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
                   <img 
                     src={siteSettings.logo || "https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"}
                     alt="Pindown Logo" 
-                    className="h-16 w-auto object-contain"
+                    className="h-10 w-auto object-contain"
                     onError={(e : any) => {
                       e.target.onerror = null; 
                       e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pindown"
@@ -472,11 +472,13 @@ function AdminPageContent() {
           </header>
 
           <div className="px-4 pt-8 pb-12">
-            {initialLoading ? (
+            {initialLoading && (
               <div className="h-96 flex items-center justify-center">
                  {renderLoadingScreen()}
               </div>
-            ) : (
+            )}
+            
+            {!initialLoading && (
               <>
                 <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 2xl:columns-6 gap-4">
                   {pinsToDisplay.map((pin) => (
@@ -518,5 +520,7 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
+
+    
 
     
