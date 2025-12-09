@@ -254,7 +254,15 @@ export default function PinPage() {
 
   const renderAuthButtons = () => {
     if (isUserLoading) {
-      return <div className="w-24 h-12 flex items-center justify-center"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div></div>
+      return <div className="w-24 h-12 flex items-center justify-center"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div></div>;
+    }
+
+    if (!user) {
+      return (
+        <Button onClick={() => setLoginModalOpen(true)} variant="outline" className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors border-none">
+          Login
+        </Button>
+      );
     }
     
     return (
@@ -264,7 +272,7 @@ export default function PinPage() {
             <span>Donate</span>
         </Button>
       </a>
-    )
+    );
   }
   
   if (loading) {
