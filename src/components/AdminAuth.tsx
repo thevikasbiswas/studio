@@ -22,21 +22,25 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
 
-    let managerPasswords: string[] = [];
+    let managerPasswords: { id: string, password: string }[] = [];
     try {
-        managerPasswords = JSON.parse(localStorage.getItem('managerPasswords') || '[]').map(p => p.password);
+        managerPasswords = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
     } catch(e) {
         console.error("Could not parse manager passwords", e);
     }
     
     let role = null;
     let uploaderId = null;
+    
     if (password === ADMIN_PASSWORD) {
         role = 'superadmin';
         uploaderId = 'superadmin';
-    } else if (managerPasswords.includes(password)) {
-        role = 'manager';
-        uploaderId = password; // Use the password as the unique ID for the manager
+    } else {
+        const foundManager = managerPasswords.find(m => m.password === password);
+        if (foundManager) {
+            role = 'manager';
+            uploaderId = foundManager.id; // Use the manager's unique ID
+        }
     }
 
     if (role && uploaderId) {
@@ -69,10 +73,6 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
             src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
             alt="Pindown Logo" 
             className="h-14 w-auto object-contain mx-auto mb-4"
-            onError={(e : any) => {
-              e.target.onerror = null; 
-              e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pindown"
-            }}
           />
           <h1 className="text-2xl font-bold">Admin Access</h1>
           <p className="text-gray-500">Enter the password to manage content.</p>
