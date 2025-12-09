@@ -236,7 +236,7 @@ function HomePageContent() {
   const handleSuggestionClick = (suggestion: string) => {
     setSearchQuery(suggestion);
     setShowSuggestions(false);
-    router.push(`/?q=${encodeURIComponent(suggestion)}`, { scroll: false });
+    router.push(`/?q=${encodeURIComponent(suggestion)}`);
   };
 
   const renderAuthButtons = () => {

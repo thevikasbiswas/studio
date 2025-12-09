@@ -20,7 +20,8 @@ import {
   Eye,
   X,
   Filter as FilterIcon,
-  Settings
+  Settings,
+  Sparkles
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -72,7 +73,7 @@ function AdminPageContent() {
   const [isUploadModalOpen, setUploadModalOpen] = useState(false);
   const [isManagerModalOpen, setManagerModalOpen] = useState(false);
   const [isSettingsModalOpen, setSettingsModalOpen] = useState(false);
-  const [isQuickViewModalOpen, setQuickViewModalOpen] = useState(false);
+  const [isOverviewModalOpen, setOverviewModalOpen] = useState(false);
   const [pinToEdit, setPinToEdit] = useState(null);
 
   const [allPins, setAllPins] = useState<any[]>([]);
@@ -290,7 +291,7 @@ function AdminPageContent() {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => setQuickViewModalOpen(true)}>
+          <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)}>
             <BarChart className="mr-2 h-4 w-4" />
             <span>Overview</span>
           </DropdownMenuItem>
@@ -348,8 +349,8 @@ function AdminPageContent() {
         onSettingsSaved={onSettingsSaved}
       />
       <QuickViewDialog
-        isOpen={isQuickViewModalOpen}
-        onOpenChange={setQuickViewModalOpen}
+        isOpen={isOverviewModalOpen}
+        onOpenChange={setOverviewModalOpen}
       />
       <div className="flex h-screen w-full bg-white font-sans text-gray-900 overflow-hidden">
         <main 
@@ -414,7 +415,7 @@ function AdminPageContent() {
                     onClick={() => handleSearchFilterClick('new', 'sort')}
                     className="rounded-md h-9 px-4 flex items-center gap-2"
                 >
-                    <TrendingUp size={16} />
+                    <Sparkles size={16} />
                     <span>New</span>
                 </Button>
                 <Button 
