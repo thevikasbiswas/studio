@@ -270,7 +270,7 @@ function HomePageContent() {
     });
   }
   
-  const showLoadingSpinner = initialLoading || (!searchQuery && pinsToDisplay.length === 0);
+  const showLoadingSpinner = initialLoading;
 
   const LoadingSpinner = () => (
     <div className="flex justify-center items-center h-full">
@@ -403,6 +403,13 @@ function HomePageContent() {
                   ))}
                 </div>
 
+                {pinsToDisplay.length === 0 && !searchQuery && (
+                   <div className="h-96 flex items-center justify-center">
+                      <LoadingSpinner />
+                   </div>
+                )}
+
+
                 {searchQuery && pinsToDisplay.length === 0 && (
                   <div className="py-8 text-center text-gray-500">
                       No results found for &quot;{searchQuery}&quot;. Try a different keyword.
@@ -438,7 +445,3 @@ export default function HomePage() {
     </React.Suspense>
   );
 }
-
-    
-
-    
