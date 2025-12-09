@@ -213,7 +213,7 @@ export default function DownloadPageContent({ slug }: { slug: string }) {
     if (updatedPin) setPin(updatedPin);
 
     const fileExtension = pin.mediaType === 'video' ? '.mp4' : '.jpg';
-    const filename = `${pin.title.replace(/\s+/g, '_')}${fileExtension}`;
+    const filename = `Clipik-${slugify(pin.title)}${fileExtension}`;
 
     const link = document.createElement('a');
     link.href = pin.imageUrl;
@@ -416,3 +416,5 @@ export default function DownloadPageContent({ slug }: { slug: string }) {
     </>
   );
 }
+
+    
