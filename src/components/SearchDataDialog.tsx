@@ -149,7 +149,7 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
                             key={date} 
                             onClick={() => setSelectedDate(date)}
                             className={cn(
-                                "rounded-lg shadow-sm cursor-pointer transition-all duration-200 transform hover:scale-105",
+                                "rounded-lg shadow-md cursor-pointer transition-all duration-200 transform hover:scale-105",
                                 selectedDate === date && "ring-2 ring-offset-2 ring-red-500"
                             )}
                         >
