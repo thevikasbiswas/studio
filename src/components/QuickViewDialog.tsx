@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { UploadCloud, Eye, Heart, Send, ArrowDownToLine, Image, Video, Users } from 'lucide-react';
 import { Separator } from './ui/separator';
+import { ScrollArea } from './ui/scroll-area';
 
 interface QuickViewDialogProps {
   isOpen: boolean;
@@ -103,43 +104,45 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
+      <DialogContent className="sm:max-w-2xl grid-rows-[auto,1fr,auto] p-0 max-h-[90vh]">
+        <DialogHeader className="p-6 pb-4">
           <DialogTitle className="text-2xl font-bold">Overview</DialogTitle>
           <DialogDescription>
             A high-level overview of all content and engagement on your site.
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-6 py-4">
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <BigStatCard icon={<UploadCloud size={32} />} label="Total Uploads" value={stats.totalUploads} />
-                <BigStatCard icon={<Eye size={32} />} label="Total Views" value={stats.totalViews} />
-            </div>
-            
-            <Separator />
-            
-            <div>
-              <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Engagement Metrics</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <StatCard icon={<Heart size={24} />} label="Total Likes" value={stats.totalLikes} />
-                  <StatCard icon={<Send size={24} />} label="Total Shares" value={stats.totalShares} />
-                  <StatCard icon={<ArrowDownToLine size={24} />} label="Total Downloads" value={stats.totalDownloads} />
-              </div>
-            </div>
-
-            <Separator />
-
-            <div>
-               <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Content & Team</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <StatCard icon={<Image size={24} />} label="Images" value={stats.imageUploads} />
-                    <StatCard icon={<Video size={24} />} label="Videos" value={stats.videoUploads} />
-                    <StatCard icon={<Users size={24} />} label="Managers" value={stats.totalManagers} />
+        <ScrollArea className="h-full">
+            <div className="space-y-6 px-6 pb-6">
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <BigStatCard icon={<UploadCloud size={32} />} label="Total Uploads" value={stats.totalUploads} />
+                    <BigStatCard icon={<Eye size={32} />} label="Total Views" value={stats.totalViews} />
                 </div>
-            </div>
+                
+                <Separator />
+                
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Engagement Metrics</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <StatCard icon={<Heart size={24} />} label="Total Likes" value={stats.totalLikes} />
+                      <StatCard icon={<Send size={24} />} label="Total Shares" value={stats.totalShares} />
+                      <StatCard icon={<ArrowDownToLine size={24} />} label="Total Downloads" value={stats.totalDownloads} />
+                  </div>
+                </div>
 
-        </div>
+                <Separator />
+
+                <div>
+                   <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Content & Team</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <StatCard icon={<Image size={24} />} label="Images" value={stats.imageUploads} />
+                        <StatCard icon={<Video size={24} />} label="Videos" value={stats.videoUploads} />
+                        <StatCard icon={<Users size={24} />} label="Managers" value={stats.totalManagers} />
+                    </div>
+                </div>
+
+            </div>
+        </ScrollArea>
       </DialogContent>
     </Dialog>
   );
