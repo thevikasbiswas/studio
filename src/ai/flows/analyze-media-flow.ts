@@ -57,7 +57,10 @@ export async function analyzeMedia(imageBuffer: Buffer): Promise<AnalyzeResult> 
   // Model prompt - ask for strict JSON so parsing is reliable
   const instruction = `
 You will receive an image. Return a strict JSON object with exactly: 
-{ "title": "<3-8 words>", "description": "<20-60 words>", "tags": ["tag1","tag2",...] }
+{ "title": "<10-15 words>", "description": "<15-30 words>", "tags": ["tag1","tag2", ..., "tag10"] }
+The title should be 10-15 words.
+The description should be 15-30 words.
+Provide 5-10 relevant tags.
 Do not provide any text outside the JSON.
 Analyze subject, scene, style, mood, and likely use case.
 `;
