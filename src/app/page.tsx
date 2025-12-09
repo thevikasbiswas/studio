@@ -245,7 +245,14 @@ function HomePageContent() {
     }
 
     if (!user) {
-      return null;
+      return (
+        <a href="https://github.com/sponsors/google" target="_blank" rel="noopener noreferrer" className="group">
+          <Button variant="outline" className="bg-white text-black rounded-full px-4 py-3 text-base font-bold hover:bg-gray-100 transition-colors flex items-center gap-2 border-gray-300">
+              <Heart className="w-5 h-5 text-black fill-black group-hover:text-red-500 group-hover:fill-red-500 transition-colors" />
+              <span>Donate</span>
+          </Button>
+        </a>
+      );
     }
     
     return (
@@ -389,10 +396,7 @@ function HomePageContent() {
                 {!searchQuery && pinsToDisplay.length === 0 && allPins.length === 0 && (
                     <div className="py-16 text-center text-gray-500">
                         <h2 className="text-2xl font-semibold mb-2">Your gallery is empty.</h2>
-                        <p className="mb-4">Upload your first image or video to see it here.</p>
-                         <Button onClick={() => user ? setUploadModalOpen(true) : setLoginModalOpen(true)} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
-                            {user ? 'Upload Media' : 'Login to Upload'}
-                        </Button>
+                        <p>Upload your first image or video to see it here.</p>
                     </div>
                 )}
               </>
