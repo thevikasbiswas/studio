@@ -3,7 +3,7 @@
 
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Upload, Wand2 } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,7 +35,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
   const [tags, setTags] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [uploadStats, setUploadStats] = useState({ total: 0, images: 0, videos: 0 });
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   // State for tag suggestions
   const [allTags, setAllTags] = useState<string[]>([]);
@@ -54,7 +53,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     setDescription('');
     setTags('');
     setIsUploading(false);
-    setIsAnalyzing(false);
     setTagSuggestions([]);
   }, []);
 
@@ -191,53 +189,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     setTags(currentTags.join(', ') + ', ');
     setTagSuggestions([]);
     tagsInputRef.current?.focus();
-  };
-
-  const handleAnalyzeMedia = async () => {
-    if (!preview) {
-      toast({
-        variant: "destructive",
-        title: "No Media Selected",
-        description: "Please select an image or video to analyze.",
-      });
-      return;
-    }
-    
-    setIsAnalyzing(true);
-    try {
-      const payload = {
-        [preview.startsWith('data:') ? 'dataUrl' : 'imageUrl']: preview,
-      };
-
-      const res = await fetch('/api/analyze', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data?.error || 'Analysis failed on the server.');
-      }
-      
-      setTitle(data.title);
-      setDescription(data.description);
-      setTags((data.tags || []).join(', '));
-      
-      toast({
-        title: "Analysis Complete",
-        description: "AI has generated a title, description, and tags.",
-      });
-    } catch (error) {
-      console.error("AI analysis failed:", error);
-      toast({
-        variant: "destructive",
-        title: "AI Analysis Failed",
-        description: (error as Error).message || "Could not analyze the media.",
-      });
-    } finally {
-      setIsAnalyzing(false);
-    }
   };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -460,17 +411,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                   <div className="space-y-2 relative">
                     <div className="flex justify-between items-center">
                         <Label htmlFor="dialog-title" className="text-sm font-medium text-gray-700">Title</Label>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={handleAnalyzeMedia}
-                          disabled={isAnalyzing || (!preview && !isEditMode)}
-                          className="flex items-center gap-2 text-sm text-red-600 hover:text-red-700 disabled:text-gray-400"
-                        >
-                          <Wand2 className={`h-4 w-4 ${isAnalyzing ? 'animate-spin' : ''}`} />
-                          <span>{isAnalyzing ? 'Analyzing...' : 'Analyze with AI'}</span>
-                        </Button>
                     </div>
                     <Input
                       id="dialog-title"
@@ -535,7 +475,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                     type="submit" 
                     form="upload-dialog-form"
                     className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-full"
-                    disabled={isUploading || isAnalyzing || (!file && !isEditMode)}
+                    disabled={isUploading || (!file && !isEditMode)}
                 >
                     {isUploading ? (isEditMode ? 'Saving...' : 'Publishing...') : (isEditMode ? 'Save Changes' : 'Publish')}
                 </Button>
