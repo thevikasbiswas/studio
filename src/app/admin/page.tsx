@@ -292,7 +292,7 @@ function AdminPageContent() {
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={() => setQuickViewModalOpen(true)}>
             <BarChart className="mr-2 h-4 w-4" />
-            <span>Quick View</span>
+            <span>Overview</span>
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={toggleFilterView}>
             <FilterIcon className="mr-2 h-4 w-4" />
