@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { 
   Search,
-  Sparkles,
+  Users,
   TrendingUp,
   Image,
   Video,
@@ -295,7 +295,7 @@ function AdminPageContent() {
           {userRole === 'superadmin' && (
             <>
               <DropdownMenuItem onSelect={() => setManagerModalOpen(true)}>
-                <Sparkles className="mr-2 h-4 w-4" />
+                <Users className="mr-2 h-4 w-4" />
                 <span>Managers</span>
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)}>
@@ -400,15 +400,15 @@ function AdminPageContent() {
             {searchQuery && !isFilterView && (
               <div className="flex items-center justify-center gap-4 mt-4">
                 <Button 
-                    variant={activeSearchFilters.sort === 'new' ? 'default' : 'secondary'} 
+                    variant={activeSearchFilters.sort === 'new' ? 'primary' : 'secondary'} 
                     onClick={() => handleSearchFilterClick('new', 'sort')}
                     className="rounded-md h-9 px-4 flex items-center gap-2"
                 >
-                    <Sparkles size={16} />
+                    <TrendingUp size={16} />
                     <span>New</span>
                 </Button>
                 <Button 
-                    variant={activeSearchFilters.sort === 'top' ? 'default' : 'secondary'} 
+                    variant={activeSearchFilters.sort === 'top' ? 'primary' : 'secondary'} 
                     onClick={() => handleSearchFilterClick('top', 'sort')}
                     className="rounded-md h-9 px-4 flex items-center gap-2"
                 >
@@ -416,7 +416,7 @@ function AdminPageContent() {
                     <span>Top</span>
                 </Button>
                 <Button 
-                    variant={activeSearchFilters.type === 'image' ? 'default' : 'secondary'} 
+                    variant={activeSearchFilters.type === 'image' ? 'primary' : 'secondary'} 
                     onClick={() => handleSearchFilterClick('image', 'type')}
                     className="rounded-md h-9 px-4 flex items-center gap-2"
                 >
@@ -424,7 +424,7 @@ function AdminPageContent() {
                     <span>Image</span>
                 </Button>
                 <Button 
-                    variant={activeSearchFilters.type === 'video' ? 'default' : 'secondary'} 
+                    variant={activeSearchFilters.type === 'video' ? 'primary' : 'secondary'} 
                     onClick={() => handleSearchFilterClick('video', 'type')}
                     className="rounded-md h-9 px-4 flex items-center gap-2"
                 >
@@ -436,13 +436,13 @@ function AdminPageContent() {
             
             {isFilterView && (
               <div className="flex items-center justify-center flex-wrap gap-4 mt-4">
-                <Button variant={activeFilterSort === 'views' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('views')} className="rounded-md h-9 px-4 flex items-center gap-2"><Eye size={16}/>Top Viewed</Button>
-                <Button variant={activeFilterSort === 'likes' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('likes')} className="rounded-md h-9 px-4 flex items-center gap-2"><Heart size={16}/>Top Liked</Button>
-                <Button variant={activeFilterSort === 'shares' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('shares')} className="rounded-md h-9 px-4 flex items-center gap-2"><Send size={16}/>Top Shared</Button>
-                <Button variant={activeFilterSort === 'downloads' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('downloads')} className="rounded-md h-9 px-4 flex items-center gap-2"><ArrowDownToLine size={16}/>Top Downloads</Button>
+                <Button variant={activeFilterSort === 'views' ? 'primary' : 'secondary'} onClick={() => handleFilterSortClick('views')} className="rounded-md h-9 px-4 flex items-center gap-2"><Eye size={16}/>Top Viewed</Button>
+                <Button variant={activeFilterSort === 'likes' ? 'primary' : 'secondary'} onClick={() => handleFilterSortClick('likes')} className="rounded-md h-9 px-4 flex items-center gap-2"><Heart size={16}/>Top Liked</Button>
+                <Button variant={activeFilterSort === 'shares' ? 'primary' : 'secondary'} onClick={() => handleFilterSortClick('shares')} className="rounded-md h-9 px-4 flex items-center gap-2"><Send size={16}/>Top Shared</Button>
+                <Button variant={activeFilterSort === 'downloads' ? 'primary' : 'secondary'} onClick={() => handleFilterSortClick('downloads')} className="rounded-md h-9 px-4 flex items-center gap-2"><ArrowDownToLine size={16}/>Top Downloads</Button>
                 <div className="h-6 w-px bg-gray-300"></div>
-                <Button variant={activeFilterType === 'image' ? 'default' : 'secondary'} onClick={() => handleFilterTypeClick('image')} className="rounded-md h-9 px-4 flex items-center gap-2"><Image size={16}/>Image</Button>
-                <Button variant={activeFilterType === 'video' ? 'default' : 'secondary'} onClick={() => handleFilterTypeClick('video')} className="rounded-md h-9 px-4 flex items-center gap-2"><Video size={16}/>Video</Button>
+                <Button variant={activeFilterType === 'image' ? 'primary' : 'secondary'} onClick={() => handleFilterTypeClick('image')} className="rounded-md h-9 px-4 flex items-center gap-2"><Image size={16}/>Image</Button>
+                <Button variant={activeFilterType === 'video' ? 'primary' : 'secondary'} onClick={() => handleFilterTypeClick('video')} className="rounded-md h-9 px-4 flex items-center gap-2"><Video size={16}/>Video</Button>
                 <Button variant="ghost" size="icon" onClick={toggleFilterView} className="ml-2">
                     <X size={20} />
                 </Button>
