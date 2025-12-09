@@ -19,6 +19,7 @@ import {
 import { slugify } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Label } from '@/components/ui/label';
+import { analyzeMedia } from '@/ai/flows/analyze-media-flow';
 
 interface UploadDialogProps {
   isOpen: boolean;
@@ -188,6 +189,39 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     tagsInputRef.current?.focus();
   };
 
+  const handleAnalyzeMedia = async () => {
+    if (!file && !isEditMode) {
+      toast({
+        variant: "destructive",
+        title: "No Media Selected",
+        description: "Please select a file to analyze.",
+      });
+      return;
+    }
+    setIsAnalyzing(true);
+    try {
+      const dataUri = isEditMode ? pinToEdit.imageUrl : await fileToDataUri(file!);
+      const result = await analyzeMedia({ mediaDataUri: dataUri });
+
+      setTitle(result.title);
+      setDescription(result.description);
+      setTags(result.tags.join(', '));
+      
+      toast({
+        title: "Analysis Complete",
+        description: "AI has generated a title, description, and tags.",
+      });
+    } catch (error) {
+      console.error("AI analysis failed:", error);
+      toast({
+        variant: "destructive",
+        title: "AI Analysis Failed",
+        description: "Could not analyze the media. Check if your API key is set correctly.",
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -404,7 +438,20 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 
                 <div className="space-y-6 flex flex-col h-full">
                   <div className="space-y-2 relative">
-                    <Label htmlFor="dialog-title" className="text-sm font-medium text-gray-700">Title</Label>
+                    <div className="flex justify-between items-center">
+                        <Label htmlFor="dialog-title" className="text-sm font-medium text-gray-700">Title</Label>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={handleAnalyzeMedia}
+                          disabled={isAnalyzing || (!file && !isEditMode)}
+                          className="flex items-center gap-2 text-sm text-red-600 hover:text-red-700 disabled:text-gray-400"
+                        >
+                          <Sparkles className={`h-4 w-4 ${isAnalyzing ? 'animate-spin' : ''}`} />
+                          <span>{isAnalyzing ? 'Analyzing...' : 'Analyze with AI'}</span>
+                        </Button>
+                    </div>
                     <Input
                       id="dialog-title"
                       type="text"
@@ -480,3 +527,5 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 };
 
 export default UploadDialog;
+
+    
