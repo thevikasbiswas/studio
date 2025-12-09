@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
@@ -17,7 +17,20 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string}>({});
   const { toast } = useToast();
+
+  useEffect(() => {
+    // Check session storage on component mount
+    if (sessionStorage.getItem('isAdminAuthenticated') === 'true') {
+      onAuthenticated();
+    }
+    
+    // Load site settings for logo
+    const settings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
+    setSiteSettings(settings);
+
+  }, [onAuthenticated]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,17 +71,21 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
     }
   };
 
-  React.useEffect(() => {
-    // Check session storage on component mount
-    if (sessionStorage.getItem('isAdminAuthenticated') === 'true') {
-      onAuthenticated();
-    }
-  }, [onAuthenticated]);
-
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-100">
       <div className="w-full max-w-sm p-8 space-y-6 bg-white rounded-lg shadow-md">
         <div className="text-center">
+          <div className="flex justify-center mb-4">
+            <img 
+              src={siteSettings.logo || "https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"}
+              alt={(siteSettings.name || 'Pindown') + " Logo"}
+              className="h-10 w-auto object-contain"
+              onError={(e : any) => {
+                e.target.onerror = null; 
+                e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pindown"
+              }}
+            />
+          </div>
           <h1 className="text-2xl font-bold">Admin Access</h1>
           <p className="text-gray-500">Enter the password to manage content.</p>
         </div>
