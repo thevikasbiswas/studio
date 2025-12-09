@@ -70,16 +70,21 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 
     if (isOpen) {
         try {
+            const uploaderId = sessionStorage.getItem('uploaderId');
             const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
-            const stats = existingPins.reduce((acc, pin) => {
-                acc.total++;
-                if (pin.mediaType === 'image') {
-                    acc.images++;
-                } else if (pin.mediaType === 'video') {
-                    acc.videos++;
-                }
-                return acc;
-            }, { total: 0, images: 0, videos: 0 });
+            
+            const stats = existingPins
+                .filter(pin => pin.uploaderId === uploaderId)
+                .reduce((acc, pin) => {
+                    acc.total++;
+                    if (pin.mediaType === 'image') {
+                        acc.images++;
+                    } else if (pin.mediaType === 'video') {
+                        acc.videos++;
+                    }
+                    return acc;
+                }, { total: 0, images: 0, videos: 0 });
+            
             setUploadStats(stats);
             
             // Extract all unique tags
@@ -262,6 +267,11 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     setIsUploading(true);
 
     try {
+      const uploaderId = sessionStorage.getItem('uploaderId');
+      if (!uploaderId) {
+        throw new Error("Uploader ID not found. Please log in again.");
+      }
+
       const base64Preview = await fileToDataUri(file);
       const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
       const baseSlug = slugify(title);
@@ -269,6 +279,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 
       const newPin = {
           id: `user-${Date.now()}-${Math.random()}`,
+          uploaderId: uploaderId,
           title,
           slug: finalSlug,
           description,
@@ -312,7 +323,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
       toast({
         variant: "destructive",
         title: "Save Error",
-        description: 'There was an error saving your pin. Please try again.',
+        description: (error as Error).message || 'There was an error saving your pin. Please try again.',
       });
     } finally {
       setIsUploading(false);
@@ -460,5 +471,3 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 };
 
 export default UploadDialog;
-
-    

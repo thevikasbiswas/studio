@@ -136,6 +136,7 @@ function AdminPageContent() {
   const handleSignOut = () => {
     sessionStorage.removeItem('isAdminAuthenticated');
     sessionStorage.removeItem('adminRole');
+    sessionStorage.removeItem('uploaderId');
     setUserRole(null);
     setIsAuthenticated(false);
   }

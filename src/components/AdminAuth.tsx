@@ -30,13 +30,16 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
     }
     
     let role = null;
+    let uploaderId = null;
     if (password === ADMIN_PASSWORD) {
         role = 'superadmin';
+        uploaderId = 'superadmin';
     } else if (managerPasswords.includes(password)) {
         role = 'manager';
+        uploaderId = password; // Use the password as the unique ID for the manager
     }
 
-    if (role) {
+    if (role && uploaderId) {
       const roleName = role === 'superadmin' ? 'an administrator' : 'a manager';
       toast({
         title: 'Success!',
@@ -44,6 +47,7 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
       });
       sessionStorage.setItem('isAdminAuthenticated', 'true');
       sessionStorage.setItem('adminRole', role);
+      sessionStorage.setItem('uploaderId', uploaderId);
       onAuthenticated();
     } else {
       setError('Invalid password. Please try again.');
