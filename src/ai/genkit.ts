@@ -10,6 +10,7 @@
  */
 import { genkit } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
+import { vertexAI } from '@genkit-ai/vertexai';
 
 // Initialize Genkit with the Google AI plugin.
 // This configuration allows the use of Google's Gemini models for generation.
@@ -17,5 +18,6 @@ import { googleAI } from '@genkit-ai/google-genai';
 export const ai = genkit({
   plugins: [
     googleAI(), // Enables access to Google's generative AI models (e.g., Gemini).
+    vertexAI(), // Enables access to models like Gemma on Vertex AI.
   ],
 });

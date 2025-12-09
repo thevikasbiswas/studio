@@ -10,6 +10,7 @@
  */
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
+import { vertexAI } from '@genkit-ai/vertexai';
 
 // Define the Zod schema for the input.
 // The input is an object containing the media as a Base64 encoded data URI.
@@ -69,7 +70,10 @@ const analyzeMediaFlow = ai.defineFlow(
     outputSchema: AnalyzeMediaOutputSchema,
   },
   async (input) => {
-    const { output } = await analyzeMediaPrompt(input);
+    // Force the flow to use the gemma-2b-it model from Vertex AI.
+    // This model does not require an external API key.
+    const { output } = await ai.prompt(analyzeMediaPrompt)
+      .run(input, { model: vertexAI.model('gemma-2b-it') });
 
     if (!output) {
       throw new Error('AI model did not return a valid output.');
