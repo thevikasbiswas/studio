@@ -18,6 +18,7 @@ import { useUser } from '@/firebase';
 import LoginModal from '@/components/LoginModal';
 import { slugify } from '@/lib/utils';
 import { saveSearchQuery } from '@/lib/search-history';
+import { saveMissedSearchQuery } from '@/lib/missed-search-history';
 
 
 // Define the structure of a Pin
@@ -100,8 +101,9 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
     if (initialLoading) return;
 
     let processedPins = [...allPins];
+    const hasSearchQuery = submittedQuery.trim();
 
-    if (submittedQuery.trim()) {
+    if (hasSearchQuery) {
       const lowerCaseQuery = submittedQuery.toLowerCase();
       processedPins = processedPins.filter(pin => {
         const titleMatch = pin.title.toLowerCase().includes(lowerCaseQuery);
@@ -127,6 +129,11 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
     } else {
         // Default sort (newest first) if no sort is active
         processedPins.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
+    }
+    
+    // After all filtering, check for no results
+    if (hasSearchQuery && processedPins.length === 0) {
+        saveMissedSearchQuery(submittedQuery);
     }
 
     setPinsToDisplay(processedPins);
