@@ -90,7 +90,7 @@ function AdminPageContent() {
   
   const [userRole, setUserRole] = useState<string | null>(null);
 
-  const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string, loadingAnimation?: string}>({});
+  const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string}>({});
 
   // Search Suggestions State
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -271,20 +271,6 @@ function AdminPageContent() {
 
   const onSettingsSaved = (settings) => {
     setSiteSettings(settings);
-  };
-
-  const renderLoadingScreen = () => {
-    if (siteSettings.loadingAnimation) {
-      return (
-        <img
-          src={siteSettings.loadingAnimation}
-          alt="Loading..."
-          className="h-24 w-24 object-contain"
-        />
-      );
-    }
-    // Return null if no custom animation is set, so the screen will be blank
-    return null;
   };
 
   const renderAuthButtons = () => {

@@ -63,7 +63,7 @@ function HomePageContent() {
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [activeFilters, setActiveFilters] = useState<{ sort: SortFilter | null, type: TypeFilter | null }>({ sort: null, type: null });
 
-  const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string, loadingAnimation?: string}>({});
+  const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string}>({});
 
   // Search Suggestions State
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -264,19 +264,6 @@ function HomePageContent() {
     });
   }
 
-  const renderLoadingScreen = () => {
-    if (siteSettings.loadingAnimation) {
-      return (
-        <img
-          src={siteSettings.loadingAnimation}
-          alt="Loading..."
-          className="h-24 w-24 object-contain"
-        />
-      );
-    }
-    return null;
-  };
-
   return (
     <>
       <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
@@ -411,7 +398,6 @@ function HomePageContent() {
 
             {loading && (
               <div className="py-8 flex justify-center">
-                 {renderLoadingScreen()}
               </div>
             )}
             

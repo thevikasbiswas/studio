@@ -18,7 +18,6 @@ interface SiteSettings {
   description?: string;
   favicon?: string;
   logo?: string;
-  loadingAnimation?: string;
 }
 
 export default function RootLayout({
@@ -27,7 +26,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const [settings, setSettings] = useState<SiteSettings>({});
-  const [isAppLoading, setIsAppLoading] = useState(true);
+  const [isAppLoading, setIsAppLoading] = useState(false);
 
   useEffect(() => {
     // This effect runs on the client to apply settings from localStorage
@@ -56,13 +55,6 @@ export default function RootLayout({
         document.head.appendChild(faviconLink);
       }
       faviconLink.setAttribute('href', savedSettings.favicon || '/favicon.ico');
-
-      // Simulate app loading
-      const timer = setTimeout(() => {
-        setIsAppLoading(false);
-      }, 1500); // Adjust time as needed
-
-      return () => clearTimeout(timer);
     }
   }, []);
 
@@ -112,19 +104,6 @@ export default function RootLayout({
     }
   }, []);
 
-  const renderLoadingScreen = () => {
-    if (settings.loadingAnimation) {
-      return (
-        <img
-          src={settings.loadingAnimation}
-          alt="Loading..."
-          className="h-24 w-24 object-contain"
-        />
-      );
-    }
-    return null;
-  };
-
   return (
     <html lang="en">
       <head>
@@ -135,7 +114,6 @@ export default function RootLayout({
       <body className={inter.className}>
         {isAppLoading && (
           <div className="fixed inset-0 bg-background z-[200] flex items-center justify-center transition-opacity duration-500 animate-out fade-out">
-            {renderLoadingScreen()}
           </div>
         )}
         <FirebaseClientProvider>
@@ -146,5 +124,3 @@ export default function RootLayout({
     </html>
   );
 }
-
-    
