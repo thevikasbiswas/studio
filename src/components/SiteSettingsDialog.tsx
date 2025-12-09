@@ -185,7 +185,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
                           id="siteName"
                           value={siteName}
                           onChange={(e) => setSiteName(e.target.value)}
-                          placeholder="e.g., Pindown"
+                          placeholder="e.g., My Photo Gallery"
                           />
                           <p className="text-sm text-muted-foreground">The name displayed in the browser tab.</p>
                       </div>
@@ -195,7 +195,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
                           id="siteTitle"
                           value={siteTitle}
                           onChange={(e) => setSiteTitle(e.target.value)}
-                          placeholder="e.g., Pindown - Free AI Art & Videos"
+                          placeholder="e.g., My Gallery - Free AI Art & Videos"
                           />
                           <p className="text-sm text-muted-foreground">The main title shown in search engine results.</p>
                       </div>
