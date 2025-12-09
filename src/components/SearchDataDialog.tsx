@@ -107,14 +107,14 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
     });
   };
 
-  const SearchList = ({ title, items, renderItem, onCopy, copyType, icon }) => (
+  const SearchList = ({ title, items, renderItem, copyType, icon }) => (
     <div className="space-y-3 flex flex-col h-full">
       <div className="flex justify-between items-center">
         <div className="flex items-center gap-2">
             {icon}
             <h3 className="font-semibold text-lg text-gray-800">{title}</h3>
         </div>
-        <Button variant="ghost" size="icon" onClick={() => onCopy(items, copyType)} disabled={items.length === 0}>
+        <Button variant="ghost" size="icon" onClick={() => copyToClipboard(items, copyType)} disabled={items.length === 0}>
             <Copy size={16} />
         </Button>
       </div>
@@ -152,7 +152,7 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
                             onClick={() => setSelectedDate(date)}
                             style={{ animationDelay: `${index * 50}ms` }}
                             className={cn(
-                                "rounded-lg shadow-md cursor-pointer transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg opacity-0 animate-in fade-in-0 slide-in-from-top-4 fill-mode-forwards",
+                                "rounded-lg shadow-md cursor-pointer transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg animate-in fade-in-0 slide-in-from-top-4 fill-mode-forwards",
                                 selectedDate === date && "ring-2 ring-offset-2 ring-red-500"
                             )}
                         >
@@ -174,7 +174,6 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
                         title="Recent Searches"
                         items={recentSearches}
                         copyType="recent"
-                        onCopy={copyToClipboard}
                         icon={null}
                         renderItem={(record, index) => (
                             <div key={index} className="flex justify-between items-center text-sm p-2 rounded bg-white">
@@ -190,7 +189,6 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
                         items={topSearches}
                         copyType="top"
                         icon={null}
-                        onCopy={copyToClipboard}
                         renderItem={(item, index) => (
                             <div key={index} className="flex justify-between items-center text-sm p-2 rounded bg-white">
                                 <span>{item.term}</span>
@@ -205,7 +203,6 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
                         items={missedSearches}
                         copyType="missed"
                         icon={null}
-                        onCopy={copyToClipboard}
                         renderItem={(record, index) => (
                              <div key={index} className="flex justify-between items-center text-sm p-2 rounded bg-white">
                                 <span className="truncate pr-4">{record.term}</span>
