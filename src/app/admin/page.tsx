@@ -36,6 +36,7 @@ import { slugify } from '@/lib/utils';
 import AdminAuth from '@/components/AdminAuth';
 import ManagerDialog from '@/components/ManagerDialog';
 import SiteSettingsDialog from '@/components/SiteSettingsDialog';
+import QuickViewDialog from '@/components/QuickViewDialog';
 
 const getInitialPins = () => {
     if (typeof window !== 'undefined') {
@@ -71,6 +72,7 @@ function AdminPageContent() {
   const [isUploadModalOpen, setUploadModalOpen] = useState(false);
   const [isManagerModalOpen, setManagerModalOpen] = useState(false);
   const [isSettingsModalOpen, setSettingsModalOpen] = useState(false);
+  const [isQuickViewModalOpen, setQuickViewModalOpen] = useState(false);
   const [pinToEdit, setPinToEdit] = useState(null);
 
   const [allPins, setAllPins] = useState<any[]>([]);
@@ -288,6 +290,10 @@ function AdminPageContent() {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={() => setQuickViewModalOpen(true)}>
+            <BarChart className="mr-2 h-4 w-4" />
+            <span>Quick View</span>
+          </DropdownMenuItem>
           <DropdownMenuItem onSelect={toggleFilterView}>
             <FilterIcon className="mr-2 h-4 w-4" />
             <span>Filter</span>
@@ -340,6 +346,10 @@ function AdminPageContent() {
         isOpen={isSettingsModalOpen}
         onOpenChange={setSettingsModalOpen}
         onSettingsSaved={onSettingsSaved}
+      />
+      <QuickViewDialog
+        isOpen={isQuickViewModalOpen}
+        onOpenChange={setQuickViewModalOpen}
       />
       <div className="flex h-screen w-full bg-white font-sans text-gray-900 overflow-hidden">
         <main 
@@ -443,7 +453,7 @@ function AdminPageContent() {
                 <div className="h-6 w-px bg-gray-300"></div>
                 <Button variant={activeFilterType === 'image' ? 'default' : 'secondary'} onClick={() => handleFilterTypeClick('image')} className="rounded-md h-9 px-4 flex items-center gap-2"><Image size={16}/>Image</Button>
                 <Button variant={activeFilterType === 'video' ? 'default' : 'secondary'} onClick={() => handleFilterTypeClick('video')} className="rounded-md h-9 px-4 flex items-center gap-2"><Video size={16}/>Video</Button>
-                <Button variant="ghost" size="icon" onClick={toggleFilterView} className="ml-2">
+                <Button variant="ghost" size="icon" onClick={toggleFilterView}>
                     <X size={20} />
                 </Button>
               </div>
