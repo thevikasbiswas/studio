@@ -245,14 +245,7 @@ function HomePageContent() {
     }
 
     if (!user) {
-      return (
-          <a href="https://github.com/sponsors/google" target="_blank" rel="noopener noreferrer" className="group">
-            <Button variant="outline" className="bg-white text-black rounded-full px-4 py-3 text-base font-bold hover:bg-gray-100 transition-colors flex items-center gap-2 border-gray-300">
-                <Heart className="w-5 h-5 text-black fill-black group-hover:text-red-500 group-hover:fill-red-500 transition-colors" />
-                <span>Donate</span>
-            </Button>
-          </a>
-      );
+      return null;
     }
     
     return (
