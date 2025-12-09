@@ -9,7 +9,6 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { UploadCloud, Eye, Heart, Send, ArrowDownToLine, Image, Video, Users } from 'lucide-react';
 import { Separator } from './ui/separator';
 
@@ -32,7 +31,7 @@ const formatNumber = (num: number): string => {
 
 
 const StatCard = ({ icon, label, value }) => (
-    <div className="bg-gray-50 p-4 rounded-lg flex items-center gap-4">
+    <div className="bg-gray-50 p-4 rounded-lg flex items-center gap-4 border border-gray-200">
         <div className="text-red-600 bg-red-100 p-2 rounded-full">{icon}</div>
         <div className="flex flex-col">
             <span className="text-sm text-gray-500">{label}</span>
@@ -42,7 +41,7 @@ const StatCard = ({ icon, label, value }) => (
 );
 
 const BigStatCard = ({ icon, label, value }) => (
-     <div className="bg-gray-50 p-6 rounded-xl flex flex-col items-start gap-3">
+     <div className="bg-gray-50 p-6 rounded-xl flex flex-col items-start gap-3 border border-gray-200">
         <div className="text-red-600 bg-red-100 p-3 rounded-full">{icon}</div>
         <div className="flex flex-col">
             <span className="text-base text-gray-500">{label}</span>
@@ -111,38 +110,36 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
             An overview of all content and engagement on your site.
           </DialogDescription>
         </DialogHeader>
-        <ScrollArea className="max-h-[70vh] pr-4">
-            <div className="space-y-6 py-4">
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <BigStatCard icon={<UploadCloud size={32} />} label="Total Uploads" value={stats.totalUploads} />
-                    <BigStatCard icon={<Eye size={32} />} label="Total Views" value={stats.totalViews} />
-                </div>
-                
-                <Separator />
-                
-                <div>
-                  <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Engagement Metrics</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <StatCard icon={<Heart size={24} />} label="Total Likes" value={stats.totalLikes} />
-                      <StatCard icon={<Send size={24} />} label="Total Shares" value={stats.totalShares} />
-                      <StatCard icon={<ArrowDownToLine size={24} />} label="Total Downloads" value={stats.totalDownloads} />
-                  </div>
-                </div>
-
-                <Separator />
-
-                <div>
-                   <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Content & Team</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <StatCard icon={<Image size={24} />} label="Images" value={stats.imageUploads} />
-                        <StatCard icon={<Video size={24} />} label="Videos" value={stats.videoUploads} />
-                        <StatCard icon={<Users size={24} />} label="Managers" value={stats.totalManagers} />
-                    </div>
-                </div>
-
+        <div className="space-y-6 py-4">
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <BigStatCard icon={<UploadCloud size={32} />} label="Total Uploads" value={stats.totalUploads} />
+                <BigStatCard icon={<Eye size={32} />} label="Total Views" value={stats.totalViews} />
             </div>
-        </ScrollArea>
+            
+            <Separator />
+            
+            <div>
+              <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Engagement Metrics</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <StatCard icon={<Heart size={24} />} label="Total Likes" value={stats.totalLikes} />
+                  <StatCard icon={<Send size={24} />} label="Total Shares" value={stats.totalShares} />
+                  <StatCard icon={<ArrowDownToLine size={24} />} label="Total Downloads" value={stats.totalDownloads} />
+              </div>
+            </div>
+
+            <Separator />
+
+            <div>
+               <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Content & Team</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <StatCard icon={<Image size={24} />} label="Images" value={stats.imageUploads} />
+                    <StatCard icon={<Video size={24} />} label="Videos" value={stats.videoUploads} />
+                    <StatCard icon={<Users size={24} />} label="Managers" value={stats.totalManagers} />
+                </div>
+            </div>
+
+        </div>
       </DialogContent>
     </Dialog>
   );
