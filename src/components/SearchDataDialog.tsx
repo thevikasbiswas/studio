@@ -33,7 +33,8 @@ const getTodayInIST = () => {
 const formatDate = (date: Date) => {
     const day = String(date.getUTCDate()).padStart(2, '0');
     const month = date.toLocaleString('default', { month: 'short', timeZone: 'UTC' });
-    return { day, month };
+    const isToday = date.toISOString().split('T')[0] === getTodayInIST();
+    return { day, month, isToday };
 };
 
 const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChange }) => {
@@ -41,7 +42,7 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
   const [topSearches, setTopSearches] = useState<{ term: string; count: number }[]>([]);
   const [missedSearches, setMissedSearches] = useState<MissedSearchRecord[]>([]);
   
-  const [last7Days, setLast7Days] = useState<{ date: string; day: string; month: string }[]>([]);
+  const [last7Days, setLast7Days] = useState<{ date: string; day: string; month: string, isToday: boolean }[]>([]);
   const [selectedDate, setSelectedDate] = useState<string>(getTodayInIST());
   
   const { toast } = useToast();
@@ -72,8 +73,8 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
             const d = new Date();
             d.setUTCHours(0,0,0,0);
             d.setUTCDate(d.getUTCDate() - i);
-            const { day, month } = formatDate(d);
-            dates.push({ date: d.toISOString().split('T')[0], day, month });
+            const { day, month, isToday } = formatDate(d);
+            dates.push({ date: d.toISOString().split('T')[0], day, month, isToday });
         }
         setLast7Days(dates.reverse());
 
@@ -107,21 +108,21 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
     });
   };
 
-  const SearchList = ({ title, items, renderItem, copyType, icon }) => (
+  const SearchList = ({ title, items, copyType, icon, onCopy }) => (
     <div className="space-y-3 flex flex-col h-full">
       <div className="flex justify-between items-center">
         <div className="flex items-center gap-2">
             {icon}
             <h3 className="font-semibold text-lg text-gray-800">{title}</h3>
         </div>
-        <Button variant="ghost" size="icon" onClick={() => copyToClipboard(items, copyType)} disabled={items.length === 0}>
+        <Button variant="ghost" size="icon" onClick={() => onCopy(items, copyType)} disabled={items.length === 0}>
             <Copy size={16} />
         </Button>
       </div>
       <ScrollArea className="flex-grow rounded-md border p-3 bg-gray-50 h-72">
         {items.length > 0 ? (
           <div className="space-y-2">
-            {items.map(renderItem)}
+            {items.map((item, index) => renderItem(item, index))}
           </div>
         ) : (
           <div className="flex items-center justify-center h-full">
@@ -131,6 +132,23 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
       </ScrollArea>
     </div>
   );
+
+  const renderItem = (record, index) => (
+      <div key={index} className="flex justify-between items-center text-sm p-2 rounded bg-white">
+          <span className="truncate pr-4">{record.term}</span>
+          {'timestamp' in record && (
+              <span className="text-gray-500 flex-shrink-0">
+              {new Date(record.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              </span>
+          )}
+          {'count' in record && (
+               <span className="font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs">
+                  {record.count}
+              </span>
+          )}
+      </div>
+  );
+
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -146,18 +164,18 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
             <div className="px-6 pb-6 space-y-6">
                 <div className="py-2">
                     <div className="grid grid-cols-7 gap-4">
-                        {last7Days.map(({ date, day, month }, index) => (
+                        {last7Days.map(({ date, day, month, isToday }, index) => (
                         <div 
                             key={date} 
                             onClick={() => setSelectedDate(date)}
                             style={{ animationDelay: `${index * 50}ms` }}
                             className={cn(
-                                "rounded-lg shadow-md cursor-pointer transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg animate-in fade-in-0 slide-in-from-top-4 fill-mode-forwards",
+                                "rounded-lg shadow-md cursor-pointer transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg animate-in fade-in-0 slide-in-from-top-4 fill-mode-forwards opacity-0",
                                 selectedDate === date && "ring-2 ring-offset-2 ring-red-500"
                             )}
                         >
-                            <div className="bg-red-600 text-white text-center py-1 rounded-t-lg">
-                                <span className="text-xs font-bold uppercase tracking-wider">{month}</span>
+                            <div className={cn("text-white text-center py-1 rounded-t-lg", isToday ? "bg-red-600" : "bg-gray-400")}>
+                                <span className="text-xs font-bold uppercase tracking-wider">{isToday ? "Today" : month}</span>
                             </div>
                             <div className="bg-white text-center py-2 rounded-b-lg">
                                 <span className="text-3xl font-bold text-gray-800">{day}</span>
@@ -175,42 +193,24 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
                         items={recentSearches}
                         copyType="recent"
                         icon={null}
-                        renderItem={(record, index) => (
-                            <div key={index} className="flex justify-between items-center text-sm p-2 rounded bg-white">
-                                <span className="truncate pr-4">{record.term}</span>
-                                <span className="text-gray-500 flex-shrink-0">
-                                {new Date(record.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                </span>
-                            </div>
-                        )}
+                        onCopy={copyToClipboard}
+                        renderItem={renderItem}
                     />
                     <SearchList
                         title="Top Searches"
                         items={topSearches}
                         copyType="top"
                         icon={null}
-                        renderItem={(item, index) => (
-                            <div key={index} className="flex justify-between items-center text-sm p-2 rounded bg-white">
-                                <span>{item.term}</span>
-                                <span className="font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs">
-                                    {item.count}
-                                </span>
-                            </div>
-                        )}
+                        onCopy={copyToClipboard}
+                        renderItem={renderItem}
                     />
                     <SearchList
                         title="Missed Searches"
                         items={missedSearches}
                         copyType="missed"
                         icon={null}
-                        renderItem={(record, index) => (
-                             <div key={index} className="flex justify-between items-center text-sm p-2 rounded bg-white">
-                                <span className="truncate pr-4">{record.term}</span>
-                                <span className="text-gray-500 flex-shrink-0">
-                                {new Date(record.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                </span>
-                            </div>
-                        )}
+                        onCopy={copyToClipboard}
+                        renderItem={renderItem}
                     />
                 </div>
             </div>
