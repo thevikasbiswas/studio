@@ -44,13 +44,12 @@ export async function analyzeMedia(input: AnalyzeMediaInput): Promise<AnalyzeMed
 }
 
 
-// Define the AI prompt using the `gemini-1.5-flash-latest` model.
+// Define the AI prompt.
 // This prompt is configured to take media input and produce structured JSON output.
 const analyzeMediaPrompt = ai.definePrompt({
   name: 'analyzeMediaPrompt',
   input: { schema: AnalyzeMediaInputSchema },
   output: { schema: AnalyzeMediaOutputSchema },
-  model: 'googleai/gemini-1.5-flash-latest',
   prompt: `You are an expert media analyst for a stock photo and video website. Your task is to analyze the provided media and generate a title, description, and tags that are optimized for search and user engagement.
 
   Instructions:
