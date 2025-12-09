@@ -411,9 +411,6 @@ export default function DownloadPageContent({ slug }: { slug: string }) {
             </div>
           </div>
           
-
-          {/* To improve perceived performance, the related pins section is removed. */}
-          
         </main>
       </div>
     </>
