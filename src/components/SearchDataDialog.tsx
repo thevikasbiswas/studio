@@ -139,68 +139,70 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
           </DialogDescription>
         </DialogHeader>
 
-        <div className="px-6 pb-6 space-y-6 overflow-y-auto">
-            {/* Calendar View */}
-            <div>
-                <div className="grid grid-cols-7 gap-3">
-                    {last7Days.map(({ date, day, month }) => (
-                    <div 
-                        key={date} 
-                        onClick={() => setSelectedDate(date)}
-                        className={cn(
-                            "flex flex-col items-center p-2 rounded-lg border-2 cursor-pointer transition-colors",
-                            selectedDate === date 
-                                ? 'border-red-500 bg-red-50' 
-                                : 'bg-white hover:bg-gray-100 border-gray-200'
-                        )}
-                    >
-                        <span className={cn(
-                            "text-xs font-bold uppercase tracking-wider",
-                            selectedDate === date ? 'text-red-600' : 'text-gray-500'
-                        )}>{month}</span>
-                        <span className={cn(
-                            "text-3xl font-bold mt-1",
-                            selectedDate === date ? 'text-red-700' : 'text-gray-800'
-                        )}>{day}</span>
+        <ScrollArea className="h-full">
+            <div className="px-6 pb-6 space-y-6">
+                {/* Calendar View */}
+                <div>
+                    <div className="grid grid-cols-7 gap-3">
+                        {last7Days.map(({ date, day, month }) => (
+                        <div 
+                            key={date} 
+                            onClick={() => setSelectedDate(date)}
+                            className={cn(
+                                "flex flex-col items-center p-2 rounded-lg border-2 cursor-pointer transition-colors",
+                                selectedDate === date 
+                                    ? 'border-red-500 bg-red-50' 
+                                    : 'bg-white hover:bg-gray-100 border-gray-200'
+                            )}
+                        >
+                            <span className={cn(
+                                "text-xs font-bold uppercase tracking-wider",
+                                selectedDate === date ? 'text-red-600' : 'text-gray-500'
+                            )}>{month}</span>
+                            <span className={cn(
+                                "text-3xl font-bold mt-1",
+                                selectedDate === date ? 'text-red-700' : 'text-gray-800'
+                            )}>{day}</span>
+                        </div>
+                        ))}
                     </div>
-                    ))}
+                </div>
+
+                <Separator />
+                
+                {/* Today's Data */}
+                <div className="grid md:grid-cols-2 gap-8 h-[24rem]">
+                    <SearchList
+                        title="Recent Searches"
+                        items={recentSearches}
+                        copyType="recent"
+                        onCopy={copyToClipboard}
+                        renderItem={(record, index) => (
+                            <div key={index} className="flex justify-between items-center text-sm p-2 rounded bg-white">
+                                <span className="truncate pr-4">{record.term}</span>
+                                <span className="text-gray-500 flex-shrink-0">
+                                {new Date(record.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                </span>
+                            </div>
+                        )}
+                    />
+                    <SearchList
+                        title="Top Searches"
+                        items={topSearches}
+                        copyType="top"
+                        onCopy={copyToClipboard}
+                        renderItem={(item, index) => (
+                            <div key={index} className="flex justify-between items-center text-sm p-2 rounded bg-white">
+                                <span>{item.term}</span>
+                                <span className="font-bold bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-xs">
+                                    {item.count}
+                                </span>
+                            </div>
+                        )}
+                    />
                 </div>
             </div>
-
-            <Separator />
-            
-            {/* Today's Data */}
-            <div className="grid md:grid-cols-2 gap-8 h-[24rem]">
-                <SearchList
-                    title="Recent Searches"
-                    items={recentSearches}
-                    copyType="recent"
-                    onCopy={copyToClipboard}
-                    renderItem={(record, index) => (
-                        <div key={index} className="flex justify-between items-center text-sm p-2 rounded bg-white">
-                            <span className="truncate pr-4">{record.term}</span>
-                            <span className="text-gray-500 flex-shrink-0">
-                            {new Date(record.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                            </span>
-                        </div>
-                    )}
-                />
-                <SearchList
-                    title="Top Searches"
-                    items={topSearches}
-                    copyType="top"
-                    onCopy={copyToClipboard}
-                    renderItem={(item, index) => (
-                        <div key={index} className="flex justify-between items-center text-sm p-2 rounded bg-white">
-                            <span>{item.term}</span>
-                            <span className="font-bold bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-xs">
-                                {item.count}
-                            </span>
-                        </div>
-                    )}
-                />
-            </div>
-        </div>
+        </ScrollArea>
       </DialogContent>
     </Dialog>
   );
