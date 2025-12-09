@@ -9,7 +9,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { UploadCloud, Eye, Heart, Send, ArrowDownToLine, Image, Video, Users } from 'lucide-react';
+import { UploadCloud, Eye, Heart, Send, ArrowDownToLine, Image, Video, Users, Search } from 'lucide-react';
 import { Separator } from './ui/separator';
 import { ScrollArea } from './ui/scroll-area';
 
@@ -62,6 +62,7 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
     totalShares: 0,
     totalDownloads: 0,
     totalManagers: 0,
+    totalSearches: 0,
   });
 
   useEffect(() => {
@@ -91,9 +92,23 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
           totalDownloads: 0,
         });
 
+        let totalSearches = 0;
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && (key.startsWith('searchHistory_') || key.startsWith('archivedSearch_'))) {
+                try {
+                    const data = JSON.parse(localStorage.getItem(key) || '[]');
+                    totalSearches += data.length;
+                } catch (e) {
+                    console.error(`Could not parse search data for key ${key}`, e);
+                }
+            }
+        }
+
         setStats({
           ...calculatedStats,
           totalManagers: managerPasswords.length,
+          totalSearches,
         });
 
       } catch (error) {
@@ -123,7 +138,8 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
                 
                 <div>
                   <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Engagement Metrics</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                      <StatCard icon={<Search size={24} />} label="Total Searches" value={stats.totalSearches} />
                       <StatCard icon={<Heart size={24} />} label="Total Likes" value={stats.totalLikes} />
                       <StatCard icon={<Send size={24} />} label="Total Shares" value={stats.totalShares} />
                       <StatCard icon={<ArrowDownToLine size={24} />} label="Total Downloads" value={stats.totalDownloads} />
