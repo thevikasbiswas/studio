@@ -143,26 +143,22 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
             <div className="px-6 pb-6 space-y-6">
                 {/* Calendar View */}
                 <div>
-                    <div className="grid grid-cols-7 gap-3">
+                    <div className="grid grid-cols-7 gap-4">
                         {last7Days.map(({ date, day, month }) => (
                         <div 
                             key={date} 
                             onClick={() => setSelectedDate(date)}
                             className={cn(
-                                "flex flex-col items-center p-2 rounded-lg border-2 cursor-pointer transition-colors",
-                                selectedDate === date 
-                                    ? 'border-red-500 bg-red-50' 
-                                    : 'bg-white hover:bg-gray-100 border-gray-200'
+                                "rounded-lg shadow-sm cursor-pointer transition-all duration-200 transform hover:scale-105",
+                                selectedDate === date && "ring-2 ring-offset-2 ring-red-500"
                             )}
                         >
-                            <span className={cn(
-                                "text-xs font-bold uppercase tracking-wider",
-                                selectedDate === date ? 'text-red-600' : 'text-gray-500'
-                            )}>{month}</span>
-                            <span className={cn(
-                                "text-3xl font-bold mt-1",
-                                selectedDate === date ? 'text-red-700' : 'text-gray-800'
-                            )}>{day}</span>
+                            <div className="bg-red-600 text-white text-center py-1 rounded-t-lg">
+                                <span className="text-xs font-bold uppercase tracking-wider">{month}</span>
+                            </div>
+                            <div className="bg-white text-center py-2 rounded-b-lg">
+                                <span className="text-3xl font-bold text-gray-800">{day}</span>
+                            </div>
                         </div>
                         ))}
                     </div>
