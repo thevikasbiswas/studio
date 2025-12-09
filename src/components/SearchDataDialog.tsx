@@ -108,11 +108,10 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
     });
   };
 
-  const SearchList = ({ title, items, copyType, icon, onCopy }) => (
+  const SearchList = ({ title, items, copyType, onCopy, renderItem }) => (
     <div className="space-y-3 flex flex-col h-full">
       <div className="flex justify-between items-center">
         <div className="flex items-center gap-2">
-            {icon}
             <h3 className="font-semibold text-lg text-gray-800">{title}</h3>
         </div>
         <Button variant="ghost" size="icon" onClick={() => onCopy(items, copyType)} disabled={items.length === 0}>
@@ -170,11 +169,14 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
                             onClick={() => setSelectedDate(date)}
                             style={{ animationDelay: `${index * 50}ms` }}
                             className={cn(
-                                "rounded-lg shadow-md cursor-pointer transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg animate-in fade-in-0 slide-in-from-top-4 fill-mode-forwards opacity-0",
+                                "rounded-lg shadow-md cursor-pointer transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg animate-in fade-in-0 slide-in-from-top-4 fill-mode-forwards",
                                 selectedDate === date && "ring-2 ring-offset-2 ring-red-500"
                             )}
                         >
-                            <div className={cn("text-white text-center py-1 rounded-t-lg", isToday ? "bg-red-600" : "bg-gray-400")}>
+                            <div className={cn(
+                                "text-white text-center py-1 rounded-t-lg", 
+                                isToday ? "bg-red-600" : "bg-gray-400"
+                            )}>
                                 <span className="text-xs font-bold uppercase tracking-wider">{isToday ? "Today" : month}</span>
                             </div>
                             <div className="bg-white text-center py-2 rounded-b-lg">
@@ -192,7 +194,6 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
                         title="Recent Searches"
                         items={recentSearches}
                         copyType="recent"
-                        icon={null}
                         onCopy={copyToClipboard}
                         renderItem={renderItem}
                     />
@@ -200,7 +201,6 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
                         title="Top Searches"
                         items={topSearches}
                         copyType="top"
-                        icon={null}
                         onCopy={copyToClipboard}
                         renderItem={renderItem}
                     />
@@ -208,7 +208,6 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
                         title="Missed Searches"
                         items={missedSearches}
                         copyType="missed"
-                        icon={null}
                         onCopy={copyToClipboard}
                         renderItem={renderItem}
                     />
