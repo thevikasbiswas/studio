@@ -269,6 +269,8 @@ function HomePageContent() {
         return { ...prev, [group]: newFilterValue };
     });
   }
+  
+  const showLoadingSpinner = initialLoading || (!searchQuery && allPins.length === 0);
 
   return (
     <>
@@ -369,7 +371,7 @@ function HomePageContent() {
           </header>
 
           <div className="px-4 pt-8 pb-12">
-            {initialLoading ? (
+            {showLoadingSpinner ? (
                <div className="h-96 flex items-center justify-center">
                   <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-red-600"></div>
                 </div>
@@ -393,12 +395,6 @@ function HomePageContent() {
                   </div>
                 )}
                 
-                {!searchQuery && pinsToDisplay.length === 0 && allPins.length === 0 && (
-                    <div className="py-16 text-center text-gray-500">
-                        <h2 className="text-2xl font-semibold mb-2">Your gallery is empty.</h2>
-                        <p>Upload your first image or video to see it here.</p>
-                    </div>
-                )}
               </>
             )}
 
@@ -428,5 +424,7 @@ export default function HomePage() {
     </React.Suspense>
   );
 }
+
+    
 
     
