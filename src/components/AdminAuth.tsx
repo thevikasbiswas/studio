@@ -24,11 +24,16 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
     // Check session storage on component mount
     if (sessionStorage.getItem('isAdminAuthenticated') === 'true') {
       onAuthenticated();
+      return; // Skip loading settings if already authenticated and moving away
     }
     
     // Load site settings for logo
-    const settings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
-    setSiteSettings(settings);
+    try {
+      const settings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
+      setSiteSettings(settings);
+    } catch (e) {
+      console.error("Failed to parse site settings", e);
+    }
 
   }, [onAuthenticated]);
 
