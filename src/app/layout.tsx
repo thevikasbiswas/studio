@@ -18,7 +18,6 @@ interface SiteSettings {
   description?: string;
   favicon?: string;
   logo?: string;
-  loadingAnimation?: string;
 }
 
 export default function RootLayout({
@@ -122,11 +121,7 @@ export default function RootLayout({
       <body className={inter.className}>
         {isAppLoading && (
           <div className="fixed inset-0 bg-background z-[200] flex items-center justify-center transition-opacity duration-500 animate-out fade-out">
-            {settings.loadingAnimation ? (
-              <img src={settings.loadingAnimation} alt="Loading..." className="h-24 w-auto" />
-            ) : (
-              <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-primary"></div>
-            )}
+            <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-primary"></div>
           </div>
         )}
         <FirebaseClientProvider>
