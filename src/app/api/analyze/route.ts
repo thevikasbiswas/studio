@@ -2,6 +2,8 @@ import { NextResponse, NextRequest } from 'next/server';
 import { analyzeMedia } from '@/ai/flows/analyze-media-flow';
 import fetch from 'node-fetch';
 
+export const runtime = 'nodejs'; // Force Node.js runtime
+
 function parseDataUrl(dataUrl: string): { mime: string; buffer: Buffer } {
   const match = dataUrl.match(/^data:(.+);base64,(.+)$/);
   if (!match) throw new Error('Invalid data URI.');

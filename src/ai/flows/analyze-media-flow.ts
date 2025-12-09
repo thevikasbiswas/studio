@@ -70,13 +70,19 @@ Analyze subject, scene, style, mood, and likely use case.
   });
 
   const json = await res.json().catch((e: any) => {
+    // Log the raw text if JSON parsing fails, which is helpful for debugging.
+    console.error('[Vertex] Failed to parse JSON response. Raw text:', res.body ? (res.body as any).read() : 'empty');
     throw new Error(`Vertex response parse failure: ${String(e)}`);
   });
 
   if (!res.ok) {
     // Include Vertex error details for debugging
+    console.error('[Vertex] API error response:', JSON.stringify(json, null, 2));
     throw new Error(`Vertex API error: ${res.status} ${JSON.stringify(json)}`);
   }
+  
+  console.log('[Vertex] Full API response:', JSON.stringify(json, null, 2));
+
 
   const prediction = json.predictions?.[0] ?? json;
   let modelText = '';
