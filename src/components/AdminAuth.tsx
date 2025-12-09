@@ -24,18 +24,17 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
   useEffect(() => {
     if (sessionStorage.getItem('isAdminAuthenticated') === 'true') {
       onAuthenticated();
-      return; // Early exit if already authenticated
+      return;
     }
 
-    // This effect runs only on the client, ensuring localStorage is available.
     try {
       const savedSettings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
       setSiteSettings(savedSettings);
     } catch (e) {
       console.error("Failed to parse site settings", e);
-      setSiteSettings({}); // Set to an empty object on error
+      setSiteSettings({});
     } finally {
-      setSettingsLoading(false); // Finished loading settings, regardless of success
+      setSettingsLoading(false);
     }
   }, [onAuthenticated]);
 
@@ -59,7 +58,7 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
         const foundManager = managerPasswords.find(m => m.password === password);
         if (foundManager) {
             role = 'manager';
-            uploaderId = foundManager.id; // Use the manager's unique ID
+            uploaderId = foundManager.id;
         }
     }
 
@@ -133,5 +132,3 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
 };
 
 export default AdminAuth;
-
-    
