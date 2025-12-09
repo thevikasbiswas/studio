@@ -3,17 +3,17 @@
 // Inspired by react-hot-toast library
 import * as React from "react"
 
-type ToasterToast = React.ComponentPropsWithoutRef<typeof Toast> & {
+import type { ToastActionElement, ToastProps } from "@/components/ui/toast"
+
+const TOAST_LIMIT = 1
+const TOAST_REMOVE_DELAY = 5000
+
+type ToasterToast = ToastProps & {
   id: string
   title?: React.ReactNode
   description?: React.ReactNode
-  action?: React.ReactElement<typeof ToastAction>
+  action?: ToastActionElement
 }
-
-const TOAST_LIMIT = 1
-const TOAST_REMOVE_DELAY = 1000000
-
-type Toast = Omit<ToasterToast, "id">
 
 const actionTypes = {
   ADD_TOAST: "ADD_TOAST",
@@ -78,7 +78,7 @@ export const reducer = (state: State, action: Action): State => {
         ...state,
         toasts: [action.toast, ...state.toasts].slice(0, TOAST_LIMIT),
       }
-      
+
     case "UPDATE_TOAST":
       return {
         ...state,
@@ -99,7 +99,7 @@ export const reducer = (state: State, action: Action): State => {
           addToRemoveQueue(toast.id)
         })
       }
-      
+
       return {
         ...state,
         toasts: state.toasts.map((t) =>
@@ -137,9 +137,7 @@ function dispatch(action: Action) {
   })
 }
 
-type ToastAction = React.ComponentPropsWithoutRef<
-  typeof import("./toast").ToastAction
->
+type Toast = Omit<ToasterToast, "id">
 
 function toast(props: Toast) {
   const id = genId()
@@ -150,7 +148,7 @@ function toast(props: Toast) {
       toast: { ...props, id },
     })
   const dismiss = () => dispatch({ type: "DISMISS_TOAST", toastId: id })
-  
+
   dispatch({
     type: "ADD_TOAST",
     toast: {
@@ -182,7 +180,7 @@ function useToast() {
       }
     }
   }, [state])
-  
+
   return {
     ...state,
     toast,
