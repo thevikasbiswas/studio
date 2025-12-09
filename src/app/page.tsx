@@ -397,8 +397,8 @@ function HomePageContent() {
                     <div className="py-16 text-center text-gray-500">
                         <h2 className="text-2xl font-semibold mb-2">Your gallery is empty.</h2>
                         <p className="mb-4">Upload your first image or video to see it here.</p>
-                         <Button onClick={() => setLoginModalOpen(true)} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
-                            Login to Upload
+                         <Button onClick={() => user ? setUploadModalOpen(true) : setLoginModalOpen(true)} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
+                            {user ? 'Upload Media' : 'Login to Upload'}
                         </Button>
                     </div>
                 )}
@@ -431,3 +431,5 @@ export default function HomePage() {
     </React.Suspense>
   );
 }
+
+    
