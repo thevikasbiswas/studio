@@ -143,7 +143,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
               Create or remove passwords for other managers.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid md:grid-cols-2 gap-x-6 overflow-hidden h-full">
+          <div className="grid md:grid-cols-2 gap-x-6 overflow-hidden">
             {/* Create New Manager Section */}
             <div className="p-6 pt-0 flex flex-col space-y-4 border-b md:border-b-0 md:border-r border-border">
               <h3 className="font-semibold text-lg">Create New Manager</h3>
@@ -178,11 +178,11 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
             </div>
 
             {/* Manager List Section */}
-            <div className="p-6 pt-2 md:pt-6 flex flex-col min-h-0 h-full">
+            <div className="p-6 pt-2 md:pt-6 flex flex-col min-h-0">
                 <h3 className="font-semibold text-lg mb-4">Manager List</h3>
                 <div className="relative flex-1">
-                    <ScrollArea className="absolute h-full w-full">
-                        <div className="space-y-3 pr-4">
+                    <ScrollArea className="absolute inset-0 pr-4">
+                        <div className="space-y-3">
                         {managers.length > 0 ? (
                             managers.map((manager) => (
                             <div key={manager.id} className="p-3 bg-gray-100 rounded-lg">
