@@ -9,7 +9,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { UploadCloud, Eye, Heart, Send, ArrowDownToLine, Search } from 'lucide-react';
+import { UploadCloud, Eye, Heart, Send, ArrowDownToLine, Search, Image, Video } from 'lucide-react';
 import { Separator } from './ui/separator';
 import { ScrollArea } from './ui/scroll-area';
 
@@ -148,8 +148,15 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
                       <StatCard icon={<Heart size={24} />} label="Total Likes" value={stats.totalLikes} />
                       <StatCard icon={<Send size={24} />} label="Total Shares" value={stats.totalShares} />
                       <StatCard icon={<ArrowDownToLine size={24} />} label="Total Downloads" value={stats.totalDownloads}>
-                        <div className="text-xs text-gray-500 font-medium">
-                          <span>({formatNumber(stats.imageDownloads)} img / {formatNumber(stats.videoDownloads)} vid)</span>
+                        <div className="flex items-center gap-x-3 text-xs text-gray-500 font-medium">
+                            <div className="flex items-center gap-1">
+                                <Image size={14} />
+                                <span>{formatNumber(stats.imageDownloads)}</span>
+                            </div>
+                            <div className="flex items-center gap-1">
+                                <Video size={14} />
+                                <span>{formatNumber(stats.videoDownloads)}</span>
+                            </div>
                         </div>
                       </StatCard>
                   </div>
