@@ -256,16 +256,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
   }
 
   const handleCreate = async () => {
-     if (!file) {
-      toast({
-        variant: 'destructive',
-        title: 'Upload Error',
-        description: 'Please select a file to upload.',
-      });
-      return;
-    }
-    setIsUploading(true);
-    
     // This should be the first step, to ensure we know who is uploading.
     const uploaderId = sessionStorage.getItem('uploaderId');
     if (!uploaderId) {
@@ -274,11 +264,23 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
             title: "Upload Failed",
             description: "Uploader ID not found. Please log in again.",
         });
-        setIsUploading(false);
         return;
     }
 
+    if (!file && !isEditMode) {
+      toast({
+        variant: 'destructive',
+        title: 'Upload Error',
+        description: 'Please select a file to upload.',
+      });
+      return;
+    }
+
+    setIsUploading(true);
+
     try {
+      if (!file) throw new Error("File not selected.");
+
       const base64Preview = await fileToDataUri(file);
       const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
       const baseSlug = slugify(title);
@@ -478,5 +480,3 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 };
 
 export default UploadDialog;
-
-    
