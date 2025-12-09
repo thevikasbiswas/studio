@@ -33,9 +33,9 @@ const formatNumber = (num: number): string => {
 
 const StatCard = ({ icon, label, value }) => (
     <div className="bg-gray-50 p-4 rounded-lg flex items-center gap-4 border border-gray-200">
-        <div className="text-red-600 bg-red-100 p-2 rounded-full">{icon}</div>
+        <div className="text-red-600 bg-red-100 p-2 rounded-full flex-shrink-0">{icon}</div>
         <div className="flex flex-col">
-            <span className="text-sm text-gray-500">{label}</span>
+            <span className="text-sm text-gray-500 whitespace-nowrap">{label}</span>
             <span className="font-bold text-2xl">{formatNumber(value)}</span>
         </div>
     </div>
@@ -43,7 +43,7 @@ const StatCard = ({ icon, label, value }) => (
 
 const BigStatCard = ({ icon, label, value }) => (
      <div className="bg-gray-50 p-6 rounded-xl flex flex-col items-start gap-3 border border-gray-200">
-        <div className="text-red-600 bg-red-100 p-3 rounded-full">{icon}</div>
+        <div className="text-red-600 bg-red-100 p-3 rounded-full flex-shrink-0">{icon}</div>
         <div className="flex flex-col">
             <span className="text-base text-gray-500">{label}</span>
             <span className="font-bold text-4xl">{formatNumber(value)}</span>
@@ -129,7 +129,7 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
         <ScrollArea className="h-full">
             <div className="space-y-6 px-6 pb-6">
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <BigStatCard icon={<UploadCloud size={32} />} label="Total Uploads" value={stats.totalUploads} />
                     <BigStatCard icon={<Eye size={32} />} label="Total Views" value={stats.totalViews} />
                 </div>
@@ -138,7 +138,7 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
                 
                 <div>
                   <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Engagement Metrics</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                       <StatCard icon={<Search size={24} />} label="Total Searches" value={stats.totalSearches} />
                       <StatCard icon={<Heart size={24} />} label="Total Likes" value={stats.totalLikes} />
                       <StatCard icon={<Send size={24} />} label="Total Shares" value={stats.totalShares} />
