@@ -149,10 +149,10 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
                             key={date} 
                             onClick={() => setSelectedDate(date)}
                             className={cn(
-                                "rounded-lg shadow-md cursor-pointer transition-all duration-300 transform animate-in fade-in slide-in-from-top-4",
+                                "rounded-lg shadow-md cursor-pointer transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg animate-in fade-in slide-in-from-top-4",
                                 selectedDate === date && "ring-2 ring-offset-2 ring-red-500"
                             )}
-                            style={{ animationDelay: `${index * 50}ms`, animationFillMode: 'forwards' }}
+                            style={{ animationFillMode: 'forwards', animationDelay: `${index * 50}ms` }}
                         >
                             <div className="bg-red-600 text-white text-center py-1 rounded-t-lg">
                                 <span className="text-xs font-bold uppercase tracking-wider">{month}</span>
