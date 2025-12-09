@@ -1,46 +1,54 @@
-// src/app/api/analyze/route.ts  (temporary debug; node runtime required)
+
+// src/app/api/analyze/route.ts
 export const runtime = 'nodejs';
 
 import { NextResponse } from 'next/server';
-import { GoogleAuth } from 'google-auth-library';
-import fs from 'fs';
-import os from 'os';
-import path from 'path';
+import { analyzeMedia } from '../../../ai/flows/analyze-media-flow';
+import fetch from 'node-fetch';
 
-async function tryGetToken() {
-  try {
-    // If you have JSON in env var, write and use it (same trick used in main flow)
-    const envKey = process.env.GOOGLE_SERVICE_ACCOUNT_KEY;
-    if (envKey && !process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-      const tmpPath = path.join(os.tmpdir(), `sa-${Date.now()}.json`);
-      fs.writeFileSync(tmpPath, envKey, { mode: 0o600 });
-      process.env.GOOGLE_APPLICATION_CREDENTIALS = tmpPath;
-    }
-
-    const auth = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/cloud-platform'] });
-    const client = await auth.getClient();
-    const token = await client.getAccessToken();
-    return { ok: true, tokenSample: token?.token?.slice(0, 30) ?? null };
-  } catch (e: any) {
-    return { ok: false, error: String(e), stack: e?.stack?.toString?.() ?? null };
-  }
+function parseDataUrl(dataUrl: string): { mime: string; buffer: Buffer } {
+  const match = dataUrl.match(/^data:(.+);base64,(.+)$/);
+  if (!match) throw new Error('Invalid data URI.');
+  const mime = match[1];
+  const b64 = match[2];
+  const buf = Buffer.from(b64, 'base64');
+  return { mime, buffer: buf };
 }
 
 export async function POST(req: Request) {
-  console.log('[api/analyze-debug] invoked, envs:', {
-    GOOGLE_APPLICATION_CREDENTIALS: !!process.env.GOOGLE_APPLICATION_CREDENTIALS,
-    GOOGLE_SERVICE_ACCOUNT_KEY: !!process.env.GOOGLE_SERVICE_ACCOUNT_KEY,
-    NODE_ENV: process.env.NODE_ENV,
-  });
+  try {
+    const contentType = req.headers.get('content-type') || '';
 
-  const tokenResult = await tryGetToken();
-  console.log('[api/analyze-debug] tokenResult:', tokenResult);
+    let imageBuffer: Buffer | null = null;
 
-  return NextResponse.json({
-    envSeen: {
-      GOOGLE_APPLICATION_CREDENTIALS: !!process.env.GOOGLE_APPLICATION_CREDENTIALS,
-      GOOGLE_SERVICE_ACCOUNT_KEY: !!process.env.GOOGLE_SERVICE_ACCOUNT_KEY,
-    },
-    tokenResult,
-  });
+    if (contentType.includes('application/json')) {
+      const body = await req.json();
+      if (body.imageUrl) {
+        const resp = await fetch(body.imageUrl);
+        if (!resp.ok) return NextResponse.json({ error: 'Failed to fetch imageUrl' }, { status: 400 });
+        const arr = new Uint8Array(await resp.arrayBuffer());
+        imageBuffer = Buffer.from(arr);
+      } else if (body.dataUrl) {
+        const { buffer } = parseDataUrl(body.dataUrl);
+        imageBuffer = buffer;
+      } else {
+        return NextResponse.json({ error: 'Provide imageUrl or dataUrl' }, { status: 400 });
+      }
+    } else if (contentType.includes('multipart/form-data')) {
+      return NextResponse.json(
+        { error: 'multipart/form-data not supported in this route. Send JSON with dataUrl or imageUrl.' },
+        { status: 400 }
+      );
+    } else {
+      return NextResponse.json({ error: 'Unsupported content-type' }, { status: 400 });
+    }
+
+    if (!imageBuffer) return NextResponse.json({ error: 'No image buffer created' }, { status: 400 });
+
+    const result = await analyzeMedia(imageBuffer);
+    return NextResponse.json(result);
+  } catch (err: any) {
+    console.error('[api/analyze] error:', err);
+    return NextResponse.json({ error: err.message || String(err) }, { status: 500 });
+  }
 }

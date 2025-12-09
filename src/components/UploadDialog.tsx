@@ -205,10 +205,14 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     
     setIsAnalyzing(true);
     try {
+      const payload = {
+        [preview.startsWith('data:') ? 'dataUrl' : 'imageUrl']: preview,
+      };
+
       const res = await fetch('/api/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageUrl: preview }),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
@@ -218,7 +222,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
       
       setTitle(data.title);
       setDescription(data.description);
-      setTags(data.tags.join(', '));
+      setTags((data.tags || []).join(', '));
       
       toast({
         title: "Analysis Complete",
