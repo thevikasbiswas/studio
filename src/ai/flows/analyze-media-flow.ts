@@ -46,10 +46,10 @@ Analyze subject, scene, style, mood, and likely use case.
 `;
 
   const instance = {
+    prompt: instruction,
     image: {
       bytesBase64: imageBuffer.toString('base64'),
     },
-    prompt: instruction,
   };
 
   const body = {
