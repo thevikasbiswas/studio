@@ -235,7 +235,7 @@ function HomePageContent() {
 
   const renderAuthButtons = () => {
     if (isUserLoading) {
-      return <div className="w-24 h-12 flex items-center justify-center"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div></div>;
+      return <div className="w-24 h-12 flex items-center justify-center"></div>;
     }
 
     if (!user) {
@@ -274,7 +274,6 @@ function HomePageContent() {
         />
       );
     }
-    // Return null if no custom animation is set, so the screen will be blank
     return null;
   };
 
@@ -292,7 +291,7 @@ function HomePageContent() {
             
             <div className="flex items-center gap-4 w-full">
               <Link href="/" passHref>
-                <div className="w-32 h-16 flex items-center justify-center cursor-pointer flex-shrink-0">
+                <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
                   <img 
                     src={siteSettings.logo || "https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel"}
                     alt={(siteSettings.name || "Pinxel") + " Logo"}
@@ -436,5 +435,7 @@ export default function HomePage() {
     </React.Suspense>
   );
 }
+
+    
 
     

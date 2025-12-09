@@ -370,7 +370,7 @@ function AdminPageContent() {
             
             <div className="flex items-center gap-4 w-full">
               <Link href="/" passHref>
-                <div className="w-32 h-16 flex items-center justify-center cursor-pointer flex-shrink-0">
+                <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
                   <img 
                     src={siteSettings.logo || "https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel"}
                     alt={(siteSettings.name || 'Pinxel') + " Logo"}
@@ -513,5 +513,7 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
+
+    
 
     

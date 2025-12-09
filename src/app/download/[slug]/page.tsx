@@ -248,7 +248,7 @@ export default function PinPage() {
 
   const renderAuthButtons = () => {
     if (isUserLoading) {
-      return <div className="w-24 h-12 flex items-center justify-center"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div></div>;
+      return <div className="w-24 h-12 flex items-center justify-center"></div>;
     }
     
     return (
@@ -319,7 +319,7 @@ export default function PinPage() {
         <header className="sticky top-0 z-40 bg-white p-4 w-full border-b">
           <div className="flex items-center gap-4 w-full max-w-7xl mx-auto">
             <Link href="/" passHref>
-              <div className="w-32 h-16 flex items-center justify-center cursor-pointer flex-shrink-0">
+              <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
                 <img 
                   src={siteSettings.logo || "https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel"}
                   alt={(siteSettings.name || 'Pinxel') + " Logo"}
@@ -441,5 +441,7 @@ export default function PinPage() {
     </>
   );
 }
+
+    
 
     
