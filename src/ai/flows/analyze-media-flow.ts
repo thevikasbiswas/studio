@@ -72,10 +72,13 @@ const analyzeMediaFlow = ai.defineFlow(
     outputSchema: AnalyzeMediaOutputSchema,
   },
   async (input) => {
-    const { output } = await analyzeMediaPrompt(input);
+    const llmResponse = await analyzeMediaPrompt(input);
+    const output = llmResponse.output;
+
     if (!output) {
-        throw new Error("The AI model did not return any output.");
+      throw new Error('AI model did not return a valid output.');
     }
+    
     return output;
   }
 );
