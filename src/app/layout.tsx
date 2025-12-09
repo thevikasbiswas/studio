@@ -121,7 +121,7 @@ export default function RootLayout({
       <body className={inter.className}>
         {isAppLoading && (
           <div className="fixed inset-0 bg-background z-[200] flex items-center justify-center transition-opacity duration-500 animate-out fade-out">
-            <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-red-600"></div>
+            <img src="https://storage.googleapis.com/project-os-prod/images/b13289a3-5c8e-4a6c-a818-62295f54316f.gif" alt="Loading..." className="w-16 h-16" />
           </div>
         )}
         <FirebaseClientProvider>

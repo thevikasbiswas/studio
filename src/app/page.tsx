@@ -371,7 +371,7 @@ function HomePageContent() {
           <div className="px-4 pt-8 pb-12">
             {initialLoading ? (
                <div className="h-96 flex items-center justify-center">
-                  <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-red-600"></div>
+                  <img src="https://storage.googleapis.com/project-os-prod/images/b13289a3-5c8e-4a6c-a818-62295f54316f.gif" alt="Loading..." className="w-16 h-16" />
                 </div>
             ) : (
               <>
@@ -406,7 +406,7 @@ function HomePageContent() {
 
             {loading && !initialLoading && (
               <div className="py-8 flex justify-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-4 border-red-600 border-t-transparent"></div>
+                <img src="https://storage.googleapis.com/project-os-prod/images/b13289a3-5c8e-4a6c-a818-62295f54316f.gif" alt="Loading..." className="w-8 h-8" />
               </div>
             )}
             
