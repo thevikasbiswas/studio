@@ -145,36 +145,38 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
           </DialogHeader>
           <div className="grid md:grid-cols-2 gap-x-6 overflow-hidden">
             {/* Create New Manager Section */}
-            <div className="p-6 pt-0 flex flex-col space-y-4 border-b md:border-b-0 md:border-r border-border">
-              <h3 className="font-semibold text-lg">Create New Manager</h3>
-              <div className="space-y-2">
-                <div className="relative">
+            <div className="p-6 pt-0 flex flex-col justify-center border-b md:border-b-0 md:border-r border-border">
+              <div className="space-y-4">
+                <h3 className="font-semibold text-lg">Create New Manager</h3>
+                <div className="space-y-2">
+                  <div className="relative">
+                    <Input
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="Enter new password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </Button>
+                  </div>
                   <Input
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder="Enter new password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
+                    type="password"
+                    placeholder="Confirm new password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
                   />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </Button>
                 </div>
-                <Input
-                  type="password"
-                  placeholder="Confirm new password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                />
+                <Button onClick={handleAddManager} disabled={!newPassword || !confirmPassword} className="w-full">
+                  Create Password
+                </Button>
               </div>
-              <Button onClick={handleAddManager} disabled={!newPassword || !confirmPassword}>
-                Create Password
-              </Button>
             </div>
 
             {/* Manager List Section */}
