@@ -2,6 +2,9 @@
 
 import { GoogleAuth } from 'google-auth-library';
 import fetch from 'node-fetch';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 
 export type AnalyzeResult = {
   title: string;
@@ -13,17 +16,31 @@ const LOCATION = process.env.VERTEX_LOCATION || 'us-central1';
 const PROJECT = process.env.GOOGLE_CLOUD_PROJECT || 'studio-9226418698-b6678';
 const MODEL = 'gemma-2b-it';
 
-/**
- * Get a bearer token using Application Default Credentials (ADC).
- */
 async function getAccessToken(): Promise<string> {
-  const auth = new GoogleAuth({
-    scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-  });
+  const envKey = process.env.GOOGLE_SERVICE_ACCOUNT_KEY; // JSON string
+  const keyFileEnv = process.env.GOOGLE_APPLICATION_CREDENTIALS; // file path
+
+  // If a JSON string key was provided (common on Vercel), write to temp file and use it.
+  if (envKey) {
+    try {
+      // write to tmp file each run (safe, ephemeral)
+      const tmpPath = path.join(os.tmpdir(), `sa-${Date.now()}.json`);
+      fs.writeFileSync(tmpPath, envKey, { mode: 0o600 });
+      process.env.GOOGLE_APPLICATION_CREDENTIALS = tmpPath;
+    } catch (e) {
+      console.error('Failed to write GOOGLE_SERVICE_ACCOUNT_KEY to temp file', e);
+    }
+  }
+
+  // Ensure we have either a file path or ADC available
+  const auth = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/cloud-platform'] });
+  
   const client = await auth.getClient();
-  const token = await client.getAccessToken();
-  if (!token || !token.token) throw new Error('Failed to obtain access token via ADC.');
-  return token.token;
+  const tokenResp = await client.getAccessToken();
+  if (!tokenResp || !tokenResp.token) {
+    throw new Error('Failed to obtain access token via ADC. Check GOOGLE_APPLICATION_CREDENTIALS or GOOGLE_SERVICE_ACCOUNT_KEY.');
+  }
+  return tokenResp.token;
 }
 
 /**
