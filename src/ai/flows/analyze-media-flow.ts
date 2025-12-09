@@ -18,24 +18,23 @@ const PROJECT = process.env.GOOGLE_CLOUD_PROJECT || 'studio-9226418698-b6678';
 const MODEL = 'gemma-2b-it';
 
 async function getAccessToken(): Promise<string> {
-  const envKey = process.env.GOOGLE_SERVICE_ACCOUNT_KEY; // JSON string
-  const keyFileEnv = process.env.GOOGLE_APPLICATION_CREDENTIALS; // file path
+  // If your host can't mount a file, set GOOGLE_SERVICE_ACCOUNT_KEY to the full JSON string secret.
+  const envKey = process.env.GOOGLE_SERVICE_ACCOUNT_KEY;
+  const credPath = process.env.GOOGLE_APPLICATION_CREDENTIALS;
 
-  // If a JSON string key was provided (common on Vercel), write to temp file and use it.
-  if (envKey) {
+  // If we received a JSON string in env, write it to a secure temp file for GoogleAuth to use.
+  if (envKey && !credPath) {
     try {
-      // write to tmp file each run (safe, ephemeral)
       const tmpPath = path.join(os.tmpdir(), `sa-${Date.now()}.json`);
       fs.writeFileSync(tmpPath, envKey, { mode: 0o600 });
       process.env.GOOGLE_APPLICATION_CREDENTIALS = tmpPath;
+      console.log('[getAccessToken] wrote temp SA key to', tmpPath);
     } catch (e) {
-      console.error('Failed to write GOOGLE_SERVICE_ACCOUNT_KEY to temp file', e);
+      console.error('[getAccessToken] failed to write temp SA key', e);
     }
   }
 
-  // Ensure we have either a file path or ADC available
   const auth = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/cloud-platform'] });
-  
   const client = await auth.getClient();
   const tokenResp = await client.getAccessToken();
   if (!tokenResp || !tokenResp.token) {
