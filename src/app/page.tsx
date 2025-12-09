@@ -269,22 +269,6 @@ function HomePageContent() {
         return { ...prev, [group]: newFilterValue };
     });
   }
-  
-  const showLoadingSpinner = initialLoading;
-
-  const LoadingSpinner = () => (
-    <div className="flex justify-center items-center h-full">
-      <img 
-        src={siteLogo} 
-        alt="Loading..." 
-        className="h-20 w-auto animate-pulse-slow"
-        onError={(e : any) => {
-          e.target.onerror = null; 
-          e.target.src="https://placehold.co/100x48/F87171/FFFFFF?text=Pindown"
-        }}
-      />
-    </div>
-  );
 
   return (
     <>
@@ -385,9 +369,9 @@ function HomePageContent() {
           </header>
 
           <div className="px-4 pt-8 pb-12">
-            {showLoadingSpinner ? (
+            {initialLoading ? (
                <div className="h-96 flex items-center justify-center">
-                  <LoadingSpinner />
+                  <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-red-600"></div>
                 </div>
             ) : (
               <>
