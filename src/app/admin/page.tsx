@@ -464,7 +464,7 @@ function AdminPageContent() {
           <div className="px-4 pt-8 pb-12">
             {initialLoading ? (
                <div className="h-96 flex items-center justify-center">
-                  <img src="https://storage.googleapis.com/project-os-prod/images/b13289a3-5c8e-4a6c-a818-62295f54316f.gif" alt="Loading..." className="w-16 h-16" />
+                  <div className="h-16 w-16 animate-spin rounded-full border-4 border-solid border-red-600 border-r-transparent" role="status"></div>
                 </div>
             ) : (
               <>

@@ -258,14 +258,11 @@ export default function PinPage() {
     }
 
     if (!user) {
-        return (
-            <a href="https://github.com/sponsors/google" target="_blank" rel="noopener noreferrer" className="group">
-              <Button variant="outline" className="bg-white text-black rounded-full px-4 py-3 text-base font-bold hover:bg-gray-100 transition-colors flex items-center gap-2 border-gray-300">
-                  <Heart className="w-5 h-5 text-black fill-black group-hover:text-red-500 group-hover:fill-red-500 transition-colors" />
-                  <span>Donate</span>
-              </Button>
-            </a>
-        );
+      return (
+        <Button onClick={() => setLoginModalOpen(true)} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
+          Login
+        </Button>
+      );
     }
     
     return (
@@ -281,7 +278,7 @@ export default function PinPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <img src="https://storage.googleapis.com/project-os-prod/images/b13289a3-5c8e-4a6c-a818-62295f54316f.gif" alt="Loading..." className="w-16 h-16" />
+        <div className="h-16 w-16 animate-spin rounded-full border-4 border-solid border-red-600 border-r-transparent" role="status"></div>
       </div>
     );
   }
