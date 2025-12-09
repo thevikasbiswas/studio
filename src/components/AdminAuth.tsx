@@ -83,12 +83,12 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
     <div className="flex items-center justify-center min-h-screen bg-gray-100">
       <div className="w-full max-w-sm p-8 space-y-6 bg-white rounded-lg shadow-md">
         <div className="text-center">
-          <div className="flex justify-center mb-4 h-12">
+          <div className="flex justify-center mb-4 h-10">
             {!settingsLoading && (
               <img 
                 src={siteSettings?.logo || "https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel"}
                 alt={(siteSettings?.name || 'Pinxel') + " Logo"}
-                className="h-12 w-auto object-contain"
+                className="h-10 w-auto object-contain"
                 onError={(e : any) => {
                   e.target.onerror = null; 
                   e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel"
