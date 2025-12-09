@@ -19,7 +19,6 @@ import {
 import { slugify } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Label } from '@/components/ui/label';
-import { analyzeMedia } from '@/ai/flows/analyze-media-flow';
 
 interface UploadDialogProps {
   isOpen: boolean;
@@ -118,15 +117,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     });
   };
 
-  const fileToArrayBuffer = (file: File): Promise<ArrayBuffer> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as ArrayBuffer);
-      reader.onerror = (error) => reject(error);
-      reader.readAsArrayBuffer(file);
-    });
-  }
-
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (isEditMode) return;
 
@@ -203,33 +193,38 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
   };
 
   const handleAnalyzeMedia = async () => {
-    if (!file && !isEditMode) {
+    let imageUrlToAnalyze: string | null = null;
+    if (isEditMode) {
+      imageUrlToAnalyze = pinToEdit.imageUrl;
+    } else if (file) {
+      imageUrlToAnalyze = await fileToDataUri(file);
+    }
+
+    if (!imageUrlToAnalyze) {
       toast({
         variant: "destructive",
         title: "No Media Selected",
-        description: "Please select a file to analyze.",
+        description: "Please select an image or video to analyze.",
       });
       return;
     }
+    
     setIsAnalyzing(true);
     try {
-      let imageBuffer: Buffer;
-      if (isEditMode) {
-        // In edit mode, fetch the image from its URL and convert to buffer
-        const response = await fetch(pinToEdit.imageUrl);
-        const arrayBuffer = await response.arrayBuffer();
-        imageBuffer = Buffer.from(arrayBuffer);
-      } else {
-        // In create mode, use the selected file
-        const arrayBuffer = await fileToArrayBuffer(file!);
-        imageBuffer = Buffer.from(arrayBuffer);
+      const res = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ imageUrl: imageUrlToAnalyze }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error || 'Analysis failed on the server.');
       }
       
-      const result = await analyzeMedia(imageBuffer);
-
-      setTitle(result.title);
-      setDescription(result.description);
-      setTags(result.tags.join(', '));
+      setTitle(data.title);
+      setDescription(data.description);
+      setTags(data.tags.join(', '));
       
       toast({
         title: "Analysis Complete",
@@ -469,7 +464,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                           variant="ghost"
                           size="sm"
                           onClick={handleAnalyzeMedia}
-                          disabled={isAnalyzing || (!file && !isEditMode)}
+                          disabled={isAnalyzing || (!preview && !isEditMode)}
                           className="flex items-center gap-2 text-sm text-red-600 hover:text-red-700 disabled:text-gray-400"
                         >
                           <Wand2 className={`h-4 w-4 ${isAnalyzing ? 'animate-spin' : ''}`} />
