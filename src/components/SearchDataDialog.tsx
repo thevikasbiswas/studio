@@ -12,7 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import { Copy, FileQuestion } from 'lucide-react';
+import { Copy } from 'lucide-react';
 import { getSearchDataForDate, SearchRecord } from '@/lib/search-history';
 import { getMissedSearchDataForDate, MissedSearchRecord } from '@/lib/missed-search-history';
 import { useToast } from '@/components/ui/use-toast';
@@ -150,8 +150,9 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
                         <div 
                             key={date} 
                             onClick={() => setSelectedDate(date)}
+                            style={{ animationDelay: `${index * 50}ms` }}
                             className={cn(
-                                "rounded-lg shadow-md cursor-pointer transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg",
+                                "rounded-lg shadow-md cursor-pointer transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg opacity-0 animate-in fade-in-0 slide-in-from-top-4 fill-mode-forwards",
                                 selectedDate === date && "ring-2 ring-offset-2 ring-red-500"
                             )}
                         >
@@ -174,7 +175,7 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
                         items={recentSearches}
                         copyType="recent"
                         onCopy={copyToClipboard}
-                        icon={<></>}
+                        icon={null}
                         renderItem={(record, index) => (
                             <div key={index} className="flex justify-between items-center text-sm p-2 rounded bg-white">
                                 <span className="truncate pr-4">{record.term}</span>
@@ -188,7 +189,7 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
                         title="Top Searches"
                         items={topSearches}
                         copyType="top"
-                        icon={<></>}
+                        icon={null}
                         onCopy={copyToClipboard}
                         renderItem={(item, index) => (
                             <div key={index} className="flex justify-between items-center text-sm p-2 rounded bg-white">
@@ -203,7 +204,7 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
                         title="Missed Searches"
                         items={missedSearches}
                         copyType="missed"
-                        icon={<FileQuestion size={18} className="text-gray-600" />}
+                        icon={null}
                         onCopy={copyToClipboard}
                         renderItem={(record, index) => (
                              <div key={index} className="flex justify-between items-center text-sm p-2 rounded bg-white">
