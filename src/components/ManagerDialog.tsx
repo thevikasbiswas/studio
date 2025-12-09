@@ -187,9 +187,9 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                             managers.map((manager) => (
                             <div key={manager.id} className="p-3 bg-gray-100 rounded-lg">
                                 <div className="flex items-center justify-between">
-                                    <span className="font-mono text-sm break-all pr-2">
+                                    <p className="font-mono text-sm break-all pr-2">
                                         {manager.password}
-                                    </span>
+                                    </p>
                                     <Button
                                         variant="ghost"
                                         size="icon"
