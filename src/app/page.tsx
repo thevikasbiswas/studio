@@ -270,15 +270,20 @@ function HomePageContent() {
     });
   }
   
-  const showLoadingSpinner = initialLoading || (!searchQuery && allPins.length === 0);
+  const showLoadingSpinner = initialLoading || (!searchQuery && pinsToDisplay.length === 0);
 
   const LoadingSpinner = () => (
-      <div className="flex justify-center items-center h-full">
-        <div className="relative flex h-10 w-10">
-            <div className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></div>
-            <div className="relative inline-flex rounded-full h-10 w-10 bg-red-500"></div>
-        </div>
-      </div>
+    <div className="flex justify-center items-center h-full">
+      <img 
+        src={siteLogo} 
+        alt="Loading..." 
+        className="h-20 w-auto animate-pulse-slow"
+        onError={(e : any) => {
+          e.target.onerror = null; 
+          e.target.src="https://placehold.co/100x48/F87171/FFFFFF?text=Pindown"
+        }}
+      />
+    </div>
   );
 
   return (
