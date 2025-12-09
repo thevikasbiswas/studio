@@ -375,7 +375,7 @@ function AdminPageContent() {
                   <img 
                     src={siteSettings.logo || "https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"}
                     alt="Pindown Logo" 
-                    className="h-10 w-auto object-contain"
+                    className="h-12 w-auto object-contain"
                     onError={(e : any) => {
                       e.target.onerror = null; 
                       e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pindown"
