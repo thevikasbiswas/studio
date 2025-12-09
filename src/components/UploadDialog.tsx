@@ -278,7 +278,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
         return;
     }
 
-    if (!file && !isEditMode) {
+    if (!file) {
       toast({
         variant: 'destructive',
         title: 'Upload Error',
@@ -353,6 +353,16 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!title.trim() || !description.trim() || !tags.trim()) {
+      toast({
+        variant: "destructive",
+        title: "Missing Information",
+        description: "Please fill in the title, description, and tags before publishing.",
+      });
+      return;
+    }
+
     if (isEditMode) {
       handleUpdate();
     } else {
@@ -438,6 +448,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                       onChange={(e) => setDescription(e.target.value)}
                       className="text-base p-3 bg-gray-50 rounded-xl border-gray-200 placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
                       rows={5}
+                      required
                     />
                   </div>
                   <div className="space-y-2 relative">
@@ -451,6 +462,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                       onChange={handleTagsChange}
                       onBlur={() => setTimeout(() => setTagSuggestions([]), 150)}
                       className="text-base p-3 bg-gray-50 rounded-xl border-gray-200 placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
+                      required
                     />
                     {tagSuggestions.length > 0 && (
                         <div className="absolute z-10 w-full bg-white border border-gray-200 rounded-md shadow-lg mt-1 max-h-40 overflow-y-auto">
