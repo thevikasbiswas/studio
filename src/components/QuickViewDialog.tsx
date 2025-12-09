@@ -9,7 +9,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { UploadCloud, Eye, Heart, Send, ArrowDownToLine, Image, Video, Users, Search } from 'lucide-react';
+import { UploadCloud, Eye, Heart, Send, ArrowDownToLine, Search } from 'lucide-react';
 import { Separator } from './ui/separator';
 import { ScrollArea } from './ui/scroll-area';
 
@@ -36,8 +36,10 @@ const StatCard = ({ icon, label, value, children = null }) => (
         <div className="text-red-600 bg-red-100 p-2 rounded-full flex-shrink-0">{icon}</div>
         <div className="flex flex-col">
             <span className="text-sm text-gray-500 whitespace-nowrap">{label}</span>
-            <span className="font-bold text-2xl">{formatNumber(value)}</span>
-            {children}
+            <div className="flex items-baseline gap-x-2">
+                <span className="font-bold text-2xl">{formatNumber(value)}</span>
+                {children}
+            </div>
         </div>
     </div>
 );
@@ -141,15 +143,13 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
                 
                 <div>
                   <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Engagement Metrics</h3>
-                  <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <StatCard icon={<Search size={24} />} label="Total Searches" value={stats.totalSearches} />
                       <StatCard icon={<Heart size={24} />} label="Total Likes" value={stats.totalLikes} />
                       <StatCard icon={<Send size={24} />} label="Total Shares" value={stats.totalShares} />
                       <StatCard icon={<ArrowDownToLine size={24} />} label="Total Downloads" value={stats.totalDownloads}>
-                        <div className="text-xs text-gray-500 font-medium mt-1">
-                          <span>{formatNumber(stats.imageDownloads)} images</span>
-                          <span className="mx-1">&bull;</span>
-                          <span>{formatNumber(stats.videoDownloads)} videos</span>
+                        <div className="text-xs text-gray-500 font-medium">
+                          <span>({formatNumber(stats.imageDownloads)} img / {formatNumber(stats.videoDownloads)} vid)</span>
                         </div>
                       </StatCard>
                   </div>
