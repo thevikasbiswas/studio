@@ -17,24 +17,11 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string} | null>(null);
-  const [settingsLoading, setSettingsLoading] = useState(true);
   const { toast } = useToast();
 
   useEffect(() => {
     if (sessionStorage.getItem('isAdminAuthenticated') === 'true') {
       onAuthenticated();
-      return;
-    }
-
-    try {
-      const savedSettings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
-      setSiteSettings(savedSettings);
-    } catch (e) {
-      console.error("Failed to parse site settings", e);
-      setSiteSettings({});
-    } finally {
-      setSettingsLoading(false);
     }
   }, [onAuthenticated]);
 
@@ -81,15 +68,6 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
     <div className="flex items-center justify-center min-h-screen bg-gray-100">
       <div className="w-full max-w-sm p-8 space-y-6 bg-white rounded-lg shadow-md">
         <div className="text-center">
-          <div className="flex justify-center mb-4 h-10">
-            {!settingsLoading && siteSettings?.logo && (
-              <img 
-                src={siteSettings.logo}
-                alt={siteSettings.name || 'Site Logo'}
-                className="h-10 w-auto object-contain"
-              />
-            )}
-          </div>
           <h1 className="text-2xl font-bold">Admin Access</h1>
           <p className="text-gray-500">Enter the password to manage content.</p>
         </div>
