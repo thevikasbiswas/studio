@@ -57,6 +57,7 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
   const [initialLoading, setInitialLoading] = useState(true);
 
   const [searchQuery, setSearchQuery] = useState(initialQuery);
+  const [submittedQuery, setSubmittedQuery] = useState(initialQuery);
   const [activeFilters, setActiveFilters] = useState<{ sort: SearchSortFilter | null, type: SearchTypeFilter | null }>({ sort: null, type: null });
 
   const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string}>({});
@@ -99,8 +100,8 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
 
     let processedPins = [...allPins];
 
-    if (searchQuery.trim()) {
-      const lowerCaseQuery = searchQuery.toLowerCase();
+    if (submittedQuery.trim()) {
+      const lowerCaseQuery = submittedQuery.toLowerCase();
       processedPins = processedPins.filter(pin => {
         const titleMatch = pin.title.toLowerCase().includes(lowerCaseQuery);
         const descriptionMatch = pin.description.toLowerCase().includes(lowerCaseQuery);
@@ -129,7 +130,7 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
 
     setPinsToDisplay(processedPins);
 
-  }, [searchQuery, allPins, initialLoading, activeFilters]);
+  }, [submittedQuery, allPins, initialLoading, activeFilters]);
 
   const handleFilterClick = (filter: SearchSortFilter | SearchTypeFilter, group: 'sort' | 'type') => {
     setActiveFilters(prev => {
@@ -141,6 +142,7 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmittedQuery(searchQuery.trim());
     setShowSuggestions(false);
     router.push(`/?q=${encodeURIComponent(searchQuery.trim())}`, { scroll: false });
   }
@@ -157,11 +159,14 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
       setShowSuggestions(newSuggestions.length > 0);
     } else {
       setShowSuggestions(false);
+      setSubmittedQuery('');
+      router.push(`/`, { scroll: false });
     }
   }
 
   const handleSuggestionClick = (suggestion: string) => {
     setSearchQuery(suggestion);
+    setSubmittedQuery(suggestion);
     setShowSuggestions(false);
     router.push(`/?q=${encodeURIComponent(suggestion)}`, { scroll: false });
   };
@@ -241,7 +246,7 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
                 {renderAuthButtons()}
               </div>
             </div>
-            {searchQuery && (
+            {submittedQuery && (
               <div className="flex items-center justify-center gap-4 mt-4">
                 <Button 
                     variant={activeFilters.sort === 'new' ? 'default' : 'secondary'} 
@@ -291,9 +296,9 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
             ) : (
               <div className="py-16 text-center text-gray-500">
                 {!initialLoading && (
-                  searchQuery ? (
+                  submittedQuery ? (
                     <>
-                      <h2 className="text-2xl font-semibold mb-2">No results found for &quot;{searchQuery}&quot;.</h2>
+                      <h2 className="text-2xl font-semibold mb-2">No results found for &quot;{submittedQuery}&quot;.</h2>
                       <p>Try a different keyword or adjust your filters.</p>
                     </>
                   ) : (
@@ -312,3 +317,6 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
   );
 }
 
+
+
+    

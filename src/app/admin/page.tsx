@@ -82,6 +82,7 @@ function AdminPageContent() {
   const [initialLoading, setInitialLoading] = useState(true);
   
   const [searchQuery, setSearchQuery] = useState(initialQuery);
+  const [submittedQuery, setSubmittedQuery] = useState(initialQuery);
   const [activeSearchFilters, setActiveSearchFilters] = useState<{ sort: SearchSortFilter | null, type: SearchTypeFilter | null }>({ sort: null, type: null });
 
   const [isFilterView, setIsFilterView] = useState(false);
@@ -156,6 +157,7 @@ function AdminPageContent() {
     setIsFilterView(enteringFilterView);
     if (enteringFilterView) {
         setSearchQuery(''); // Clear search when entering filter view
+        setSubmittedQuery('');
     }
   };
 
@@ -187,8 +189,8 @@ function AdminPageContent() {
              processedPins.sort((a, b) => (b[sortField] || 0) - (a[sortField] || 0));
         }
 
-    } else if (searchQuery.trim()) {
-        const lowerCaseQuery = searchQuery.toLowerCase();
+    } else if (submittedQuery.trim()) {
+        const lowerCaseQuery = submittedQuery.toLowerCase();
         processedPins = processedPins.filter(pin => {
             const titleMatch = pin.title.toLowerCase().includes(lowerCaseQuery);
             const descriptionMatch = pin.description.toLowerCase().includes(lowerCaseQuery);
@@ -215,12 +217,17 @@ function AdminPageContent() {
 
     setPinsToDisplay(processedPins);
 
-  }, [searchQuery, allPins, initialLoading, isAuthenticated, activeSearchFilters, isFilterView, activeFilterSort, activeFilterType]);
+  }, [submittedQuery, allPins, initialLoading, isAuthenticated, activeSearchFilters, isFilterView, activeFilterSort, activeFilterType]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedQuery = searchQuery.trim();
+    setSubmittedQuery(trimmedQuery);
+    if (trimmedQuery !== '' && isFilterView) {
+        setIsFilterView(false);
+    }
     setShowSuggestions(false);
-    router.push(`/admin?q=${encodeURIComponent(searchQuery.trim())}`, { scroll: false });
+    router.push(`/admin?q=${encodeURIComponent(trimmedQuery)}`, { scroll: false });
   }
 
   const handlePinDeleted = (deletedPinId: string) => {
@@ -239,9 +246,6 @@ function AdminPageContent() {
   
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newQuery = e.target.value;
-    if (newQuery.trim() !== '' && isFilterView) {
-      setIsFilterView(false);
-    }
     setSearchQuery(newQuery);
 
     if (newQuery.trim()) {
@@ -252,11 +256,14 @@ function AdminPageContent() {
       setShowSuggestions(newSuggestions.length > 0);
     } else {
       setShowSuggestions(false);
+      setSubmittedQuery('');
+      router.push(`/admin`, { scroll: false });
     }
   }
 
   const handleSuggestionClick = (suggestion: string) => {
     setSearchQuery(suggestion);
+    setSubmittedQuery(suggestion);
     setShowSuggestions(false);
     router.push(`/admin?q=${encodeURIComponent(suggestion)}`, { scroll: false });
   };
@@ -401,7 +408,7 @@ function AdminPageContent() {
               </div>
             </div>
             
-            {searchQuery && !isFilterView && (
+            {submittedQuery && !isFilterView && (
               <div className="flex items-center justify-center gap-4 mt-4">
                 <Button 
                     variant={activeSearchFilters.sort === 'new' ? 'default' : 'secondary'} 
@@ -469,9 +476,9 @@ function AdminPageContent() {
 
             {!initialLoading && pinsToDisplay.length === 0 && (
               <div className="py-16 text-center text-gray-500">
-                {searchQuery && !isFilterView ? (
+                {submittedQuery && !isFilterView ? (
                     <>
-                        <h2 className="text-2xl font-semibold mb-2">No results found for &quot;{searchQuery}&quot;.</h2>
+                        <h2 className="text-2xl font-semibold mb-2">No results found for &quot;{submittedQuery}&quot;.</h2>
                         <p>Try a different keyword or adjust your filters.</p>
                     </>
                 ) : (
@@ -497,6 +504,8 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
+
+    
 
     
 
