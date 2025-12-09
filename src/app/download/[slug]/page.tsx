@@ -73,8 +73,7 @@ export default function PinPage() {
   const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const { toast } = useToast();
   const hasIncrementedView = useRef(false);
-  const [siteLogo, setSiteLogo] = useState("https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png");
-  const [siteTitle, setSiteTitle] = useState("Pindown");
+  const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string, loadingAnimation?: string}>({});
 
   // Search Suggestions State
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -85,12 +84,7 @@ export default function PinPage() {
 
   useEffect(() => {
      const settings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
-    if (settings.logo) {
-      setSiteLogo(settings.logo);
-    }
-    if (settings.name) {
-      setSiteTitle(settings.name);
-    }
+     setSiteSettings(settings);
 
     if (slug && !hasIncrementedView.current) {
         const allPins = getAllPins();
@@ -259,9 +253,12 @@ export default function PinPage() {
 
     if (!user) {
       return (
-        <Button onClick={() => setLoginModalOpen(true)} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
-          Login
-        </Button>
+        <a href="https://github.com/sponsors/google" target="_blank" rel="noopener noreferrer" className="group">
+          <Button variant="outline" className="bg-white text-black rounded-full px-4 py-3 text-base font-bold hover:bg-gray-100 transition-colors flex items-center gap-2 border-gray-300">
+              <Heart className="w-5 h-5 text-black fill-black group-hover:text-red-500 group-hover:fill-red-500 transition-colors" />
+              <span>Donate</span>
+          </Button>
+        </a>
       );
     }
     
@@ -275,10 +272,25 @@ export default function PinPage() {
     );
   }
   
+  const renderLoadingScreen = () => {
+    if (siteSettings.loadingAnimation) {
+      return (
+        <img
+          src={siteSettings.loadingAnimation}
+          alt="Loading..."
+          className="h-24 w-24 object-contain"
+        />
+      );
+    }
+    return (
+      <div className="h-16 w-16 animate-spin rounded-full border-4 border-solid border-red-600 border-r-transparent" role="status"></div>
+    );
+  };
+  
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="h-16 w-16 animate-spin rounded-full border-4 border-solid border-red-600 border-r-transparent" role="status"></div>
+        {renderLoadingScreen()}
       </div>
     );
   }
@@ -337,8 +349,8 @@ export default function PinPage() {
             <Link href="/" passHref>
               <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
                 <img 
-                  src={siteLogo}
-                  alt={siteTitle + " Logo"}
+                  src={siteSettings.logo || "https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"}
+                  alt={(siteSettings.name || 'Pindown') + " Logo"}
                   className="h-12 w-auto object-contain"
                   onError={(e: any) => {
                     e.target.onerror = null; 

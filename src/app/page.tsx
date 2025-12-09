@@ -63,8 +63,7 @@ function HomePageContent() {
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [activeFilters, setActiveFilters] = useState<{ sort: SortFilter | null, type: TypeFilter | null }>({ sort: null, type: null });
 
-  const [siteLogo, setSiteLogo] = useState("https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png");
-  const [siteTitle, setSiteTitle] = useState("Pindown");
+  const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string, loadingAnimation?: string}>({});
 
   // Search Suggestions State
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -106,12 +105,7 @@ function HomePageContent() {
   useEffect(() => {
     fetchPins();
     const settings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
-    if (settings.logo) {
-      setSiteLogo(settings.logo);
-    }
-    if (settings.name) {
-      setSiteTitle(settings.name);
-    }
+    setSiteSettings(settings);
     
     const handleClickOutside = (event: MouseEvent) => {
       if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
@@ -270,6 +264,21 @@ function HomePageContent() {
     });
   }
 
+  const renderLoadingScreen = () => {
+    if (siteSettings.loadingAnimation) {
+      return (
+        <img
+          src={siteSettings.loadingAnimation}
+          alt="Loading..."
+          className="h-24 w-24 object-contain"
+        />
+      );
+    }
+    return (
+      <div className="h-16 w-16 animate-spin rounded-full border-4 border-solid border-red-600 border-r-transparent" role="status"></div>
+    );
+  };
+
   return (
     <>
       <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
@@ -286,8 +295,8 @@ function HomePageContent() {
               <Link href="/" passHref>
                 <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
                   <img 
-                    src={siteLogo}
-                    alt={siteTitle + " Logo"}
+                    src={siteSettings.logo || "https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"}
+                    alt={(siteSettings.name || "Pindown") + " Logo"}
                     className="h-12 w-auto object-contain"
                     onError={(e : any) => {
                       e.target.onerror = null; 
@@ -371,7 +380,7 @@ function HomePageContent() {
           <div className="px-4 pt-8 pb-12">
             {initialLoading ? (
                <div className="h-96 flex items-center justify-center">
-                  <div className="h-16 w-16 animate-spin rounded-full border-4 border-solid border-red-600 border-r-transparent" role="status"></div>
+                  {renderLoadingScreen()}
                 </div>
             ) : (
               <>

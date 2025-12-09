@@ -90,7 +90,7 @@ function AdminPageContent() {
   
   const [userRole, setUserRole] = useState<string | null>(null);
 
-  const [siteLogo, setSiteLogo] = useState("https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png");
+  const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string, loadingAnimation?: string}>({});
 
   // Search Suggestions State
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -123,9 +123,7 @@ function AdminPageContent() {
     }
 
     const settings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
-    if (settings.logo) {
-      setSiteLogo(settings.logo);
-    }
+    setSiteSettings(settings);
 
     const handleClickOutside = (event: MouseEvent) => {
       if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
@@ -271,12 +269,23 @@ function AdminPageContent() {
   };
 
   const onSettingsSaved = (settings) => {
-    if (settings.logo) {
-      setSiteLogo(settings.logo);
-    }
-    // The layout will handle updating title/favicon/animation
+    setSiteSettings(settings);
   };
 
+  const renderLoadingScreen = () => {
+    if (siteSettings.loadingAnimation) {
+      return (
+        <img
+          src={siteSettings.loadingAnimation}
+          alt="Loading..."
+          className="h-24 w-24 object-contain"
+        />
+      );
+    }
+    return (
+      <div className="h-16 w-16 animate-spin rounded-full border-4 border-solid border-red-600 border-r-transparent" role="status"></div>
+    );
+  };
 
   const renderAuthButtons = () => {
     return (
@@ -363,7 +372,7 @@ function AdminPageContent() {
               <Link href="/" passHref>
                 <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
                   <img 
-                    src={siteLogo}
+                    src={siteSettings.logo || "https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"}
                     alt="Pindown Logo" 
                     className="h-12 w-auto object-contain"
                     onError={(e : any) => {
@@ -464,7 +473,7 @@ function AdminPageContent() {
           <div className="px-4 pt-8 pb-12">
             {initialLoading ? (
                <div className="h-96 flex items-center justify-center">
-                  <div className="h-16 w-16 animate-spin rounded-full border-4 border-solid border-red-600 border-r-transparent" role="status"></div>
+                  {renderLoadingScreen()}
                 </div>
             ) : (
               <>
@@ -508,5 +517,3 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
-
-    
