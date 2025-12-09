@@ -12,10 +12,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
-import { Trash2, Eye, EyeOff } from 'lucide-react';
+import { Trash2, Eye, EyeOff, Image, Video, UploadCloud } from 'lucide-react';
 import ConfirmationDialog from './ConfirmationDialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from './ui/separator';
 
 interface ManagerDialogProps {
   isOpen: boolean;
@@ -27,8 +26,15 @@ interface Manager {
   password: string;
 }
 
+interface ManagerWithStats extends Manager {
+  totalUploads: number;
+  imageUploads: number;
+  videoUploads: number;
+}
+
+
 const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) => {
-  const [managers, setManagers] = useState<Manager[]>([]);
+  const [managers, setManagers] = useState<ManagerWithStats[]>([]);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -38,8 +44,31 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
 
   useEffect(() => {
     if (isOpen) {
-      const storedManagers = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
-      setManagers(storedManagers);
+      try {
+        const storedManagers: Manager[] = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
+        const allPins: any[] = JSON.parse(localStorage.getItem('userPins') || '[]');
+        
+        const managersWithStats = storedManagers.map(manager => {
+          const stats = allPins.reduce((acc, pin) => {
+            if (pin.uploaderId === manager.id) {
+              acc.totalUploads++;
+              if (pin.mediaType === 'image') {
+                acc.imageUploads++;
+              } else if (pin.mediaType === 'video') {
+                acc.videoUploads++;
+              }
+            }
+            return acc;
+          }, { totalUploads: 0, imageUploads: 0, videoUploads: 0 });
+          
+          return { ...manager, ...stats };
+        });
+
+        setManagers(managersWithStats);
+      } catch (error) {
+        console.error("Failed to load manager data:", error);
+        setManagers([]);
+      }
     }
   }, [isOpen]);
 
@@ -66,9 +95,13 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
       password: newPassword,
     };
 
-    const updatedManagers = [...managers, newManager];
+    const currentManagers: Manager[] = managers.map(({id, password}) => ({id, password}));
+    const updatedManagers = [...currentManagers, newManager];
     localStorage.setItem('managerPasswords', JSON.stringify(updatedManagers));
-    setManagers(updatedManagers);
+    
+    // Add to current view with zero stats
+    setManagers(prev => [...prev, { ...newManager, totalUploads: 0, imageUploads: 0, videoUploads: 0 }]);
+
     setNewPassword('');
     setConfirmPassword('');
     toast({
@@ -79,7 +112,8 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
 
   const handleDeleteManager = (id: string) => {
     const updatedManagers = managers.filter((manager) => manager.id !== id);
-    localStorage.setItem('managerPasswords', JSON.stringify(updatedManagers));
+    const plainManagers = updatedManagers.map(({id, password}) => ({id, password}));
+    localStorage.setItem('managerPasswords', JSON.stringify(plainManagers));
     setManagers(updatedManagers);
     setIsConfirmingDelete(null);
     toast({
@@ -151,18 +185,34 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                         <div className="space-y-3 pr-4">
                         {managers.length > 0 ? (
                             managers.map((manager) => (
-                            <div key={manager.id} className="flex items-center justify-between p-3 bg-gray-100 rounded-lg">
-                                <span className="font-mono text-sm break-all pr-2">
-                                    {manager.password}
-                                </span>
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="text-destructive hover:text-destructive h-8 w-8 flex-shrink-0"
-                                    onClick={() => setIsConfirmingDelete(manager.id)}
-                                >
-                                    <Trash2 size={16} />
-                                </Button>
+                            <div key={manager.id} className="p-3 bg-gray-100 rounded-lg">
+                                <div className="flex items-center justify-between">
+                                    <span className="font-mono text-sm break-all pr-2">
+                                        {manager.password}
+                                    </span>
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="text-destructive hover:text-destructive h-8 w-8 flex-shrink-0"
+                                        onClick={() => setIsConfirmingDelete(manager.id)}
+                                    >
+                                        <Trash2 size={16} />
+                                    </Button>
+                                </div>
+                                <div className="mt-2 pt-2 border-t border-gray-200 flex items-center justify-end gap-4 text-xs text-gray-600">
+                                    <div className="flex items-center gap-1.5" title="Total Uploads">
+                                        <UploadCloud size={14} />
+                                        <span>{manager.totalUploads}</span>
+                                    </div>
+                                    <div className="flex items-center gap-1.5" title="Image Uploads">
+                                        <Image size={14} />
+                                        <span>{manager.imageUploads}</span>
+                                    </div>
+                                    <div className="flex items-center gap-1.5" title="Video Uploads">
+                                        <Video size={14} />
+                                        <span>{manager.videoUploads}</span>
+                                    </div>
+                                </div>
                             </div>
                             ))
                         ) : (
