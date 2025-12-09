@@ -4,16 +4,16 @@
  * @fileOverview Initializes and configures the Genkit AI framework.
  *
  * This file sets up the Genkit instance with necessary plugins, such as the
- * Vertex AI plugin for accessing open models. It exports a single `ai` object
+ * Google AI plugin for accessing Gemini models. It exports a single `ai` object
  * that should be used throughout the application to define and run AI flows.
  */
 import { genkit } from 'genkit';
-import { vertexAI } from '@genkit-ai/vertexai';
+import { googleAI } from '@genkit-ai/google-genai';
 
-// Initialize Genkit with the Vertex AI plugin.
-// This configuration enables access to open models like Gemma without an API key.
+// Initialize Genkit with the Google AI plugin.
+// This configuration relies on the GOOGLE_API_KEY environment variable.
 export const ai = genkit({
   plugins: [
-    vertexAI(), // Enables access to models hosted on Vertex AI.
+    googleAI(), // Enables access to models like Gemini.
   ],
 });

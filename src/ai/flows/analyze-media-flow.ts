@@ -1,131 +1,78 @@
 // src/ai/flows/analyze-media-flow.ts
 'use server';
+/**
+ * @fileOverview An AI flow for analyzing images to generate metadata.
+ *
+ * - analyzeMedia - A function that takes an image and returns a title, description, and tags.
+ * - AnalyzeMediaInput - The input type for the analyzeMedia function.
+ * - AnalyzeResult - The return type for the analyzeMedia function.
+ */
 
-import { GoogleAuth } from 'google-auth-library';
-import fetch from 'node-fetch';
-import fs from 'fs';
-import os from 'os';
-import path from 'path';
+import { ai } from '@/ai/genkit';
+import { z } from 'zod';
+import { defineFlow, definePrompt } from 'genkit';
+import { geminiProVision } from '@genkit-ai/google-genai';
 
-export type AnalyzeResult = {
-  title: string;
-  description: string;
-  tags: string[]; // normalized strings
-};
+// Define the input schema for the analysis flow
+const AnalyzeMediaInputSchema = z.object({
+  dataUrl: z
+    .string()
+    .describe(
+      "A media file (image or video) as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
+});
+export type AnalyzeMediaInput = z.infer<typeof AnalyzeMediaInputSchema>;
 
-const LOCATION = process.env.VERTEX_LOCATION || 'us-central1';
-const PROJECT = process.env.GOOGLE_CLOUD_PROJECT || 'studio-9226418698-b6678';
-const MODEL = 'gemma-2b-it';
+// Define the output schema for the analysis flow
+const AnalyzeResultSchema = z.object({
+  title: z.string().describe('A creative and engaging title for the media, between 10-15 words.'),
+  description: z.string().describe('A compelling description for the media, between 15-30 words.'),
+  tags: z.array(z.string()).describe('An array of 5-10 relevant lowercase tags.'),
+});
+export type AnalyzeResult = z.infer<typeof AnalyzeResultSchema>;
 
-async function getAccessToken(): Promise<string> {
-  // If your host can't mount a file, set GOOGLE_SERVICE_ACCOUNT_KEY to the full JSON string secret.
-  const envKey = process.env.GOOGLE_SERVICE_ACCOUNT_KEY;
-  const credPath = process.env.GOOGLE_APPLICATION_CREDENTIALS;
 
-  // If we received a JSON string in env, write it to a secure temp file for GoogleAuth to use.
-  if (envKey && !credPath) {
-    try {
-      const tmpPath = path.join(os.tmpdir(), `sa-${Date.now()}.json`);
-      fs.writeFileSync(tmpPath, envKey, { mode: 0o600 });
-      process.env.GOOGLE_APPLICATION_CREDENTIALS = tmpPath;
-      console.log('[getAccessToken] wrote temp SA key to', tmpPath);
-    } catch (e) {
-      console.error('[getAccessToken] failed to write temp SA key', e);
+// Define the prompt that will be sent to the AI model
+const analysisPrompt = definePrompt({
+  name: 'mediaAnalysisPrompt',
+  model: geminiProVision,
+  input: { schema: AnalyzeMediaInputSchema },
+  output: { schema: AnalyzeResultSchema },
+  prompt: `
+    You will receive an image. Return a strict JSON object with exactly: 
+    { "title": "<10-15 words>", "description": "<15-30 words>", "tags": ["tag1","tag2", ..., "tag10"] }
+    The title should be 10-15 words.
+    The description should be 15-30 words.
+    Provide 5-10 relevant tags.
+    Do not provide any text outside the JSON.
+    Analyze subject, scene, style, mood, and likely use case.
+
+    Media: {{media url=dataUrl}}
+  `,
+});
+
+// Define the main flow for analyzing media
+const analyzeMediaFlow = defineFlow(
+  {
+    name: 'analyzeMediaFlow',
+    inputSchema: AnalyzeMediaInputSchema,
+    outputSchema: AnalyzeResultSchema,
+  },
+  async (input) => {
+    const { output } = await analysisPrompt(input);
+    if (!output) {
+      throw new Error('Analysis failed to produce an output.');
     }
+    return output;
   }
-
-  const auth = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/cloud-platform'] });
-  const client = await auth.getClient();
-  const tokenResp = await client.getAccessToken();
-  if (!tokenResp || !tokenResp.token) {
-    throw new Error('Failed to obtain access token via ADC. Check GOOGLE_APPLICATION_CREDENTIALS or GOOGLE_SERVICE_ACCOUNT_KEY.');
-  }
-  return tokenResp.token;
-}
+);
 
 /**
- * analyzeMedia expects a Buffer of image bytes. Keep it server-side only.
+ * Executes the media analysis flow.
+ * This is the exported function that will be called by the API route.
+ * @param {AnalyzeMediaInput} input - The media data to analyze.
+ * @returns {Promise<AnalyzeResult>} The analysis result.
  */
-export async function analyzeMedia(imageBuffer: Buffer): Promise<AnalyzeResult> {
-  if (!PROJECT) throw new Error('Missing project environment variable.');
-
-  const token = await getAccessToken();
-
-  // Vertex generative `predict` style URL for publisher/google models
-  const url = `https://${LOCATION}-aiplatform.googleapis.com/v1/projects/${PROJECT}/locations/${LOCATION}/publishers/google/models/${MODEL}:predict`;
-
-  // Model prompt - ask for strict JSON so parsing is reliable
-  const instruction = `
-You will receive an image. Return a strict JSON object with exactly: 
-{ "title": "<10-15 words>", "description": "<15-30 words>", "tags": ["tag1","tag2", ..., "tag10"] }
-The title should be 10-15 words.
-The description should be 15-30 words.
-Provide 5-10 relevant tags.
-Do not provide any text outside the JSON.
-Analyze subject, scene, style, mood, and likely use case.
-`;
-
-  const instance = {
-    prompt: instruction,
-    image: {
-      bytesBase64: imageBuffer.toString('base64'),
-    },
-  };
-
-  const body = {
-    instances: [instance],
-    parameters: {
-      temperature: 0.1,
-      maxOutputTokens: 512,
-    },
-  };
-
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  });
-
-  const json = await res.json().catch((e: any) => {
-    // Log the raw text if JSON parsing fails, which is helpful for debugging.
-    console.error('[Vertex] Failed to parse JSON response. Raw text:', res.body ? (res.body as any).read() : 'empty');
-    throw new Error(`Vertex response parse failure: ${String(e)}`);
-  });
-
-  if (!res.ok) {
-    // Include Vertex error details for debugging
-    console.error('[Vertex] API error response:', JSON.stringify(json, null, 2));
-    throw new Error(`Vertex API error: ${res.status} ${JSON.stringify(json)}`);
-  }
-  
-  console.log('[Vertex] Full API response:', JSON.stringify(json, null, 2));
-
-
-  const prediction = json.predictions?.[0] ?? json;
-  let modelText = '';
-
-  if (prediction?.content) modelText = prediction.content;
-  else modelText = JSON.stringify(prediction);
-
-  // Extract JSON object inside modelText
-  const match = String(modelText).match(/\{[\s\S]*\}/);
-  if (!match) {
-    throw new Error(`Model output did not include a JSON object. Output: ${modelText}`);
-  }
-
-  let parsed: any;
-  try {
-    parsed = JSON.parse(match[0]);
-  } catch (e: any) {
-    throw new Error(`Failed to parse JSON from model output: ${String(e)}. Raw: ${match[0]}`);
-  }
-
-  return {
-    title: (parsed.title || '').trim(),
-    description: (parsed.description || '').trim(),
-    tags: Array.isArray(parsed.tags) ? parsed.tags.map((t: any) => String(t).trim()) : [],
-  };
+export async function analyzeMedia(input: AnalyzeMediaInput): Promise<AnalyzeResult> {
+  return analyzeMediaFlow(input);
 }
