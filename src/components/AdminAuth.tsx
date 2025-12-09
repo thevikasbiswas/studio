@@ -69,11 +69,6 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
     <div className="flex items-center justify-center min-h-screen bg-gray-100">
       <div className="w-full max-w-sm p-8 space-y-6 bg-white rounded-lg shadow-md">
         <div className="text-center">
-          <img 
-            src="https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"
-            alt="Pindown Logo" 
-            className="h-14 w-auto object-contain mx-auto mb-4"
-          />
           <h1 className="text-2xl font-bold">Admin Access</h1>
           <p className="text-gray-500">Enter the password to manage content.</p>
         </div>
