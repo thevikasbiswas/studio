@@ -129,7 +129,7 @@ export default function RootLayout({
     <html lang="en">
       <head>
         {/* The title and meta description will be dynamically updated by the useEffect hook */}
-        <title>{settings.title || 'Pindown'}</title>
+        <title>{settings.title || 'Pinxel'}</title>
         <meta name="description" content={settings.description || "A Pinterest-like app."} />
       </head>
       <body className={inter.className}>
@@ -146,3 +146,5 @@ export default function RootLayout({
     </html>
   );
 }
+
+    

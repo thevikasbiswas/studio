@@ -20,8 +20,8 @@ interface LoginModalProps {
 
 const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
   const auth = useAuth();
-  const [siteLogo, setSiteLogo] = useState("https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png");
-  const [siteName, setSiteName] = useState("Pindown");
+  const [siteLogo, setSiteLogo] = useState("https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel");
+  const [siteName, setSiteName] = useState("Pinxel");
   const [siteDescription, setSiteDescription] = useState("Download Free AI Images & Videos, 100% Royalty-Free AI Content for Commercial Use");
 
 
@@ -54,7 +54,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
             className="h-14 w-auto object-contain mb-4"
             onError={(e : any) => {
               e.target.onerror = null; 
-              e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pindown"
+              e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel"
             }}
           />
           <DialogHeader>
@@ -80,3 +80,5 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
 };
 
 export default LoginModal;
+
+    

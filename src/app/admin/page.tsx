@@ -372,12 +372,12 @@ function AdminPageContent() {
               <Link href="/" passHref>
                 <div className="w-32 h-16 flex items-center justify-center cursor-pointer flex-shrink-0">
                   <img 
-                    src={siteSettings.logo || "https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"}
-                    alt={(siteSettings.name || 'Pindown') + " Logo"}
+                    src={siteSettings.logo || "https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel"}
+                    alt={(siteSettings.name || 'Pinxel') + " Logo"}
                     className="h-12 w-auto object-contain"
                     onError={(e : any) => {
                       e.target.onerror = null; 
-                      e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pindown"
+                      e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel"
                     }}
                   />
                 </div>
@@ -513,3 +513,5 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
+
+    

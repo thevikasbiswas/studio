@@ -82,12 +82,12 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
         <div className="text-center">
           <div className="flex justify-center mb-4">
             <img 
-              src={siteSettings.logo || "https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"}
-              alt={(siteSettings.name || 'Pindown') + " Logo"}
+              src={siteSettings.logo || "https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel"}
+              alt={(siteSettings.name || 'Pinxel') + " Logo"}
               className="h-12 w-auto object-contain"
               onError={(e : any) => {
                 e.target.onerror = null; 
-                e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pindown"
+                e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel"
               }}
             />
           </div>
@@ -133,3 +133,5 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
 };
 
 export default AdminAuth;
+
+    
