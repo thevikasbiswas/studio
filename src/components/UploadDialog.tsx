@@ -265,13 +265,20 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
       return;
     }
     setIsUploading(true);
+    
+    // This should be the first step, to ensure we know who is uploading.
+    const uploaderId = sessionStorage.getItem('uploaderId');
+    if (!uploaderId) {
+        toast({
+            variant: "destructive",
+            title: "Upload Failed",
+            description: "Uploader ID not found. Please log in again.",
+        });
+        setIsUploading(false);
+        return;
+    }
 
     try {
-      const uploaderId = sessionStorage.getItem('uploaderId');
-      if (!uploaderId) {
-        throw new Error("Uploader ID not found. Please log in again.");
-      }
-
       const base64Preview = await fileToDataUri(file);
       const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
       const baseSlug = slugify(title);
@@ -471,3 +478,5 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 };
 
 export default UploadDialog;
+
+    
