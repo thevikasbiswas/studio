@@ -35,8 +35,8 @@ const StatCard = ({ icon, label, value, children = null }) => (
     <div className="bg-gray-50 p-4 rounded-xl flex flex-col justify-between border border-gray-200">
         <div>
             <div className="flex items-center gap-3 mb-2">
-                <div className="text-red-600">{icon}</div>
-                <span className="text-sm font-medium text-gray-600 whitespace-nowrap">{label}</span>
+                <div className="text-red-600 flex-shrink-0">{icon}</div>
+                <span className="text-sm font-medium text-gray-600">{label}</span>
             </div>
             <span className="font-bold text-3xl pl-1">{formatNumber(value)}</span>
         </div>
