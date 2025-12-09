@@ -51,6 +51,19 @@ export async function POST(req: Request) {
     return NextResponse.json(result);
   } catch (err: any) {
     console.error('[api/analyze] error:', err);
-    return NextResponse.json({ error: err.message || String(err) }, { status: 500 });
+    // Attempt to parse the nested error message from Vertex
+    let friendlyMessage = err.message || String(err);
+    try {
+      const match = friendlyMessage.match(/\{.*\}/);
+      if (match) {
+        const errorJson = JSON.parse(match[0]);
+        if (errorJson.error?.message) {
+            friendlyMessage = `Vertex API error: ${errorJson.error.code} ${errorJson.error.status}. Please ensure the Vertex AI API is enabled in your Google Cloud project.`;
+        }
+      }
+    } catch {
+      // Parsing failed, use the original message
+    }
+    return NextResponse.json({ error: friendlyMessage }, { status: 500 });
   }
 }
