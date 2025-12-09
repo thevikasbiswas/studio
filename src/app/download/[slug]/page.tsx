@@ -261,25 +261,9 @@ export default function PinPage() {
     );
   }
   
-  const renderLoadingScreen = () => {
-    const customAnimation = siteSettings.loadingAnimation;
-    if (customAnimation) {
-      return (
-        <img
-          src={customAnimation}
-          alt="Loading..."
-          className="h-24 w-24 object-contain"
-        />
-      );
-    }
-    // Return null if no custom animation is set, so the screen will be blank
-    return null;
-  };
-  
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-         {renderLoadingScreen()}
       </div>
     );
   }
@@ -336,7 +320,7 @@ export default function PinPage() {
         <header className="sticky top-0 z-40 bg-white p-4 w-full border-b">
           <div className="flex items-center gap-4 w-full max-w-7xl mx-auto">
             <Link href="/" passHref>
-              <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
+              <div className="w-32 h-16 flex items-center justify-center cursor-pointer flex-shrink-0">
                 <img 
                   src={siteSettings.logo || "https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"}
                   alt={(siteSettings.name || 'Pindown') + " Logo"}
