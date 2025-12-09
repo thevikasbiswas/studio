@@ -3,7 +3,7 @@
 
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Upload } from 'lucide-react';
+import { Upload, Sparkles } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,6 +34,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
   const [description, setDescription] = useState('');
   const [tags, setTags] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   const [uploadStats, setUploadStats] = useState({ total: 0, images: 0, videos: 0 });
 
   // State for tag suggestions
@@ -54,6 +55,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     setTags('');
     setIsUploading(false);
     setTagSuggestions([]);
+    setIsGenerating(false);
   }, []);
 
   useEffect(() => {
@@ -120,24 +122,23 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 
     const selectedFile = acceptedFiles[0];
     if (!selectedFile) return;
+    
+    setFile(selectedFile);
 
-    if (preview) {
+    const objectUrl = URL.createObjectURL(selectedFile);
+    if (preview && preview.startsWith('blob:')) {
       URL.revokeObjectURL(preview);
     }
-    
-    fileToDataUri(selectedFile).then(dataUri => {
-        setPreview(dataUri);
-    });
-    setFile(selectedFile);
+    setPreview(objectUrl);
   }, [preview, isEditMode]);
   
   useEffect(() => {
     return () => {
-      if (preview && !isEditMode && preview.startsWith('blob:')) {
+      if (preview && preview.startsWith('blob:')) {
         URL.revokeObjectURL(preview);
       }
     };
-  }, [preview, isEditMode]);
+  }, [preview]);
 
   useEffect(() => {
     if (!isOpen || isEditMode) return;
@@ -210,6 +211,15 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     }
     return finalSlug;
   };
+  
+  const handleGenerateMetadata = async () => {
+    // This functionality is removed
+    toast({
+      variant: "destructive",
+      title: "Feature Not Available",
+      description: "AI metadata generation is currently unavailable.",
+    });
+  };
 
   const handleUpdate = async () => {
     setIsUploading(true);
@@ -258,7 +268,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
   }
 
   const handleCreate = async () => {
-    // This should be the first step, to ensure we know who is uploading.
     const uploaderId = sessionStorage.getItem('uploaderId');
     if (!uploaderId) {
         toast({
@@ -283,9 +292,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     try {
       if (!file) throw new Error("File not selected.");
 
-      if (!preview || !preview.startsWith('data:')) {
-          throw new Error("File preview is not a data URI.");
-      }
+      const imageUrl = await fileToDataUri(file);
 
       const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
       const baseSlug = slugify(title);
@@ -298,7 +305,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
           slug: finalSlug,
           description,
           tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
-          imageUrl: preview,
+          imageUrl: imageUrl,
           mediaType: file.type.startsWith('video/') ? 'video' : 'image',
           viewCount: 0,
       };
@@ -475,7 +482,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                     type="submit" 
                     form="upload-dialog-form"
                     className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-full"
-                    disabled={isUploading || (!file && !isEditMode)}
+                    disabled={isUploading || isGenerating || (!file && !isEditMode)}
                 >
                     {isUploading ? (isEditMode ? 'Saving...' : 'Publishing...') : (isEditMode ? 'Save Changes' : 'Publish')}
                 </Button>
