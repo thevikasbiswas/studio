@@ -21,23 +21,25 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
   const { toast } = useToast();
 
   useEffect(() => {
+    // Check session storage on component mount
+    if (sessionStorage.getItem('isAdminAuthenticated') === 'true') {
+      onAuthenticated();
+    }
+    
     // Correctly load settings from localStorage only on the client-side
+    // This ensures that the component has the settings before rendering the logo
     const getSiteSettings = () => {
       if (typeof window !== 'undefined') {
         try {
           return JSON.parse(localStorage.getItem('siteSettings') || '{}');
         } catch (e) {
           console.error("Failed to parse site settings", e);
+          return {};
         }
       }
       return {};
     };
     setSiteSettings(getSiteSettings());
-    
-    // Check session storage on component mount
-    if (sessionStorage.getItem('isAdminAuthenticated') === 'true') {
-      onAuthenticated();
-    }
 
   }, [onAuthenticated]);
 
