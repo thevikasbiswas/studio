@@ -121,7 +121,15 @@ export default function RootLayout({
       <body className={inter.className}>
         {isAppLoading && (
           <div className="fixed inset-0 bg-background z-[200] flex items-center justify-center transition-opacity duration-500 animate-out fade-out">
-            <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-primary"></div>
+            <img 
+              src={settings.logo || "https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"}
+              alt="Loading..."
+              className="h-20 w-auto animate-pulse-slow"
+              onError={(e : any) => {
+                e.target.onerror = null; 
+                e.target.src="https://placehold.co/100x48/F87171/FFFFFF?text=Pindown"
+              }}
+            />
           </div>
         )}
         <FirebaseClientProvider>
