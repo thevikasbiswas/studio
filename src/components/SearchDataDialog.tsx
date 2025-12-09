@@ -25,6 +25,7 @@ interface SearchDataDialogProps {
 
 const getTodayInIST = () => {
     const now = new Date();
+    // In a real IST scenario, we'd use a robust date library. For this component, this is sufficient.
     const offset = 5.5 * 60 * 60 * 1000;
     const istDate = new Date(now.getTime() + offset);
     return istDate.toISOString().split('T')[0]; // YYYY-MM-DD format
@@ -72,6 +73,8 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
         for (let i = 0; i < 7; i++) {
             const d = new Date();
             d.setUTCHours(0,0,0,0);
+            const todayOffset = getTodayInIST() === d.toISOString().split('T')[0] ? 0 : 5.5 * 60 * 60 * 1000;
+            d.setTime(d.getTime() + todayOffset)
             d.setUTCDate(d.getUTCDate() - i);
             const { day, month, isToday } = formatDate(d);
             dates.push({ date: d.toISOString().split('T')[0], day, month, isToday });
@@ -151,13 +154,26 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-6xl grid-rows-[auto,1fr,auto] p-0 max-h-[90vh]">
+      <DialogContent className="sm:max-w-6xl grid-rows-[auto,1fr,auto] p-0 max-h-[90vh] relative">
         <DialogHeader className="p-6 pb-4">
           <DialogTitle className="text-2xl font-bold">Search Data</DialogTitle>
           <DialogDescription>
-            See what users are searching for on your site. Data resets daily at 12:00 AM IST.
+            See what users are searching for on your site. Data resets daily.
           </DialogDescription>
         </DialogHeader>
+        
+        <Button 
+          onClick={() => setSelectedDate(getTodayInIST())} 
+          className="absolute top-6 right-6" 
+          variant={selectedDate === getTodayInIST() ? "default" : "secondary"}
+          size="sm"
+        >
+          <span className="relative flex h-2 w-2 mr-2">
+            <span className={cn("animate-ping absolute inline-flex h-full w-full rounded-full opacity-75", selectedDate === getTodayInIST() ? 'bg-sky-400' : 'bg-gray-400')}></span>
+            <span className={cn("relative inline-flex rounded-full h-2 w-2", selectedDate === getTodayInIST() ? 'bg-sky-500' : 'bg-gray-500')}></span>
+          </span>
+          Live
+        </Button>
 
         <ScrollArea className="h-full">
             <div className="px-6 pb-6 space-y-6">
@@ -220,3 +236,5 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
 };
 
 export default SearchDataDialog;
+
+    
