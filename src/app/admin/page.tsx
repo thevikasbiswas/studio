@@ -21,7 +21,8 @@ import {
   X,
   Filter as FilterIcon,
   Settings,
-  Sparkles
+  Sparkles,
+  FileSearch,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -38,6 +39,9 @@ import AdminAuth from '@/components/AdminAuth';
 import ManagerDialog from '@/components/ManagerDialog';
 import SiteSettingsDialog from '@/components/SiteSettingsDialog';
 import QuickViewDialog from '@/components/QuickViewDialog';
+import SearchDataDialog from '@/components/SearchDataDialog';
+import { saveSearchQuery } from '@/lib/search-history';
+
 
 const getInitialPins = () => {
     if (typeof window !== 'undefined') {
@@ -74,6 +78,7 @@ function AdminPageContent() {
   const [isManagerModalOpen, setManagerModalOpen] = useState(false);
   const [isSettingsModalOpen, setSettingsModalOpen] = useState(false);
   const [isOverviewModalOpen, setOverviewModalOpen] = useState(false);
+  const [isSearchDataModalOpen, setSearchDataModalOpen] = useState(false);
   const [pinToEdit, setPinToEdit] = useState(null);
 
   const [allPins, setAllPins] = useState<any[]>([]);
@@ -222,6 +227,9 @@ function AdminPageContent() {
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmedQuery = searchQuery.trim();
+    if (trimmedQuery) {
+        saveSearchQuery(trimmedQuery);
+    }
     setSubmittedQuery(trimmedQuery);
     if (trimmedQuery !== '' && isFilterView) {
         setIsFilterView(false);
@@ -264,6 +272,7 @@ function AdminPageContent() {
   const handleSuggestionClick = (suggestion: string) => {
     setSearchQuery(suggestion);
     setSubmittedQuery(suggestion);
+    saveSearchQuery(suggestion);
     setShowSuggestions(false);
     router.push(`/admin?q=${encodeURIComponent(suggestion)}`, { scroll: false });
   };
@@ -296,6 +305,10 @@ function AdminPageContent() {
           <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)}>
             <BarChart className="mr-2 h-4 w-4" />
             <span>Overview</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)}>
+              <FileSearch className="mr-2 h-4 w-4" />
+              <span>Search Data</span>
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={toggleFilterView}>
             <FilterIcon className="mr-2 h-4 w-4" />
@@ -353,6 +366,10 @@ function AdminPageContent() {
       <QuickViewDialog
         isOpen={isOverviewModalOpen}
         onOpenChange={setOverviewModalOpen}
+      />
+      <SearchDataDialog
+        isOpen={isSearchDataModalOpen}
+        onOpenChange={setSearchDataModalOpen}
       />
       <div className="flex h-screen w-full bg-white font-sans text-gray-900 overflow-hidden">
         <main 
@@ -504,11 +521,3 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
-
-    
-
-    
-
-    
-
-    

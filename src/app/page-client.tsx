@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { useUser } from '@/firebase';
 import LoginModal from '@/components/LoginModal';
 import { slugify } from '@/lib/utils';
+import { saveSearchQuery } from '@/lib/search-history';
 
 
 // Define the structure of a Pin
@@ -142,9 +143,13 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmittedQuery(searchQuery.trim());
+    const trimmedQuery = searchQuery.trim();
+    if (trimmedQuery) {
+        saveSearchQuery(trimmedQuery);
+    }
+    setSubmittedQuery(trimmedQuery);
     setShowSuggestions(false);
-    router.push(`/?q=${encodeURIComponent(searchQuery.trim())}`, { scroll: false });
+    router.push(`/?q=${encodeURIComponent(trimmedQuery)}`, { scroll: false });
   }
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -167,6 +172,7 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
   const handleSuggestionClick = (suggestion: string) => {
     setSearchQuery(suggestion);
     setSubmittedQuery(suggestion);
+    saveSearchQuery(suggestion);
     setShowSuggestions(false);
     router.push(`/?q=${encodeURIComponent(suggestion)}`, { scroll: false });
   };
@@ -316,7 +322,3 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
     </>
   );
 }
-
-
-
-    
