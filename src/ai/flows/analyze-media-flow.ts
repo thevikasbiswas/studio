@@ -120,7 +120,7 @@ Analyze subject, scene, style, mood, and likely use case.
   try {
     parsed = JSON.parse(match[0]);
   } catch (e: any) {
-    throw new Error(`Failed parsing JSON from model output: ${String(e)}. Raw: ${match[0]}`);
+    throw new Error(`Failed to parse JSON from model output: ${String(e)}. Raw: ${match[0]}`);
   }
 
   return {
