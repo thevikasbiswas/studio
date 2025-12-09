@@ -274,7 +274,7 @@ function AdminPageContent() {
     if (settings.logo) {
       setSiteLogo(settings.logo);
     }
-    // The layout will handle updating title/favicon
+    // The layout will handle updating title/favicon/animation
   };
 
 
@@ -508,3 +508,5 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
+
+    

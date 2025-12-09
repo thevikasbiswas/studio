@@ -18,6 +18,7 @@ interface SiteSettings {
   description?: string;
   favicon?: string;
   logo?: string;
+  loadingAnimation?: string;
 }
 
 export default function RootLayout({
@@ -111,6 +112,21 @@ export default function RootLayout({
     }
   }, []);
 
+  const renderLoadingScreen = () => {
+    if (settings.loadingAnimation) {
+      return (
+        <img
+          src={settings.loadingAnimation}
+          alt="Loading..."
+          className="h-24 w-24 object-contain"
+        />
+      );
+    }
+    return (
+      <div className="h-16 w-16 animate-spin rounded-full border-4 border-solid border-red-600 border-r-transparent" role="status"></div>
+    );
+  };
+
   return (
     <html lang="en">
       <head>
@@ -121,7 +137,7 @@ export default function RootLayout({
       <body className={inter.className}>
         {isAppLoading && (
           <div className="fixed inset-0 bg-background z-[200] flex items-center justify-center transition-opacity duration-500 animate-out fade-out">
-            <div className="h-16 w-16 animate-spin rounded-full border-4 border-solid border-red-600 border-r-transparent" role="status"></div>
+            {renderLoadingScreen()}
           </div>
         )}
         <FirebaseClientProvider>
@@ -132,3 +148,5 @@ export default function RootLayout({
     </html>
   );
 }
+
+    

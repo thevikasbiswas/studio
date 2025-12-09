@@ -16,7 +16,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
 import { useDropzone } from 'react-dropzone';
-import { Upload, Image as ImageIcon, Sparkles, Film } from 'lucide-react';
+import { Image as ImageIcon, Film } from 'lucide-react';
 import { Separator } from './ui/separator';
 import { ScrollArea } from './ui/scroll-area';
 
@@ -36,6 +36,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
   const [metaDescription, setMetaDescription] = useState('');
   const [logo, setLogo] = useState<string | null>(null);
   const [favicon, setFavicon] = useState<string | null>(null);
+  const [loadingAnimation, setLoadingAnimation] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -47,6 +48,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
         setMetaDescription(savedSettings.description || '');
         setLogo(savedSettings.logo || null);
         setFavicon(savedSettings.favicon || null);
+        setLoadingAnimation(savedSettings.loadingAnimation || null);
       } catch (error) {
         console.error("Failed to load site settings:", error);
       }
@@ -79,6 +81,12 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
     multiple: false,
   });
 
+  const { getRootProps: getAnimationRootProps, getInputProps: getAnimationInputProps } = useDropzone({
+    onDrop: (files) => handleFileDrop(files, setLoadingAnimation),
+    accept: { 'image/gif': ['.gif'], 'image/svg+xml': ['.svg'] },
+    multiple: false,
+  });
+
   const handleSave = () => {
     try {
       const settings = {
@@ -87,6 +95,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
         description: metaDescription,
         logo,
         favicon,
+        loadingAnimation,
       };
       localStorage.setItem('siteSettings', JSON.stringify(settings));
       onSettingsSaved(settings);
@@ -95,7 +104,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
         description: 'Site settings have been updated.',
       });
       onOpenChange(false);
-      // Force a page reload to apply all settings globally, especially favicon
+      // Force a page reload to apply all settings globally
       window.location.reload();
     } catch (error) {
       console.error("Failed to save settings:", error);
@@ -122,7 +131,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
               <div className="space-y-6">
                   <div>
                       <h3 className="text-lg font-semibold text-gray-800">Branding</h3>
-                      <p className="text-sm text-gray-500">Update your site's logo and favicon.</p>
+                      <p className="text-sm text-gray-500">Update your site's logo, favicon, and loading animation.</p>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-8 items-start">
                       {/* Logo Upload */}
@@ -165,6 +174,25 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
                                   <p className="font-semibold">Drop a file or click.</p>
                                   <p>Recommended: a 32x32 .ico, .png, or .svg file.</p>
                               </div>
+                          </div>
+                      </div>
+
+                       {/* Loading Animation Upload */}
+                       <div className="space-y-2">
+                          <Label htmlFor="loadingAnimation" className="font-medium">Loading Animation</Label>
+                           <div
+                              {...getAnimationRootProps()}
+                              className="mt-1 flex justify-center items-center p-6 border-2 border-gray-300 border-dashed rounded-xl cursor-pointer hover:border-red-400 transition bg-gray-50 aspect-video"
+                            >
+                              <input {...getAnimationInputProps()} />
+                              {loadingAnimation ? (
+                                  <img src={loadingAnimation} alt="Loading animation preview" className="max-h-full object-contain" />
+                              ) : (
+                                  <div className="space-y-1 text-center">
+                                    <Film className="mx-auto h-8 w-8 text-gray-400" />
+                                    <p className="text-sm text-gray-600">Upload a GIF or SVG</p>
+                                  </div>
+                              )}
                           </div>
                       </div>
                   </div>
@@ -223,3 +251,5 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
 };
 
 export default SiteSettingsDialog;
+
+    
