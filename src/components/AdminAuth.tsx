@@ -22,11 +22,11 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
   const { toast } = useToast();
 
   useEffect(() => {
-    // Check session storage on component mount
     if (sessionStorage.getItem('isAdminAuthenticated') === 'true') {
       onAuthenticated();
+      return; // Early exit if already authenticated
     }
-    
+
     // This effect runs only on the client, ensuring localStorage is available.
     try {
       const savedSettings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
@@ -35,9 +35,8 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
       console.error("Failed to parse site settings", e);
       setSiteSettings({}); // Set to an empty object on error
     } finally {
-      setSettingsLoading(false); // Finished loading settings
+      setSettingsLoading(false); // Finished loading settings, regardless of success
     }
-
   }, [onAuthenticated]);
 
   const handleLogin = (e: React.FormEvent) => {
@@ -84,15 +83,11 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
       <div className="w-full max-w-sm p-8 space-y-6 bg-white rounded-lg shadow-md">
         <div className="text-center">
           <div className="flex justify-center mb-4 h-10">
-            {!settingsLoading && (
+            {!settingsLoading && siteSettings?.logo && (
               <img 
-                src={siteSettings?.logo || "https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel"}
-                alt={(siteSettings?.name || 'Pinxel') + " Logo"}
+                src={siteSettings.logo}
+                alt={siteSettings.name || 'Site Logo'}
                 className="h-10 w-auto object-contain"
-                onError={(e : any) => {
-                  e.target.onerror = null; 
-                  e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel"
-                }}
               />
             )}
           </div>
@@ -138,3 +133,5 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
 };
 
 export default AdminAuth;
+
+    

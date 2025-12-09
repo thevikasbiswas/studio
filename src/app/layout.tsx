@@ -26,7 +26,6 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const [settings, setSettings] = useState<SiteSettings>({});
-  const [isAppLoading, setIsAppLoading] = useState(false);
 
   useEffect(() => {
     // This effect runs on the client to apply settings from localStorage
@@ -108,14 +107,10 @@ export default function RootLayout({
     <html lang="en">
       <head>
         {/* The title and meta description will be dynamically updated by the useEffect hook */}
-        <title>{settings.title || 'Pinxel'}</title>
+        <title>{settings.title || ''}</title>
         <meta name="description" content={settings.description || "A Pinterest-like app."} />
       </head>
       <body className={inter.className}>
-        {isAppLoading && (
-          <div className="fixed inset-0 bg-background z-[200] flex items-center justify-center transition-opacity duration-500 animate-out fade-out">
-          </div>
-        )}
         <FirebaseClientProvider>
           {children}
           <Toaster />
@@ -124,3 +119,5 @@ export default function RootLayout({
     </html>
   );
 }
+
+    

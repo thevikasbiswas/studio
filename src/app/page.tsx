@@ -279,15 +279,13 @@ function HomePageContent() {
             <div className="flex items-center gap-4 w-full">
               <Link href="/" passHref>
                 <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
-                  <img 
-                    src={siteSettings.logo || "https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel"}
-                    alt={(siteSettings.name || "Pinxel") + " Logo"}
-                    className="h-12 w-auto object-contain"
-                    onError={(e : any) => {
-                      e.target.onerror = null; 
-                      e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel"
-                    }}
-                  />
+                  {siteSettings.logo && (
+                    <img 
+                      src={siteSettings.logo}
+                      alt={siteSettings.name || 'Site Logo'}
+                      className="h-12 w-auto object-contain"
+                    />
+                  )}
                 </div>
               </Link>
 
@@ -421,7 +419,5 @@ export default function HomePage() {
     </React.Suspense>
   );
 }
-
-    
 
     

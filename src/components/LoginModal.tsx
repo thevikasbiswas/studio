@@ -20,8 +20,8 @@ interface LoginModalProps {
 
 const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
   const auth = useAuth();
-  const [siteLogo, setSiteLogo] = useState("https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel");
-  const [siteName, setSiteName] = useState("Pinxel");
+  const [siteLogo, setSiteLogo] = useState<string | undefined>(undefined);
+  const [siteName, setSiteName] = useState("");
   const [siteDescription, setSiteDescription] = useState("Download Free AI Images & Videos, 100% Royalty-Free AI Content for Commercial Use");
 
 
@@ -48,15 +48,13 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <div className="flex flex-col items-center justify-center pt-6">
-          <img 
-            src={siteLogo}
-            alt={siteName + " Logo"}
-            className="h-14 w-auto object-contain mb-4"
-            onError={(e : any) => {
-              e.target.onerror = null; 
-              e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel"
-            }}
-          />
+          {siteLogo && (
+            <img 
+              src={siteLogo}
+              alt={siteName + " Logo"}
+              className="h-14 w-auto object-contain mb-4"
+            />
+          )}
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold text-center">
               Welcome to {siteName}
