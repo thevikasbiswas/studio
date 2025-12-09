@@ -31,11 +31,11 @@ const formatNumber = (num: number): string => {
 };
 
 
-const StatCard = ({ icon, label, value, children = null }) => (
+const StatCard = ({ icon, label, value, children = null, iconClassName = '' }) => (
     <div className="bg-gray-50 p-4 rounded-xl flex flex-col justify-between border border-gray-200 min-h-[130px]">
         <div>
             <div className="flex items-start gap-3 mb-2">
-                <div className="text-gray-600 flex-shrink-0 pt-0.5">{icon}</div>
+                <div className={`flex-shrink-0 pt-0.5 ${iconClassName}`}>{icon}</div>
                 <div className="flex-grow">
                   <span className="text-sm font-medium text-gray-600">{label}</span>
                 </div>
@@ -46,9 +46,9 @@ const StatCard = ({ icon, label, value, children = null }) => (
     </div>
 );
 
-const BigStatCard = ({ icon, label, value }) => (
+const BigStatCard = ({ icon, label, value, iconContainerClassName = '' }) => (
      <div className="bg-gray-50 p-6 rounded-xl flex flex-col items-start gap-3 border border-gray-200 h-full">
-        <div className="text-gray-600 bg-gray-100 p-3 rounded-full flex-shrink-0">{icon}</div>
+        <div className={`p-3 rounded-full flex-shrink-0 ${iconContainerClassName}`}>{icon}</div>
         <div className="flex flex-col">
             <span className="text-base text-gray-500">{label}</span>
             <span className="font-bold text-4xl">{formatNumber(value)}</span>
@@ -137,8 +137,18 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
             <div className="space-y-6 px-6 pb-6">
                 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <BigStatCard icon={<UploadCloud size={32} />} label="Total Uploads" value={stats.totalUploads} />
-                    <BigStatCard icon={<Eye size={32} />} label="Total Views" value={stats.totalViews} />
+                    <BigStatCard 
+                        icon={<UploadCloud size={32} className="text-blue-500"/>} 
+                        label="Total Uploads" 
+                        value={stats.totalUploads}
+                        iconContainerClassName="bg-blue-100"
+                    />
+                    <BigStatCard 
+                        icon={<Eye size={32} className="text-green-500" />} 
+                        label="Total Views" 
+                        value={stats.totalViews}
+                        iconContainerClassName="bg-green-100"
+                    />
                 </div>
                 
                 <Separator />
@@ -146,17 +156,17 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
                 <div>
                   <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Engagement Metrics</h3>
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                      <StatCard icon={<Search size={20} />} label="Total Searches" value={stats.totalSearches} />
-                      <StatCard icon={<Heart size={20} />} label="Total Likes" value={stats.totalLikes} />
-                      <StatCard icon={<Send size={20} />} label="Total Shares" value={stats.totalShares} />
-                      <StatCard icon={<ArrowDownToLine size={20} />} label="Total Downloads" value={stats.totalDownloads}>
+                      <StatCard icon={<Search size={20} />} label="Total Searches" value={stats.totalSearches} iconClassName="text-purple-500" />
+                      <StatCard icon={<Heart size={20} />} label="Total Likes" value={stats.totalLikes} iconClassName="text-red-500" />
+                      <StatCard icon={<Send size={20} />} label="Total Shares" value={stats.totalShares} iconClassName="text-indigo-500" />
+                      <StatCard icon={<ArrowDownToLine size={20} />} label="Total Downloads" value={stats.totalDownloads} iconClassName="text-teal-500">
                         <div className="flex items-center justify-end gap-x-4 text-xs text-gray-500 font-medium">
                             <div className="flex items-center gap-1.5">
-                                <Image size={14} />
+                                <Image size={14} className="text-orange-500" />
                                 <span>{formatNumber(stats.imageDownloads)}</span>
                             </div>
                             <div className="flex items-center gap-1.5">
-                                <Video size={14} />
+                                <Video size={14} className="text-cyan-500" />
                                 <span>{formatNumber(stats.videoDownloads)}</span>
                             </div>
                         </div>
