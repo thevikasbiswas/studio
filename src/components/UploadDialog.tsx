@@ -3,7 +3,7 @@
 
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Upload, Sparkles } from 'lucide-react';
+import { Upload, Bot } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -452,7 +452,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                           disabled={isAnalyzing || (!file && !isEditMode)}
                           className="flex items-center gap-2 text-sm text-red-600 hover:text-red-700 disabled:text-gray-400"
                         >
-                          <Sparkles className={`h-4 w-4 ${isAnalyzing ? 'animate-spin' : ''}`} />
+                          <Bot className={`h-4 w-4 ${isAnalyzing ? 'animate-spin' : ''}`} />
                           <span>{isAnalyzing ? 'Analyzing...' : 'Analyze with AI'}</span>
                         </Button>
                     </div>
