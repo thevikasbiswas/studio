@@ -72,10 +72,14 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     if (isOpen) {
         try {
             const uploaderId = sessionStorage.getItem('uploaderId');
+            const userRole = sessionStorage.getItem('adminRole');
             const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
             
-            const stats = existingPins
-                .filter(pin => pin.uploaderId === uploaderId)
+            const pinsToCount = userRole === 'superadmin' 
+                ? existingPins
+                : existingPins.filter(pin => pin.uploaderId === uploaderId);
+
+            const stats = pinsToCount
                 .reduce((acc, pin) => {
                     acc.total++;
                     if (pin.mediaType === 'image') {
@@ -88,7 +92,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
             
             setUploadStats(stats);
             
-            // Extract all unique tags
+            // Extract all unique tags from all pins for suggestions
             const uniqueTags = new Set<string>();
             existingPins.forEach(pin => {
                 if(pin.tags && Array.isArray(pin.tags)) {
@@ -527,5 +531,3 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 };
 
 export default UploadDialog;
-
-    
