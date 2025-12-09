@@ -443,6 +443,9 @@ function AdminPageContent() {
                 <div className="h-6 w-px bg-gray-300 mx-2"></div>
                 <Button variant={activeFilterType === 'image' ? 'default' : 'secondary'} onClick={() => handleFilterTypeClick('image')} className="rounded-md h-9 px-4 flex items-center gap-2"><Image size={16}/>Image</Button>
                 <Button variant={activeFilterType === 'video' ? 'default' : 'secondary'} onClick={() => handleFilterTypeClick('video')} className="rounded-md h-9 px-4 flex items-center gap-2"><Video size={16}/>Video</Button>
+                <Button variant="ghost" size="icon" onClick={toggleFilterView} className="ml-2">
+                    <X size={20} />
+                </Button>
               </div>
             )}
           </header>
