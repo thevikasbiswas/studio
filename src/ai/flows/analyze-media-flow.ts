@@ -41,7 +41,7 @@ export type AnalyzeMediaOutput = z.infer<typeof AnalyzeMediaOutputSchema>;
  * @returns A promise that resolves to the analysis result.
  */
 export async function analyzeMedia(input: AnalyzeMediaInput): Promise<AnalyzeMediaOutput> {
-  return analyzeMediaFlow(input);
+  return analyzeMediaFlow.run(input);
 }
 
 
