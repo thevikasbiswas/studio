@@ -103,7 +103,7 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold">Overview</DialogTitle>
           <DialogDescription>
