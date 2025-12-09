@@ -265,11 +265,10 @@ function HomePageContent() {
   }
 
   const renderLoadingScreen = () => {
-    const customAnimation = siteSettings.loadingAnimation;
-    if (customAnimation) {
+    if (siteSettings.loadingAnimation) {
       return (
         <img
-          src={customAnimation}
+          src={siteSettings.loadingAnimation}
           alt="Loading..."
           className="h-24 w-24 object-contain"
         />
@@ -378,7 +377,7 @@ function HomePageContent() {
           </header>
 
           <div className="px-4 pt-8 pb-12">
-            {!initialLoading && (
+            {pinsToDisplay.length > 0 &&
               <>
                 <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4">
                   {pinsToDisplay.map((item) => (
@@ -391,25 +390,27 @@ function HomePageContent() {
                     </div>
                   ))}
                 </div>
-                
-                {pinsToDisplay.length === 0 && !searchQuery && (
-                  <div className="py-16 text-center text-gray-500">
-                    <h2 className="text-2xl font-semibold mb-2">No content to display.</h2>
-                    <p>Try adjusting your filters or upload some content.</p>
-                  </div>
-                )}
-
-
-                {searchQuery && pinsToDisplay.length === 0 && !loading && (
-                  <div className="py-8 text-center text-gray-500">
-                      No results found for &quot;{searchQuery}&quot;. Try a different keyword.
-                  </div>
-                )}
-                
               </>
+            }
+            
+            {pinsToDisplay.length === 0 && !loading && (
+              <div className="py-16 text-center text-gray-500">
+                {searchQuery ? (
+                    <>
+                        <h2 className="text-2xl font-semibold mb-2">No results found for &quot;{searchQuery}&quot;.</h2>
+                        <p>Try a different keyword or adjust your filters.</p>
+                    </>
+                ) : (
+                    <>
+                        <h2 className="text-2xl font-semibold mb-2">No content to display.</h2>
+                        <p>Try adjusting your filters or upload some content.</p>
+                    </>
+                )}
+              </div>
             )}
 
-            {loading && !initialLoading && (
+
+            {loading && (
               <div className="py-8 flex justify-center">
                  {renderLoadingScreen()}
               </div>
@@ -435,7 +436,3 @@ export default function HomePage() {
     </React.Suspense>
   );
 }
-
-    
-
-    

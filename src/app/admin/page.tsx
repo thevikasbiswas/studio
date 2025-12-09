@@ -274,11 +274,10 @@ function AdminPageContent() {
   };
 
   const renderLoadingScreen = () => {
-    const customAnimation = siteSettings.loadingAnimation;
-    if (customAnimation) {
+    if (siteSettings.loadingAnimation) {
       return (
         <img
-          src={customAnimation}
+          src={siteSettings.loadingAnimation}
           alt="Loading..."
           className="h-24 w-24 object-contain"
         />
@@ -472,7 +471,7 @@ function AdminPageContent() {
           </header>
 
           <div className="px-4 pt-8 pb-12">
-            {!initialLoading && (
+            {!initialLoading && pinsToDisplay.length > 0 &&
               <>
                 <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 2xl:columns-6 gap-4">
                   {pinsToDisplay.map((pin) => (
@@ -481,23 +480,23 @@ function AdminPageContent() {
                     </div>
                   ))}
                 </div>
-
-                {pinsToDisplay.length === 0 && (
-                  <div className="py-16 text-center text-gray-500">
-                    {searchQuery && !isFilterView ? (
-                        <>
-                            <h2 className="text-2xl font-semibold mb-2">No results found for &quot;{searchQuery}&quot;.</h2>
-                            <p>Try a different keyword or adjust your filters.</p>
-                        </>
-                    ) : (
-                        <>
-                            <h2 className="text-2xl font-semibold mb-2">No content to display.</h2>
-                            <p>Try adjusting your filters or upload some content.</p>
-                        </>
-                    )}
-                  </div>
-                )}
               </>
+            }
+
+            {!initialLoading && pinsToDisplay.length === 0 && (
+              <div className="py-16 text-center text-gray-500">
+                {searchQuery && !isFilterView ? (
+                    <>
+                        <h2 className="text-2xl font-semibold mb-2">No results found for &quot;{searchQuery}&quot;.</h2>
+                        <p>Try a different keyword or adjust your filters.</p>
+                    </>
+                ) : (
+                    <>
+                        <h2 className="text-2xl font-semibold mb-2">No content to display.</h2>
+                        <p>Try adjusting your filters or upload some content.</p>
+                    </>
+                )}
+              </div>
             )}
           </div>
 
@@ -514,7 +513,3 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
-
-    
-
-    
