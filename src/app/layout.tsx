@@ -18,6 +18,7 @@ interface SiteSettings {
   description?: string;
   favicon?: string;
   logo?: string;
+  loadingAnimation?: string;
 }
 
 export default function RootLayout({
@@ -26,6 +27,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const [settings, setSettings] = useState<SiteSettings>({});
+  const [isAppLoading, setIsAppLoading] = useState(true);
 
   useEffect(() => {
     // This effect runs on the client to apply settings from localStorage
@@ -54,6 +56,13 @@ export default function RootLayout({
         document.head.appendChild(faviconLink);
       }
       faviconLink.setAttribute('href', savedSettings.favicon || '/favicon.ico');
+
+      // Simulate app loading
+      const timer = setTimeout(() => {
+        setIsAppLoading(false);
+      }, 1500); // Adjust time as needed
+
+      return () => clearTimeout(timer);
     }
   }, []);
 
@@ -111,6 +120,15 @@ export default function RootLayout({
         <meta name="description" content={settings.description || "A Pinterest-like app."} />
       </head>
       <body className={inter.className}>
+        {isAppLoading && (
+          <div className="fixed inset-0 bg-background z-[200] flex items-center justify-center transition-opacity duration-500 animate-out fade-out">
+            {settings.loadingAnimation ? (
+              <img src={settings.loadingAnimation} alt="Loading..." className="h-24 w-auto" />
+            ) : (
+              <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-primary"></div>
+            )}
+          </div>
+        )}
         <FirebaseClientProvider>
           {children}
           <Toaster />
