@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -160,15 +161,15 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
           <DialogDescription>
             See what users are searching for on your site. Data resets daily.
           </DialogDescription>
-          <div className="absolute top-6 right-16">
+          <div className="absolute top-8 right-12">
             <Button 
               onClick={() => setSelectedDate(getTodayInIST())} 
               variant={selectedDate === getTodayInIST() ? "default" : "secondary"}
               size="sm"
             >
               <span className="relative flex h-2 w-2 mr-2">
-                <span className={cn("animate-ping absolute inline-flex h-full w-full rounded-full opacity-75", selectedDate === getTodayInIST() ? 'bg-green-400' : 'bg-gray-400')}></span>
-                <span className={cn("relative inline-flex rounded-full h-2 w-2", selectedDate === getTodayInIST() ? 'bg-green-500' : 'bg-gray-500')}></span>
+                <span className={cn("animate-ping absolute inline-flex h-full w-full rounded-full opacity-75", selectedDate === getTodayInIST() ? 'bg-red-400' : 'bg-gray-400')}></span>
+                <span className={cn("relative inline-flex rounded-full h-2 w-2", selectedDate === getTodayInIST() ? 'bg-red-500' : 'bg-gray-500')}></span>
               </span>
               Live
             </Button>
