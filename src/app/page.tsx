@@ -404,9 +404,10 @@ function HomePageContent() {
                 </div>
 
                 {pinsToDisplay.length === 0 && !searchQuery && (
-                   <div className="h-96 flex items-center justify-center">
-                      <LoadingSpinner />
-                   </div>
+                   <div className="py-16 text-center text-gray-500">
+                    <h2 className="text-2xl font-semibold mb-2">No content to display.</h2>
+                    <p>Try adjusting your filters or upload some content.</p>
+                  </div>
                 )}
 
 
