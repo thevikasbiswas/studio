@@ -10,7 +10,6 @@
  */
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { vertexAI } from '@genkit-ai/vertexai';
 
 // Define the Zod schema for the input.
 // The input is an object containing the media as a Base64 encoded data URI.
@@ -59,8 +58,6 @@ const analyzeMediaPrompt = ai.definePrompt({
 
   Media to analyze: {{media url=mediaDataUri}}
   `,
-  // Specify the model directly in the prompt definition for clarity and consistency.
-  model: vertexAI.model('gemma-2b-it'),
 });
 
 // Define the main AI flow.
