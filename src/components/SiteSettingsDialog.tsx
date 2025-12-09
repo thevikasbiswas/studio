@@ -55,38 +55,62 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
 
   const handleFileDrop = (
     acceptedFiles: File[],
+    currentValue: string | null,
     setter: React.Dispatch<React.SetStateAction<string | null>>
   ) => {
     const file = acceptedFiles[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setter(e.target?.result as string);
-      };
-      reader.readAsDataURL(file);
+      if (currentValue && currentValue.startsWith('blob:')) {
+        URL.revokeObjectURL(currentValue);
+      }
+      const newUrl = URL.createObjectURL(file);
+      setter(newUrl);
     }
+  };
+  
+  const fileToDataUri = (blobUrl: string): Promise<string> => {
+    return fetch(blobUrl)
+      .then(res => res.blob())
+      .then(blob => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      }));
   };
 
   const { getRootProps: getLogoRootProps, getInputProps: getLogoInputProps } = useDropzone({
-    onDrop: (files) => handleFileDrop(files, setLogo),
+    onDrop: (files) => handleFileDrop(files, logo, setLogo),
     accept: { 'image/*': ['.png', '.jpg', '.jpeg', '.svg', '.gif'] },
     multiple: false,
   });
 
   const { getRootProps: getFaviconRootProps, getInputProps: getFaviconInputProps } = useDropzone({
-    onDrop: (files) => handleFileDrop(files, setFavicon),
+    onDrop: (files) => handleFileDrop(files, favicon, setFavicon),
     accept: { 'image/x-icon': ['.ico'], 'image/png': ['.png'], 'image/svg+xml': ['.svg'] },
     multiple: false,
   });
 
-  const handleSave = () => {
+  const handleSave = async () => {
     try {
+      let finalLogo = logo;
+      if (logo && logo.startsWith('blob:')) {
+        finalLogo = await fileToDataUri(logo);
+        URL.revokeObjectURL(logo);
+      }
+
+      let finalFavicon = favicon;
+      if (favicon && favicon.startsWith('blob:')) {
+        finalFavicon = await fileToDataUri(favicon);
+        URL.revokeObjectURL(favicon);
+      }
+
       const settings = {
         name: siteName,
         title: siteTitle,
         description: metaDescription,
-        logo,
-        favicon,
+        logo: finalLogo,
+        favicon: finalFavicon,
       };
       localStorage.setItem('siteSettings', JSON.stringify(settings));
       onSettingsSaved(settings);
