@@ -17,7 +17,7 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string}>({});
+  const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string} | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -26,20 +26,14 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
       onAuthenticated();
     }
     
-    // Correctly load settings from localStorage only on the client-side
-    // This ensures that the component has the settings before rendering the logo
-    const getSiteSettings = () => {
-      if (typeof window !== 'undefined') {
-        try {
-          return JSON.parse(localStorage.getItem('siteSettings') || '{}');
-        } catch (e) {
-          console.error("Failed to parse site settings", e);
-          return {};
-        }
-      }
-      return {};
-    };
-    setSiteSettings(getSiteSettings());
+    // This effect runs only on the client, ensuring localStorage is available.
+    try {
+      const savedSettings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
+      setSiteSettings(savedSettings);
+    } catch (e) {
+      console.error("Failed to parse site settings", e);
+      setSiteSettings({}); // Set to an empty object on error
+    }
 
   }, [onAuthenticated]);
 
@@ -86,16 +80,18 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
     <div className="flex items-center justify-center min-h-screen bg-gray-100">
       <div className="w-full max-w-sm p-8 space-y-6 bg-white rounded-lg shadow-md">
         <div className="text-center">
-          <div className="flex justify-center mb-4">
-            <img 
-              src={siteSettings.logo || "https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel"}
-              alt={(siteSettings.name || 'Pinxel') + " Logo"}
-              className="h-12 w-auto object-contain"
-              onError={(e : any) => {
-                e.target.onerror = null; 
-                e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel"
-              }}
-            />
+          <div className="flex justify-center mb-4 h-12">
+            {siteSettings && (
+              <img 
+                src={siteSettings.logo || "https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel"}
+                alt={(siteSettings.name || 'Pinxel') + " Logo"}
+                className="h-12 w-auto object-contain"
+                onError={(e : any) => {
+                  e.target.onerror = null; 
+                  e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pinxel"
+                }}
+              />
+            )}
           </div>
           <h1 className="text-2xl font-bold">Admin Access</h1>
           <p className="text-gray-500">Enter the password to manage content.</p>
