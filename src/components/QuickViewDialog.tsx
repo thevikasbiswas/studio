@@ -31,15 +31,26 @@ const formatNumber = (num: number): string => {
 };
 
 
-const StatCard = ({ icon, label, value, isBig = false }) => (
-    <div className={`p-4 rounded-lg flex ${isBig ? 'flex-col items-start' : 'flex-row items-center'} gap-4`}>
-        <div className="text-red-600">{icon}</div>
+const StatCard = ({ icon, label, value }) => (
+    <div className="bg-gray-50 p-4 rounded-lg flex items-center gap-4">
+        <div className="text-red-600 bg-red-100 p-2 rounded-full">{icon}</div>
         <div className="flex flex-col">
             <span className="text-sm text-gray-500">{label}</span>
-            <span className={`font-bold ${isBig ? 'text-3xl' : 'text-xl'}`}>{formatNumber(value)}</span>
+            <span className="font-bold text-2xl">{formatNumber(value)}</span>
         </div>
     </div>
 );
+
+const BigStatCard = ({ icon, label, value }) => (
+     <div className="bg-gray-50 p-6 rounded-xl flex flex-col items-start gap-3">
+        <div className="text-red-600 bg-red-100 p-3 rounded-full">{icon}</div>
+        <div className="flex flex-col">
+            <span className="text-base text-gray-500">{label}</span>
+            <span className="font-bold text-4xl">{formatNumber(value)}</span>
+        </div>
+    </div>
+);
+
 
 const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange }) => {
   const [stats, setStats] = useState({
@@ -93,7 +104,7 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold">Quick View</DialogTitle>
           <DialogDescription>
@@ -102,21 +113,34 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
         </DialogHeader>
         <ScrollArea className="max-h-[70vh] pr-4">
             <div className="space-y-6 py-4">
+                
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <StatCard icon={<UploadCloud size={36} />} label="Total Uploads" value={stats.totalUploads} isBig={true} />
-                    <div className="grid grid-cols-2 gap-4 p-4 rounded-lg">
+                    <BigStatCard icon={<UploadCloud size={32} />} label="Total Uploads" value={stats.totalUploads} />
+                    <BigStatCard icon={<Eye size={32} />} label="Total Views" value={stats.totalViews} />
+                </div>
+                
+                <Separator />
+                
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Engagement Metrics</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <StatCard icon={<Heart size={24} />} label="Total Likes" value={stats.totalLikes} />
+                      <StatCard icon={<Send size={24} />} label="Total Shares" value={stats.totalShares} />
+                      <StatCard icon={<ArrowDownToLine size={24} />} label="Total Downloads" value={stats.totalDownloads} />
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div>
+                   <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Content & Team</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <StatCard icon={<Image size={24} />} label="Images" value={stats.imageUploads} />
                         <StatCard icon={<Video size={24} />} label="Videos" value={stats.videoUploads} />
                         <StatCard icon={<Users size={24} />} label="Managers" value={stats.totalManagers} />
                     </div>
                 </div>
-                <Separator />
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <StatCard icon={<Eye size={28} />} label="Total Views" value={stats.totalViews} />
-                    <StatCard icon={<Heart size={28} />} label="Total Likes" value={stats.totalLikes} />
-                    <StatCard icon={<Send size={28} />} label="Total Shares" value={stats.totalShares} />
-                    <StatCard icon={<ArrowDownToLine size={28} />} label="Total Downloads" value={stats.totalDownloads} />
-                </div>
+
             </div>
         </ScrollArea>
       </DialogContent>
