@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Download, Search, Heart, Send, ArrowDownToLine, Eye } from 'lucide-react';
+import { Download, Search, Heart, Send, ArrowDownToLine, Eye, LogIn } from 'lucide-react';
 import { notFound, useParams, useRouter } from 'next/navigation';
 import { PinCard } from '@/components/PinCard';
 import { useToast } from '@/components/ui/use-toast';
@@ -346,11 +346,11 @@ export default function PinPage() {
         <header className="sticky top-0 z-40 bg-white p-4 w-full border-b">
           <div className="flex items-center gap-4 w-full max-w-7xl mx-auto">
             <Link href="/" passHref>
-              <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
+              <div className="w-40 h-20 flex items-center justify-center cursor-pointer flex-shrink-0">
                 <img 
                   src={siteSettings.logo || "https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"}
                   alt={(siteSettings.name || 'Pindown') + " Logo"}
-                  className="h-12 w-auto object-contain"
+                  className="h-16 w-auto object-contain"
                   onError={(e: any) => {
                     e.target.onerror = null; 
                     e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pindown"

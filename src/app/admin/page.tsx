@@ -369,11 +369,11 @@ function AdminPageContent() {
             
             <div className="flex items-center gap-4 w-full">
               <Link href="/" passHref>
-                <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
+                <div className="w-40 h-20 flex items-center justify-center cursor-pointer flex-shrink-0">
                   <img 
                     src={siteSettings.logo || "https://i.ibb.co/ML1CYgY/Chat-GPT-Image-Dec-6-2025-11-01-50-PM-1.png"}
                     alt="Pindown Logo" 
-                    className="h-12 w-auto object-contain"
+                    className="h-16 w-auto object-contain"
                     onError={(e : any) => {
                       e.target.onerror = null; 
                       e.target.src = "https://placehold.co/100x48/F87171/FFFFFF?text=Pindown"
