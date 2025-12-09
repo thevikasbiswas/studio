@@ -99,7 +99,6 @@ function AdminPageContent() {
   const searchContainerRef = useRef<HTMLDivElement>(null);
   
   const fetchPins = useCallback(() => {
-    setInitialLoading(true);
     const pinsData = getInitialPins();
     setAllPins(pinsData);
 
@@ -120,6 +119,8 @@ function AdminPageContent() {
       setIsAuthenticated(true);
       setUserRole(role);
       fetchPins();
+    } else {
+      setInitialLoading(false);
     }
 
     const settings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
@@ -283,6 +284,7 @@ function AdminPageContent() {
         />
       );
     }
+    // Return null if no custom animation is set, so the screen will be blank
     return null;
   };
 
@@ -471,9 +473,9 @@ function AdminPageContent() {
 
           <div className="px-4 pt-8 pb-12">
             {initialLoading ? (
-               <div className="h-96 flex items-center justify-center">
-                  {renderLoadingScreen()}
-                </div>
+              <div className="h-96 flex items-center justify-center">
+                 {renderLoadingScreen()}
+              </div>
             ) : (
               <>
                 <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 2xl:columns-6 gap-4">
@@ -516,3 +518,5 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
+
+    

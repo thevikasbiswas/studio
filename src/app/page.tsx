@@ -275,6 +275,7 @@ function HomePageContent() {
         />
       );
     }
+    // Return null if no custom animation is set, so the screen will be blank
     return null;
   };
 
@@ -378,9 +379,9 @@ function HomePageContent() {
 
           <div className="px-4 pt-8 pb-12">
             {initialLoading ? (
-               <div className="h-96 flex items-center justify-center">
-                  {renderLoadingScreen()}
-                </div>
+              <div className="h-96 flex items-center justify-center">
+                 {renderLoadingScreen()}
+              </div>
             ) : (
               <>
                 <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4">
@@ -394,13 +395,14 @@ function HomePageContent() {
                     </div>
                   ))}
                 </div>
-
-                {pinsToDisplay.length === 0 && !loading && !searchQuery && (
-                   <div className="py-16 text-center text-gray-500">
+                
+                {pinsToDisplay.length === 0 && !searchQuery && (
+                  <div className="py-16 text-center text-gray-500">
                     <h2 className="text-2xl font-semibold mb-2">No content to display.</h2>
                     <p>Try adjusting your filters or upload some content.</p>
                   </div>
                 )}
+
 
                 {searchQuery && pinsToDisplay.length === 0 && !loading && (
                   <div className="py-8 text-center text-gray-500">
@@ -437,3 +439,5 @@ export default function HomePage() {
     </React.Suspense>
   );
 }
+
+    
