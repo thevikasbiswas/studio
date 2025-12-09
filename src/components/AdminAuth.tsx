@@ -13,33 +13,31 @@ interface AdminAuthProps {
 
 const ADMIN_PASSWORD = 'Vkb@2580456'; // This is the hardcoded password
 
-const getSiteSettings = () => {
-  if (typeof window !== 'undefined') {
-    try {
-      return JSON.parse(localStorage.getItem('siteSettings') || '{}');
-    } catch (e) {
-      console.error("Failed to parse site settings", e);
-    }
-  }
-  return {};
-};
-
 const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  // Initialize state directly from localStorage to prevent flash of default content
-  const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string}>(() => getSiteSettings());
+  const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string}>({});
   const { toast } = useToast();
 
   useEffect(() => {
+    // Correctly load settings from localStorage only on the client-side
+    const getSiteSettings = () => {
+      if (typeof window !== 'undefined') {
+        try {
+          return JSON.parse(localStorage.getItem('siteSettings') || '{}');
+        } catch (e) {
+          console.error("Failed to parse site settings", e);
+        }
+      }
+      return {};
+    };
+    setSiteSettings(getSiteSettings());
+    
     // Check session storage on component mount
     if (sessionStorage.getItem('isAdminAuthenticated') === 'true') {
       onAuthenticated();
     }
-    
-    // Also, update settings on mount in case they changed in another tab
-    setSiteSettings(getSiteSettings());
 
   }, [onAuthenticated]);
 
