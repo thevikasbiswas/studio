@@ -275,9 +275,7 @@ function HomePageContent() {
         />
       );
     }
-    return (
-      <div className="h-16 w-16 animate-spin rounded-full border-4 border-solid border-red-600 border-r-transparent" role="status"></div>
-    );
+    return null;
   };
 
   return (
@@ -381,7 +379,6 @@ function HomePageContent() {
           <div className="px-4 pt-8 pb-12">
             {initialLoading ? (
                <div className="h-96 flex items-center justify-center">
-                  {/* This loader is intentionally left to show while the first batch of pins is organized */}
                   {renderLoadingScreen()}
                 </div>
             ) : (
@@ -398,15 +395,14 @@ function HomePageContent() {
                   ))}
                 </div>
 
-                {pinsToDisplay.length === 0 && !searchQuery && (
+                {pinsToDisplay.length === 0 && !loading && !searchQuery && (
                    <div className="py-16 text-center text-gray-500">
                     <h2 className="text-2xl font-semibold mb-2">No content to display.</h2>
                     <p>Try adjusting your filters or upload some content.</p>
                   </div>
                 )}
 
-
-                {searchQuery && pinsToDisplay.length === 0 && (
+                {searchQuery && pinsToDisplay.length === 0 && !loading && (
                   <div className="py-8 text-center text-gray-500">
                       No results found for &quot;{searchQuery}&quot;. Try a different keyword.
                   </div>
@@ -417,7 +413,7 @@ function HomePageContent() {
 
             {loading && !initialLoading && (
               <div className="py-8 flex justify-center">
-                <div className="h-8 w-8 animate-spin rounded-full border-4 border-solid border-red-600 border-r-transparent" role="status"></div>
+                 {renderLoadingScreen()}
               </div>
             )}
             

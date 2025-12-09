@@ -122,9 +122,7 @@ export default function RootLayout({
         />
       );
     }
-    return (
-      <div className="h-16 w-16 animate-spin rounded-full border-4 border-solid border-red-600 border-r-transparent" role="status"></div>
-    );
+    return null;
   };
 
   return (
@@ -148,5 +146,3 @@ export default function RootLayout({
     </html>
   );
 }
-
-    
