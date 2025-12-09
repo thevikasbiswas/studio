@@ -136,7 +136,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
         description="Are you sure you want to delete this manager's access? This action cannot be undone."
       />
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-3xl p-0 h-[70vh] max-h-[600px] grid grid-rows-[auto,1fr]">
+        <DialogContent className="sm:max-w-3xl p-0 h-[80vh] max-h-[800px] grid grid-rows-[auto,1fr]">
           <DialogHeader className="p-6 pb-4 border-b">
             <DialogTitle className="text-2xl font-bold">Manage Access</DialogTitle>
             <DialogDescription>
