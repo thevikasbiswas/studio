@@ -241,22 +241,25 @@ function HomePageContent() {
 
   const renderAuthButtons = () => {
     if (isUserLoading) {
-      return <div className="w-24 h-12 flex items-center justify-center"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div></div>
+      return <div className="w-24 h-12 flex items-center justify-center"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div></div>;
     }
 
     if (!user) {
       return (
-        <Button onClick={() => setUploadModalOpen(true)} variant="outline" className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors border-none">
-          Upload
-        </Button>
+          <a href="https://github.com/sponsors/google" target="_blank" rel="noopener noreferrer" className="group">
+            <Button variant="outline" className="bg-white text-black rounded-full px-4 py-3 text-base font-bold hover:bg-gray-100 transition-colors flex items-center gap-2 border-gray-300">
+                <Heart className="w-5 h-5 text-black fill-black group-hover:text-red-500 group-hover:fill-red-500 transition-colors" />
+                <span>Donate</span>
+            </Button>
+          </a>
       );
     }
-
+    
     return (
       <Button onClick={() => setUploadModalOpen(true)} variant="outline" className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors border-none">
         Upload
       </Button>
-    )
+    );
   }
 
   const handleFilterClick = (filter: SortFilter | TypeFilter, group: 'sort' | 'type') => {
@@ -394,6 +397,9 @@ function HomePageContent() {
                     <div className="py-16 text-center text-gray-500">
                         <h2 className="text-2xl font-semibold mb-2">Your gallery is empty.</h2>
                         <p className="mb-4">Upload your first image or video to see it here.</p>
+                         <Button onClick={() => setLoginModalOpen(true)} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
+                            Login to Upload
+                        </Button>
                     </div>
                 )}
               </>
@@ -425,5 +431,3 @@ export default function HomePage() {
     </React.Suspense>
   );
 }
-
-    

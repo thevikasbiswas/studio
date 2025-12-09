@@ -259,7 +259,7 @@ export default function PinPage() {
 
     if (!user) {
       return (
-        <Button onClick={() => setLoginModalOpen(true)} variant="outline" className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors border-none">
+        <Button onClick={() => setLoginModalOpen(true)} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors border-none">
           Login
         </Button>
       );
@@ -457,5 +457,3 @@ export default function PinPage() {
     </>
   );
 }
-
-    
