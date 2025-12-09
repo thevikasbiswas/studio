@@ -360,13 +360,13 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
         title: "Missing Information",
         description: "Please fill in the title, description, and tags before publishing.",
       });
-      return;
+      return; // Stop the submission
     }
 
     if (isEditMode) {
-      handleUpdate();
+      await handleUpdate();
     } else {
-      handleCreate();
+      await handleCreate();
     }
   };
   
@@ -504,5 +504,4 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 
 export default UploadDialog;
 
-    
     
