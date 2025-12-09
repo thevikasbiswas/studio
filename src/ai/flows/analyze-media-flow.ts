@@ -10,7 +10,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { defineFlow, definePrompt } from 'genkit';
 import { geminiProVision } from '@genkit-ai/google-genai';
 
 // Define the input schema for the analysis flow
@@ -33,7 +32,7 @@ export type AnalyzeResult = z.infer<typeof AnalyzeResultSchema>;
 
 
 // Define the prompt that will be sent to the AI model
-const analysisPrompt = definePrompt({
+const analysisPrompt = ai.definePrompt({
   name: 'mediaAnalysisPrompt',
   model: geminiProVision,
   input: { schema: AnalyzeMediaInputSchema },
@@ -52,7 +51,7 @@ const analysisPrompt = definePrompt({
 });
 
 // Define the main flow for analyzing media
-const analyzeMediaFlow = defineFlow(
+const analyzeMediaFlow = ai.defineFlow(
   {
     name: 'analyzeMediaFlow',
     inputSchema: AnalyzeMediaInputSchema,
