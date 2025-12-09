@@ -5,6 +5,8 @@ import { NextResponse } from 'next/server';
 import { analyzeMedia } from '../../../ai/flows/analyze-media-flow';
 import fetch from 'node-fetch';
 
+console.log('[api/analyze] start handler, GOOGLE_APPLICATION_CREDENTIALS=', !!process.env.GOOGLE_APPLICATION_CREDENTIALS, 'HAS_KEY_VAR=', !!process.env.GOOGLE_SERVICE_ACCOUNT_KEY);
+
 function parseDataUrl(dataUrl: string): { mime: string; buffer: Buffer } {
   const match = dataUrl.match(/^data:(.+);base64,(.+)$/);
   if (!match) throw new Error('Invalid data URI.');
