@@ -194,7 +194,7 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
                         renderItem={(item, index) => (
                             <div key={index} className="flex justify-between items-center text-sm p-2 rounded bg-white">
                                 <span>{item.term}</span>
-                                <span className="font-bold bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-xs">
+                                <span className="font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs">
                                     {item.count}
                                 </span>
                             </div>
