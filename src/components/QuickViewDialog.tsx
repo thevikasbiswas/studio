@@ -31,12 +31,13 @@ const formatNumber = (num: number): string => {
 };
 
 
-const StatCard = ({ icon, label, value }) => (
-    <div className="bg-gray-50 p-4 rounded-lg flex items-center gap-4 border border-gray-200">
+const StatCard = ({ icon, label, value, children = null }) => (
+    <div className="bg-gray-50 p-4 rounded-lg flex items-start gap-4 border border-gray-200">
         <div className="text-red-600 bg-red-100 p-2 rounded-full flex-shrink-0">{icon}</div>
         <div className="flex flex-col">
             <span className="text-sm text-gray-500 whitespace-nowrap">{label}</span>
             <span className="font-bold text-2xl">{formatNumber(value)}</span>
+            {children}
         </div>
     </div>
 );
@@ -55,13 +56,12 @@ const BigStatCard = ({ icon, label, value }) => (
 const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange }) => {
   const [stats, setStats] = useState({
     totalUploads: 0,
-    imageUploads: 0,
-    videoUploads: 0,
     totalViews: 0,
     totalLikes: 0,
     totalShares: 0,
     totalDownloads: 0,
-    totalManagers: 0,
+    imageDownloads: 0,
+    videoDownloads: 0,
     totalSearches: 0,
   });
 
@@ -69,27 +69,31 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
     if (isOpen) {
       try {
         const allPins: any[] = JSON.parse(localStorage.getItem('userPins') || '[]');
-        const managerPasswords: any[] = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
 
         const calculatedStats = allPins.reduce((acc, pin) => {
           acc.totalUploads++;
-          if (pin.mediaType === 'image') acc.imageUploads++;
-          else if (pin.mediaType === 'video') acc.videoUploads++;
-          
           acc.totalViews += pin.viewCount || 0;
           acc.totalLikes += pin.likes || 0;
           acc.totalShares += pin.shares || 0;
-          acc.totalDownloads += pin.downloads || 0;
+
+          const downloads = pin.downloads || 0;
+          acc.totalDownloads += downloads;
+
+          if (pin.mediaType === 'image') {
+            acc.imageDownloads += downloads;
+          } else if (pin.mediaType === 'video') {
+            acc.videoDownloads += downloads;
+          }
 
           return acc;
         }, {
           totalUploads: 0,
-          imageUploads: 0,
-          videoUploads: 0,
           totalViews: 0,
           totalLikes: 0,
           totalShares: 0,
           totalDownloads: 0,
+          imageDownloads: 0,
+          videoDownloads: 0,
         });
 
         let totalSearches = 0;
@@ -107,7 +111,6 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
 
         setStats({
           ...calculatedStats,
-          totalManagers: managerPasswords.length,
           totalSearches,
         });
 
@@ -138,23 +141,18 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
                 
                 <div>
                   <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Engagement Metrics</h3>
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       <StatCard icon={<Search size={24} />} label="Total Searches" value={stats.totalSearches} />
                       <StatCard icon={<Heart size={24} />} label="Total Likes" value={stats.totalLikes} />
                       <StatCard icon={<Send size={24} />} label="Total Shares" value={stats.totalShares} />
-                      <StatCard icon={<ArrowDownToLine size={24} />} label="Total Downloads" value={stats.totalDownloads} />
+                      <StatCard icon={<ArrowDownToLine size={24} />} label="Total Downloads" value={stats.totalDownloads}>
+                        <div className="text-xs text-gray-500 font-medium mt-1">
+                          <span>{formatNumber(stats.imageDownloads)} images</span>
+                          <span className="mx-1">&bull;</span>
+                          <span>{formatNumber(stats.videoDownloads)} videos</span>
+                        </div>
+                      </StatCard>
                   </div>
-                </div>
-
-                <Separator />
-
-                <div>
-                   <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Content & Team</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <StatCard icon={<Image size={24} />} label="Images" value={stats.imageUploads} />
-                        <StatCard icon={<Video size={24} />} label="Videos" value={stats.videoUploads} />
-                        <StatCard icon={<Users size={24} />} label="Managers" value={stats.totalManagers} />
-                    </div>
                 </div>
 
             </div>
