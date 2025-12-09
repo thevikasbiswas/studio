@@ -13,27 +13,33 @@ interface AdminAuthProps {
 
 const ADMIN_PASSWORD = 'Vkb@2580456'; // This is the hardcoded password
 
+const getSiteSettings = () => {
+  if (typeof window !== 'undefined') {
+    try {
+      return JSON.parse(localStorage.getItem('siteSettings') || '{}');
+    } catch (e) {
+      console.error("Failed to parse site settings", e);
+    }
+  }
+  return {};
+};
+
 const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string}>({});
+  // Initialize state directly from localStorage to prevent flash of default content
+  const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string}>(() => getSiteSettings());
   const { toast } = useToast();
 
   useEffect(() => {
     // Check session storage on component mount
     if (sessionStorage.getItem('isAdminAuthenticated') === 'true') {
       onAuthenticated();
-      return; // Skip loading settings if already authenticated and moving away
     }
     
-    // Load site settings for logo
-    try {
-      const settings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
-      setSiteSettings(settings);
-    } catch (e) {
-      console.error("Failed to parse site settings", e);
-    }
+    // Also, update settings on mount in case they changed in another tab
+    setSiteSettings(getSiteSettings());
 
   }, [onAuthenticated]);
 
@@ -133,6 +139,3 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
 };
 
 export default AdminAuth;
-
-    
-    
