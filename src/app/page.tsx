@@ -18,8 +18,6 @@ import LoginModal from '@/components/LoginModal';
 import { Button } from '@/components/ui/button';
 import UploadDialog from '@/components/UploadDialog';
 import { slugify } from '@/lib/utils';
-import AdCard from '@/components/AdCard';
-import VerticalAdCard from '@/components/VerticalAdCard';
 
 const getInitialPins = () => {
     if (typeof window !== 'undefined') {
@@ -38,8 +36,8 @@ const getInitialPins = () => {
     return [];
 }
 
-const INITIAL_LOAD_COUNT = 15;
-const BATCH_SIZE = 10;
+const INITIAL_LOAD_COUNT = 25;
+const BATCH_SIZE = 15;
 
 type SortFilter = 'new' | 'top';
 type TypeFilter = 'image' | 'video';
@@ -52,9 +50,9 @@ function HomePageContent() {
   const [isLoginModalOpen, setLoginModalOpen] = useState(false);
   const [isUploadModalOpen, setUploadModalOpen] = useState(false);
 
-  const [allPins, setAllPins] = useState<(any | {isAd: boolean, isVertical?: boolean})[]>([]);
-  const [pinsToDisplay, setPinsToDisplay] = useState<(any | {isAd: boolean, isVertical?: boolean})[]>([]);
-  const [pinsForInfiniteScroll, setPinsForInfiniteScroll] = useState<(any | {isAd: boolean, isVertical?: boolean})[]>([]);
+  const [allPins, setAllPins] = useState<any[]>([]);
+  const [pinsToDisplay, setPinsToDisplay] = useState<any[]>([]);
+  const [pinsForInfiniteScroll, setPinsForInfiniteScroll] = useState<any[]>([]);
 
   const [initialLoading, setInitialLoading] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -74,22 +72,11 @@ function HomePageContent() {
   const fetchPins = useCallback(() => {
     const pinsData = getInitialPins();
     
-    // Intersperse ads
-    const itemsWithAds = [];
-    for (let i = 0; i < pinsData.length; i++) {
-        itemsWithAds.push(pinsData[i]);
-        if (i === 2) { // Vertical ad after 2nd item
-            itemsWithAds.push({ isAd: true, isVertical: true, id: `ad-ver-${i}` });
-        } else if (i > 2 && (i + 1) % 12 === 0) { // Square ad every 12 items after that
-            itemsWithAds.push({ isAd: true, isVertical: false, id: `ad-sq-${i}` });
-        }
-    }
-
-    setAllPins(itemsWithAds);
-    setPinsForInfiniteScroll(itemsWithAds);
-    setPinsToDisplay(itemsWithAds.slice(0, INITIAL_LOAD_COUNT));
+    setAllPins(pinsData);
+    setPinsForInfiniteScroll(pinsData);
+    setPinsToDisplay(pinsData.slice(0, INITIAL_LOAD_COUNT));
     pinsLoadedCount.current = INITIAL_LOAD_COUNT;
-    setHasMore(itemsWithAds.length > INITIAL_LOAD_COUNT);
+    setHasMore(pinsData.length > INITIAL_LOAD_COUNT);
 
     const terms = new Set<string>();
     pinsData.forEach(pin => {
@@ -122,20 +109,18 @@ function HomePageContent() {
 
     setLoading(true);
     
-    setTimeout(() => {
-      const start = pinsLoadedCount.current;
-      const end = start + BATCH_SIZE;
-      const newPins = pinsForInfiniteScroll.slice(start, end);
+    const start = pinsLoadedCount.current;
+    const end = start + BATCH_SIZE;
+    const newPins = pinsForInfiniteScroll.slice(start, end);
 
-      if (newPins.length === 0) {
-        setHasMore(false);
-      } else {
-        setPinsToDisplay(prevPins => [...prevPins, ...newPins]);
-        pinsLoadedCount.current = end;
-      }
-      
-      setLoading(false);
-    }, 800);
+    if (newPins.length === 0) {
+      setHasMore(false);
+    } else {
+      setPinsToDisplay(prevPins => [...prevPins, ...newPins]);
+      pinsLoadedCount.current = end;
+    }
+    
+    setLoading(false);
   }, [loading, hasMore, pinsForInfiniteScroll, searchQuery]);
 
   const handleScroll = useCallback((e: React.UIEvent<HTMLElement>) => {
@@ -154,7 +139,7 @@ function HomePageContent() {
     
     const performSearch = () => {
       if (searchQuery.trim() === '') {
-        // Reset to initial infinite scroll state with ads
+        // Reset to initial infinite scroll state
         pinsLoadedCount.current = INITIAL_LOAD_COUNT;
         setPinsForInfiniteScroll(allPins);
         setPinsToDisplay(allPins.slice(0, INITIAL_LOAD_COUNT));
@@ -169,10 +154,8 @@ function HomePageContent() {
         setSuggestions(newSuggestions);
         setShowSuggestions(true);
 
-        // Filter out ads during search
-        const pinsOnly = allPins.filter(item => !item.isAd);
         const lowerCaseQuery = searchQuery.toLowerCase();
-        let filtered = pinsOnly.filter(pin => {
+        let filtered = allPins.filter(pin => {
           const titleMatch = pin.title.toLowerCase().includes(lowerCaseQuery);
           const descriptionMatch = pin.description.toLowerCase().includes(lowerCaseQuery);
           const tagsMatch = pin.tags.some(tag => tag.toLowerCase().includes(lowerCaseQuery));
@@ -363,14 +346,10 @@ function HomePageContent() {
           <div className="px-4 pt-8 pb-12">
             {pinsToDisplay.length > 0 &&
               <>
-                <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4">
-                  {pinsToDisplay.map((item) => (
-                    <div key={item.id} className="mb-4 break-inside-avoid">
-                      {item.isAd ? (
-                        item.isVertical ? <VerticalAdCard /> : <AdCard />
-                      ) : (
-                        <PinCard pin={item} />
-                      )}
+                <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 2xl:columns-6 gap-4">
+                  {pinsToDisplay.map((pin) => (
+                    <div key={pin.id} className="mb-4 break-inside-avoid">
+                      <PinCard pin={pin} />
                     </div>
                   ))}
                 </div>

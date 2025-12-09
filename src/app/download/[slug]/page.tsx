@@ -13,7 +13,6 @@ import LoginModal from '@/components/LoginModal';
 import { Button } from '@/components/ui/button';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import { slugify } from '@/lib/utils';
-import BannerAdCard from '@/components/BannerAdCard';
 
 
 // Define the structure of a Pin
@@ -421,7 +420,6 @@ export default function PinPage() {
             </div>
           </div>
           
-          <BannerAdCard />
 
           {relatedPins.length > 0 && (
             <div className="w-full px-4 pt-8 pb-12">
