@@ -144,14 +144,16 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
                 {/* Calendar View */}
                 <div>
                     <div className="grid grid-cols-7 gap-4">
-                        {last7Days.map(({ date, day, month }) => (
+                        {last7Days.map(({ date, day, month }, index) => (
                         <div 
                             key={date} 
                             onClick={() => setSelectedDate(date)}
                             className={cn(
-                                "rounded-lg shadow-md cursor-pointer transition-all duration-200 transform hover:scale-105",
+                                "rounded-lg shadow-md cursor-pointer transition-all duration-300 transform",
+                                "opacity-0 animate-in fade-in-0 slide-in-from-top-4",
                                 selectedDate === date && "ring-2 ring-offset-2 ring-red-500"
                             )}
+                            style={{ animationDelay: `${index * 50}ms`, animationFillMode: 'forwards' }}
                         >
                             <div className="bg-red-600 text-white text-center py-1 rounded-t-lg">
                                 <span className="text-xs font-bold uppercase tracking-wider">{month}</span>
