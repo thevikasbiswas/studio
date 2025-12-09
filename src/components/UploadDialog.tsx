@@ -356,11 +356,10 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     
     if (!title.trim() || !description.trim() || !tags.trim()) {
       toast({
-        variant: "destructive",
-        title: "Missing Information",
-        description: "Please fill in the title, description, and tags before publishing.",
+        title: "Almost there!",
+        description: "Please fill in the title, description, and tags to continue.",
       });
-      return; // Stop the submission
+      return;
     }
 
     if (isEditMode) {
@@ -503,5 +502,3 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 };
 
 export default UploadDialog;
-
-    
