@@ -9,15 +9,13 @@
  * rollbacks, and other generative AI tasks.
  */
 import { genkit } from 'genkit';
-import { googleAI } from '@genkit-ai/google-genai';
 import { vertexAI } from '@genkit-ai/vertexai';
 
-// Initialize Genkit with the Google AI plugin.
-// This configuration allows the use of Google's Gemini models for generation.
-// The GENAI_API_KEY environment variable must be set for this to work.
+// Initialize Genkit with the Vertex AI plugin.
+// This configuration allows the use of models like Gemma that do not require
+// an external API key.
 export const ai = genkit({
   plugins: [
-    googleAI(), // Enables access to Google's generative AI models (e.g., Gemini).
     vertexAI(), // Enables access to models like Gemma on Vertex AI.
   ],
 });

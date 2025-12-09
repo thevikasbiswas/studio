@@ -59,6 +59,8 @@ const analyzeMediaPrompt = ai.definePrompt({
 
   Media to analyze: {{media url=mediaDataUri}}
   `,
+  // Specify the model directly in the prompt definition for clarity and consistency.
+  model: vertexAI.model('gemma-2b-it'),
 });
 
 // Define the main AI flow.
@@ -70,10 +72,8 @@ const analyzeMediaFlow = ai.defineFlow(
     outputSchema: AnalyzeMediaOutputSchema,
   },
   async (input) => {
-    // Force the flow to use the gemma-2b-it model from Vertex AI.
-    // This model does not require an external API key.
-    const { output } = await ai.prompt(analyzeMediaPrompt)
-      .run(input, { model: vertexAI.model('gemma-2b-it') });
+    
+    const { output } = await analyzeMediaPrompt(input);
 
     if (!output) {
       throw new Error('AI model did not return a valid output.');
