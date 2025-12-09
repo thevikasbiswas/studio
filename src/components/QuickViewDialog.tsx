@@ -32,15 +32,15 @@ const formatNumber = (num: number): string => {
 
 
 const StatCard = ({ icon, label, value, children = null }) => (
-    <div className="bg-gray-50 p-4 rounded-lg flex items-start gap-4 border border-gray-200">
-        <div className="text-red-600 bg-red-100 p-2 rounded-full flex-shrink-0">{icon}</div>
-        <div className="flex flex-col">
-            <span className="text-sm text-gray-500 whitespace-nowrap">{label}</span>
-            <div className="flex items-baseline gap-x-2">
-                <span className="font-bold text-2xl">{formatNumber(value)}</span>
-                {children}
+    <div className="bg-gray-50 p-4 rounded-xl flex flex-col justify-between border border-gray-200">
+        <div>
+            <div className="flex items-center gap-3 mb-2">
+                <div className="text-red-600">{icon}</div>
+                <span className="text-sm font-medium text-gray-600 whitespace-nowrap">{label}</span>
             </div>
+            <span className="font-bold text-3xl pl-1">{formatNumber(value)}</span>
         </div>
+        {children && <div className="pt-2 mt-2 border-t border-gray-200">{children}</div>}
     </div>
 );
 
@@ -143,17 +143,17 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
                 
                 <div>
                   <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Engagement Metrics</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <StatCard icon={<Search size={24} />} label="Total Searches" value={stats.totalSearches} />
-                      <StatCard icon={<Heart size={24} />} label="Total Likes" value={stats.totalLikes} />
-                      <StatCard icon={<Send size={24} />} label="Total Shares" value={stats.totalShares} />
-                      <StatCard icon={<ArrowDownToLine size={24} />} label="Total Downloads" value={stats.totalDownloads}>
-                        <div className="flex items-center gap-x-3 text-xs text-gray-500 font-medium">
-                            <div className="flex items-center gap-1">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                      <StatCard icon={<Search size={20} />} label="Total Searches" value={stats.totalSearches} />
+                      <StatCard icon={<Heart size={20} />} label="Total Likes" value={stats.totalLikes} />
+                      <StatCard icon={<Send size={20} />} label="Total Shares" value={stats.totalShares} />
+                      <StatCard icon={<ArrowDownToLine size={20} />} label="Total Downloads" value={stats.totalDownloads}>
+                        <div className="flex items-center justify-end gap-x-4 text-xs text-gray-500 font-medium">
+                            <div className="flex items-center gap-1.5">
                                 <Image size={14} />
                                 <span>{formatNumber(stats.imageDownloads)}</span>
                             </div>
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-1.5">
                                 <Video size={14} />
                                 <span>{formatNumber(stats.videoDownloads)}</span>
                             </div>
