@@ -118,6 +118,15 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     });
   };
 
+  const fileToArrayBuffer = (file: File): Promise<ArrayBuffer> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as ArrayBuffer);
+      reader.onerror = (error) => reject(error);
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (isEditMode) return;
 
@@ -204,8 +213,19 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     }
     setIsAnalyzing(true);
     try {
-      const dataUri = isEditMode ? pinToEdit.imageUrl : await fileToDataUri(file!);
-      const result = await analyzeMedia({ mediaDataUri: dataUri });
+      let imageBuffer: Buffer;
+      if (isEditMode) {
+        // In edit mode, fetch the image from its URL and convert to buffer
+        const response = await fetch(pinToEdit.imageUrl);
+        const arrayBuffer = await response.arrayBuffer();
+        imageBuffer = Buffer.from(arrayBuffer);
+      } else {
+        // In create mode, use the selected file
+        const arrayBuffer = await fileToArrayBuffer(file!);
+        imageBuffer = Buffer.from(arrayBuffer);
+      }
+      
+      const result = await analyzeMedia(imageBuffer);
 
       setTitle(result.title);
       setDescription(result.description);
@@ -220,7 +240,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
       toast({
         variant: "destructive",
         title: "AI Analysis Failed",
-        description: "Could not analyze the media. Check if your API key is set correctly.",
+        description: (error as Error).message || "Could not analyze the media.",
       });
     } finally {
       setIsAnalyzing(false);
