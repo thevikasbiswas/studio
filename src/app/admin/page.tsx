@@ -296,7 +296,7 @@ function AdminPageContent() {
             <>
               <DropdownMenuItem onSelect={() => setManagerModalOpen(true)}>
                 <Users className="mr-2 h-4 w-4" />
-                <span>Managers</span>
+                <span>Manager</span>
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)}>
                 <Settings className="mr-2 h-4 w-4" />
