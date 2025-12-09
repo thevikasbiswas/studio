@@ -15,6 +15,7 @@ function parseDataUrl(dataUrl: string): { mime: string; buffer: Buffer } {
 }
 
 export async function POST(req: Request) {
+  console.log('[api/analyze] start handler, GOOGLE_APPLICATION_CREDENTIALS=', !!process.env.GOOGLE_APPLICATION_CREDENTIALS, 'HAS_KEY_VAR=', !!process.env.GOOGLE_SERVICE_ACCOUNT_KEY);
   try {
     const contentType = req.headers.get('content-type') || '';
 
