@@ -272,6 +272,16 @@ function HomePageContent() {
   
   const showLoadingSpinner = initialLoading || (!searchQuery && allPins.length === 0);
 
+  const SkeletonLoader = () => (
+      <div className="h-full w-full columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4">
+        {Array.from({ length: 10 }).map((_, i) => (
+          <div key={i} className="mb-4 break-inside-avoid">
+            <div className="animate-pulse bg-gray-200 rounded-2xl" style={{ height: `${Math.floor(Math.random() * (400 - 200 + 1)) + 200}px` }}></div>
+          </div>
+        ))}
+      </div>
+  );
+
   return (
     <>
       <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
@@ -373,7 +383,7 @@ function HomePageContent() {
           <div className="px-4 pt-8 pb-12">
             {showLoadingSpinner ? (
                <div className="h-96 flex items-center justify-center">
-                  <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-red-600"></div>
+                  <SkeletonLoader />
                 </div>
             ) : (
               <>
@@ -424,7 +434,3 @@ export default function HomePage() {
     </React.Suspense>
   );
 }
-
-    
-
-    
