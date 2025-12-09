@@ -1,6 +1,9 @@
 
-import React from 'react';
+'use client';
+
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { 
   Heart,
   Search,
@@ -11,23 +14,159 @@ import {
 } from 'lucide-react';
 import { PinCard } from '@/components/PinCard';
 import { Button } from '@/components/ui/button';
+import { useUser } from '@/firebase';
+import LoginModal from '@/components/LoginModal';
+import { slugify } from '@/lib/utils';
 
-// This is now a Server Component. It cannot use hooks like useState or useEffect.
-// Data fetching and rendering happens on the server.
 
-// NOTE TO THE AI: Since we cannot access localStorage on the server, we cannot fetch pins.
-// The user's entire application is built around localStorage.
-// This component will now render an empty state unless we implement a proper database.
-// For now, it will appear that all content is gone.
-// This is the logical consequence of making the page a server component
-// as requested for speed, given the current localStorage-based architecture.
+// Define the structure of a Pin
+interface Pin {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  tags: string[];
+  imageUrl: string;
+  mediaType: 'image' | 'video';
+  viewCount?: number;
+}
 
-export default function HomePage() {
-  const pinsToDisplay: any[] = []; // No access to localStorage on the server.
-  const siteSettings = { logo: '', name: '' }; // Cannot access localStorage.
-  const searchQuery = '';
-  const user = null; // Cannot determine user on the server without a proper auth session flow.
-  const isUserLoading = false;
+function getAllPins(): Pin[] {
+  if (typeof window !== 'undefined') {
+    try {
+      return JSON.parse(localStorage.getItem('userPins') || '[]').map(pin => ({
+        ...pin,
+        slug: pin.slug || slugify(pin.title),
+        viewCount: pin.viewCount || 0,
+      }));
+    } catch (error) {
+      console.error("Failed to parse user pins from localStorage", error);
+    }
+  }
+  return [];
+}
+
+type SearchSortFilter = 'new' | 'top';
+type SearchTypeFilter = 'image' | 'video';
+
+function HomePageContent() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const initialQuery = searchParams.get('q') || '';
+
+  const [allPins, setAllPins] = useState<Pin[]>([]);
+  const [pinsToDisplay, setPinsToDisplay] = useState<Pin[]>([]);
+  const [initialLoading, setInitialLoading] = useState(true);
+
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
+  const [activeFilters, setActiveFilters] = useState<{ sort: SearchSortFilter | null, type: SearchTypeFilter | null }>({ sort: null, type: null });
+
+  const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string}>({});
+
+  const { user, isUserLoading } = useUser();
+  const [isLoginModalOpen, setLoginModalOpen] = useState(false);
+
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [searchableTerms, setSearchableTerms] = useState<string[]>([]);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const pinsData = getAllPins();
+    setAllPins(pinsData);
+
+    const terms = new Set<string>();
+    pinsData.forEach(pin => {
+      terms.add(pin.title.toLowerCase());
+      pin.tags.forEach(tag => terms.add(tag.toLowerCase()));
+    });
+    setSearchableTerms(Array.from(terms));
+
+    const savedSettings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
+    setSiteSettings(savedSettings);
+
+    setInitialLoading(false);
+
+     const handleClickOutside = (event: MouseEvent) => {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    if (initialLoading) return;
+
+    let processedPins = [...allPins];
+
+    if (searchQuery.trim()) {
+      const lowerCaseQuery = searchQuery.toLowerCase();
+      processedPins = processedPins.filter(pin => {
+        const titleMatch = pin.title.toLowerCase().includes(lowerCaseQuery);
+        const descriptionMatch = pin.description.toLowerCase().includes(lowerCaseQuery);
+        const tagsMatch = pin.tags.some(tag => tag.toLowerCase().includes(lowerCaseQuery));
+        return titleMatch || descriptionMatch || tagsMatch;
+      });
+    }
+
+    if (activeFilters.type) {
+      processedPins = processedPins.filter(p => p.mediaType === activeFilters.type);
+    }
+
+    if (activeFilters.sort) {
+      switch(activeFilters.sort) {
+        case 'new':
+          processedPins.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
+          break;
+        case 'top':
+          processedPins.sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
+          break;
+      }
+    } else {
+        // Default sort (newest first) if no sort is active
+        processedPins.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
+    }
+
+    setPinsToDisplay(processedPins);
+
+  }, [searchQuery, allPins, initialLoading, activeFilters]);
+
+  const handleFilterClick = (filter: SearchSortFilter | SearchTypeFilter, group: 'sort' | 'type') => {
+    setActiveFilters(prev => {
+        const currentFilterValue = prev[group];
+        const newFilterValue = currentFilterValue === filter ? null : filter;
+        return { ...prev, [group]: newFilterValue };
+    });
+  }
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setShowSuggestions(false);
+    router.push(`/?q=${encodeURIComponent(searchQuery.trim())}`, { scroll: false });
+  }
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newQuery = e.target.value;
+    setSearchQuery(newQuery);
+
+    if (newQuery.trim()) {
+      const newSuggestions = searchableTerms
+        .filter(term => term.includes(newQuery.toLowerCase()))
+        .slice(0, 5); // Limit suggestions
+      setSuggestions(newSuggestions);
+      setShowSuggestions(newSuggestions.length > 0);
+    } else {
+      setShowSuggestions(false);
+    }
+  }
+
+  const handleSuggestionClick = (suggestion: string) => {
+    setSearchQuery(suggestion);
+    setShowSuggestions(false);
+    router.push(`/?q=${encodeURIComponent(suggestion)}`, { scroll: false });
+  };
 
   const renderAuthButtons = () => {
     if (isUserLoading) {
@@ -46,87 +185,140 @@ export default function HomePage() {
     }
     
     return (
-      <Button className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors border-none">
+      <Button onClick={() => router.push('/admin')} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors border-none">
         Upload
       </Button>
     );
   }
 
   return (
-    <div className="flex h-screen w-full bg-white font-sans text-gray-900 overflow-hidden">
-      <main className="flex-1 h-full overflow-y-auto">
-        <header className="sticky top-0 z-40 bg-white p-4 border-b">
-          <div className="flex items-center gap-4 w-full">
-            <Link href="/" passHref>
-              <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
-                {siteSettings.logo && (
-                  <img 
-                    src={siteSettings.logo}
-                    alt={siteSettings.name || 'Site Logo'}
-                    className="h-12 w-auto object-contain"
+    <>
+      <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
+      <div className="flex h-screen w-full bg-white font-sans text-gray-900 overflow-hidden">
+        <main className="flex-1 h-full overflow-y-auto">
+          <header className="sticky top-0 z-40 bg-white p-4 border-b">
+            <div className="flex items-center gap-4 w-full">
+              <Link href="/" passHref>
+                <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
+                  {siteSettings.logo && (
+                    <img 
+                      src={siteSettings.logo}
+                      alt={siteSettings.name || 'Site Logo'}
+                      className="h-12 w-auto object-contain"
+                    />
+                  )}
+                </div>
+              </Link>
+
+              <form onSubmit={handleSearchSubmit} className="flex-1" ref={searchContainerRef}>
+                <div className="relative flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
+                  <Search className="text-gray-500" size={20} />
+                  <input 
+                    type="text" 
+                    placeholder="Search" 
+                    className="bg-transparent border-none outline-none w-full text-base placeholder-gray-500 font-normal"
+                    value={searchQuery}
+                    onChange={handleSearchChange}
+                    onFocus={() => setShowSuggestions(suggestions.length > 0 && searchQuery.length > 0)}
                   />
+                </div>
+                {showSuggestions && (
+                  <div className="absolute mt-2 w-full max-w-lg lg:max-w-xl xl:max-w-2xl bg-white rounded-lg shadow-lg border z-50">
+                    <ul>
+                      {suggestions.map((s, index) => (
+                        <li 
+                          key={index} 
+                          className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                          onClick={() => handleSuggestionClick(s)}
+                        >
+                          {s}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </form>
+              
+              <div className="flex items-center gap-4">
+                {renderAuthButtons()}
+              </div>
+            </div>
+            {searchQuery && (
+              <div className="flex items-center justify-center gap-4 mt-4">
+                <Button 
+                    variant={activeFilters.sort === 'new' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('new', 'sort')}
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
+                >
+                    <Sparkles size={16} />
+                    <span>New</span>
+                </Button>
+                <Button 
+                    variant={activeFilters.sort === 'top' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('top', 'sort')}
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
+                >
+                    <TrendingUp size={16} />
+                    <span>Top</span>
+                </Button>
+                <Button 
+                    variant={activeFilters.type === 'image' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('image', 'type')}
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
+                >
+                    <Image size={16} />
+                    <span>Image</span>
+                </Button>
+                <Button 
+                    variant={activeFilters.type === 'video' ? 'default' : 'secondary'} 
+                    onClick={() => handleFilterClick('video', 'type')}
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
+                >
+                    <Video size={16} />
+                    <span>Video</span>
+                </Button>
+              </div>
+            )}
+          </header>
+
+          <div className="px-4 pt-8 pb-12">
+            {!initialLoading && pinsToDisplay.length > 0 ? (
+              <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 2xl:columns-6 gap-4">
+                {pinsToDisplay.map((pin) => (
+                  <div key={pin.id} className="mb-4 break-inside-avoid">
+                    <PinCard pin={pin} />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="py-16 text-center text-gray-500">
+                {!initialLoading && (
+                  searchQuery ? (
+                    <>
+                      <h2 className="text-2xl font-semibold mb-2">No results found for &quot;{searchQuery}&quot;.</h2>
+                      <p>Try a different keyword or adjust your filters.</p>
+                    </>
+                  ) : (
+                    <>
+                      <h2 className="text-2xl font-semibold mb-2">No content to display.</h2>
+                      <p>Upload some content to get started.</p>
+                    </>
+                  )
                 )}
               </div>
-            </Link>
-
-            <form className="flex-1">
-              <div className="relative flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
-                <Search className="text-gray-500" size={20} />
-                <input 
-                  type="text" 
-                  placeholder="Search" 
-                  className="bg-transparent border-none outline-none w-full text-base placeholder-gray-500 font-normal"
-                  defaultValue={searchQuery}
-                  name="q"
-                />
-              </div>
-            </form>
-            
-            <div className="flex items-center gap-4">
-              {/* This will show the donate button as user state is not available on the server */}
-              {renderAuthButtons()}
-            </div>
+            )}
           </div>
-          {searchQuery && (
-            <div className="flex items-center justify-center gap-4 mt-4">
-              {/* Filters are client-side interactions, simplified for server component */}
-              <Button variant={'secondary'} className="rounded-md h-9 px-4 flex items-center gap-2">
-                  <Sparkles size={16} />
-                  <span>New</span>
-              </Button>
-              <Button variant={'secondary'} className="rounded-md h-9 px-4 flex items-center gap-2">
-                  <TrendingUp size={16} />
-                  <span>Top</span>
-              </Button>
-              <Button variant={'secondary'} className="rounded-md h-9 px-4 flex items-center gap-2">
-                  <Image size={16} />
-                  <span>Image</span>
-              </Button>
-              <Button variant={'secondary'} className="rounded-md h-9 px-4 flex items-center gap-2">
-                  <Video size={16} />
-                  <span>Video</span>
-              </Button>
-            </div>
-          )}
-        </header>
+        </main>
+      </div>
+    </>
+  );
+}
 
-        <div className="px-4 pt-8 pb-12">
-          {pinsToDisplay.length > 0 ? (
-            <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 2xl:columns-6 gap-4">
-              {pinsToDisplay.map((pin) => (
-                <div key={pin.id} className="mb-4 break-inside-avoid">
-                  <PinCard pin={pin} />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="py-16 text-center text-gray-500">
-              <h2 className="text-2xl font-semibold mb-2">No content to display.</h2>
-              <p>Upload some content to get started.</p>
-            </div>
-          )}
-        </div>
-      </main>
-    </div>
+
+export default function HomePage() {
+  return (
+    <React.Suspense fallback={<div className="fixed inset-0 bg-background z-[200] flex items-center justify-center"></div>}>
+      <HomePageContent />
+    </React.Suspense>
   );
 }
