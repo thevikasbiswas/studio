@@ -10,7 +10,7 @@ export type AnalyzeResult = {
 };
 
 const LOCATION = process.env.VERTEX_LOCATION || 'us-central1';
-const PROJECT = process.env.GOOGLE_CLOUD_PROJECT || process.env.GCP_PROJECT || 'studio-9226418698-b6678';
+const PROJECT = process.env.GOOGLE_CLOUD_PROJECT || 'studio-9226418698-b6678';
 const MODEL = 'gemma-2b-it';
 
 /**

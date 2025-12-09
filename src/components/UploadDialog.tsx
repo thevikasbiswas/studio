@@ -127,14 +127,15 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
       URL.revokeObjectURL(preview);
     }
     
-    const objectUrl = URL.createObjectURL(selectedFile);
+    fileToDataUri(selectedFile).then(dataUri => {
+        setPreview(dataUri);
+    });
     setFile(selectedFile);
-    setPreview(objectUrl);
   }, [preview, isEditMode]);
   
   useEffect(() => {
     return () => {
-      if (preview && !isEditMode) {
+      if (preview && !isEditMode && preview.startsWith('blob:')) {
         URL.revokeObjectURL(preview);
       }
     };
@@ -193,14 +194,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
   };
 
   const handleAnalyzeMedia = async () => {
-    let imageUrlToAnalyze: string | null = null;
-    if (isEditMode) {
-      imageUrlToAnalyze = pinToEdit.imageUrl;
-    } else if (file) {
-      imageUrlToAnalyze = await fileToDataUri(file);
-    }
-
-    if (!imageUrlToAnalyze) {
+    if (!preview) {
       toast({
         variant: "destructive",
         title: "No Media Selected",
@@ -214,7 +208,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
       const res = await fetch('/api/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageUrl: imageUrlToAnalyze }),
+        body: JSON.stringify({ imageUrl: preview }),
       });
 
       const data = await res.json();
@@ -334,7 +328,10 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     try {
       if (!file) throw new Error("File not selected.");
 
-      const base64Preview = await fileToDataUri(file);
+      if (!preview || !preview.startsWith('data:')) {
+          throw new Error("File preview is not a data URI.");
+      }
+
       const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
       const baseSlug = slugify(title);
       const finalSlug = generateUniqueSlug(baseSlug, existingPins);
@@ -346,7 +343,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
           slug: finalSlug,
           description,
           tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
-          imageUrl: base64Preview,
+          imageUrl: preview,
           mediaType: file.type.startsWith('video/') ? 'video' : 'image',
           viewCount: 0,
       };
