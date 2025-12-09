@@ -98,7 +98,7 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
 
     let textToCopy: string;
     if (type === 'top') {
-      textToCopy = data.map((item: {term: string, count: number}) => `${item.term} (${item.count})`).join('\n');
+      textToCopy = data.map((item: {term: string, count: number}) => item.term).join('\n');
     } else {
       textToCopy = data.map((item: { term: string }) => item.term).join('\n');
     }
@@ -154,81 +154,79 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-6xl grid-rows-[auto,1fr,auto] p-0 max-h-[90vh]">
-        <div className="relative">
-          <DialogHeader className="p-6 pb-4">
-            <DialogTitle className="text-2xl font-bold">Search Data</DialogTitle>
-            <DialogDescription>
-              See what users are searching for on your site. Data resets daily.
-            </DialogDescription>
-          </DialogHeader>
-          
-          <Button 
-            onClick={() => setSelectedDate(getTodayInIST())} 
-            className="absolute top-6 right-6" 
-            variant={selectedDate === getTodayInIST() ? "default" : "secondary"}
-            size="sm"
-          >
-            <span className="relative flex h-2 w-2 mr-2">
-              <span className={cn("animate-ping absolute inline-flex h-full w-full rounded-full opacity-75", selectedDate === getTodayInIST() ? 'bg-green-400' : 'bg-gray-400')}></span>
-              <span className={cn("relative inline-flex rounded-full h-2 w-2", selectedDate === getTodayInIST() ? 'bg-green-500' : 'bg-gray-500')}></span>
-            </span>
-            Live
-          </Button>
+      <DialogContent className="sm:max-w-6xl grid-rows-[auto,1fr] p-0 max-h-[90vh]">
+        <DialogHeader className="p-6 pb-4 relative">
+          <DialogTitle className="text-2xl font-bold">Search Data</DialogTitle>
+          <DialogDescription>
+            See what users are searching for on your site. Data resets daily.
+          </DialogDescription>
+          <div className="absolute top-6 right-16">
+            <Button 
+              onClick={() => setSelectedDate(getTodayInIST())} 
+              variant={selectedDate === getTodayInIST() ? "default" : "secondary"}
+              size="sm"
+            >
+              <span className="relative flex h-2 w-2 mr-2">
+                <span className={cn("animate-ping absolute inline-flex h-full w-full rounded-full opacity-75", selectedDate === getTodayInIST() ? 'bg-green-400' : 'bg-gray-400')}></span>
+                <span className={cn("relative inline-flex rounded-full h-2 w-2", selectedDate === getTodayInIST() ? 'bg-green-500' : 'bg-gray-500')}></span>
+              </span>
+              Live
+            </Button>
+          </div>
+        </DialogHeader>
 
-          <ScrollArea className="h-full">
-              <div className="px-6 pb-6 space-y-6">
-                  <div className="py-2">
-                      <div className="grid grid-cols-7 gap-4">
-                          {last7Days.map(({ date, day, month, isToday }, index) => (
-                          <div 
-                              key={date} 
-                              onClick={() => setSelectedDate(date)}
-                              style={{ animationDelay: `${index * 50}ms` }}
-                              className={cn(
-                                  "rounded-lg shadow-md cursor-pointer transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg animate-in fade-in-0 slide-in-from-top-4 fill-mode-forwards",
-                                  selectedDate === date && "ring-2 ring-offset-2 ring-red-500"
-                              )}
-                          >
-                              <div className={cn(
-                                  "text-white text-center py-1 rounded-t-lg", 
-                                  isToday ? "bg-red-600" : "bg-gray-400"
-                              )}>
-                                  <span className="text-xs font-bold uppercase tracking-wider">{isToday ? "Today" : month}</span>
-                              </div>
-                              <div className="bg-white text-center py-2 rounded-b-lg">
-                                  <span className="text-3xl font-bold text-gray-800">{day}</span>
-                              </div>
-                          </div>
-                          ))}
-                      </div>
-                  </div>
+        <ScrollArea className="h-full">
+            <div className="px-6 pb-6 space-y-6">
+                <div className="py-2">
+                    <div className="grid grid-cols-7 gap-4">
+                        {last7Days.map(({ date, day, month, isToday }, index) => (
+                        <div 
+                            key={date} 
+                            onClick={() => setSelectedDate(date)}
+                            style={{ animationDelay: `${index * 50}ms` }}
+                            className={cn(
+                                "rounded-lg shadow-md cursor-pointer transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg animate-in fade-in-0 slide-in-from-top-4 fill-mode-forwards",
+                                selectedDate === date && "ring-2 ring-offset-2 ring-red-500"
+                            )}
+                        >
+                            <div className={cn(
+                                "text-white text-center py-1 rounded-t-lg", 
+                                isToday ? "bg-red-600" : "bg-gray-400"
+                            )}>
+                                <span className="text-xs font-bold uppercase tracking-wider">{isToday ? "Today" : month}</span>
+                            </div>
+                            <div className="bg-white text-center py-2 rounded-b-lg">
+                                <span className="text-3xl font-bold text-gray-800">{day}</span>
+                            </div>
+                        </div>
+                        ))}
+                    </div>
+                </div>
 
-                  <Separator />
-                  
-                  <div className="grid md:grid-cols-3 gap-8 h-[24rem]">
-                      <SearchList
-                          title="Recent Searches"
-                          items={recentSearches}
-                          copyType="recent"
-                          renderItem={renderItem}
-                      />
-                      <SearchList
-                          title="Top Searches"
-                          items={topSearches}
-                          copyType="top"
-                          renderItem={renderItem}
-                      />
-                      <SearchList
-                          title="Missed Searches"
-                          items={missedSearches}
-                          copyType="missed"
-                          renderItem={renderItem}
-                      />
-                  </div>
-              </div>
-          </ScrollArea>
-        </div>
+                <Separator />
+                
+                <div className="grid md:grid-cols-3 gap-8 h-[24rem]">
+                    <SearchList
+                        title="Recent Searches"
+                        items={recentSearches}
+                        copyType="recent"
+                        renderItem={renderItem}
+                    />
+                    <SearchList
+                        title="Top Searches"
+                        items={topSearches}
+                        copyType="top"
+                        renderItem={renderItem}
+                    />
+                    <SearchList
+                        title="Missed Searches"
+                        items={missedSearches}
+                        copyType="missed"
+                        renderItem={renderItem}
+                    />
+                </div>
+            </div>
+        </ScrollArea>
       </DialogContent>
     </Dialog>
   );
