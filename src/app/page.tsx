@@ -265,10 +265,11 @@ function HomePageContent() {
   }
 
   const renderLoadingScreen = () => {
-    if (siteSettings.loadingAnimation) {
+    const customAnimation = siteSettings.loadingAnimation;
+    if (customAnimation) {
       return (
         <img
-          src={siteSettings.loadingAnimation}
+          src={customAnimation}
           alt="Loading..."
           className="h-24 w-24 object-contain"
         />
@@ -380,6 +381,7 @@ function HomePageContent() {
           <div className="px-4 pt-8 pb-12">
             {initialLoading ? (
                <div className="h-96 flex items-center justify-center">
+                  {/* This loader is intentionally left to show while the first batch of pins is organized */}
                   {renderLoadingScreen()}
                 </div>
             ) : (

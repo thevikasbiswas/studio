@@ -273,10 +273,11 @@ function AdminPageContent() {
   };
 
   const renderLoadingScreen = () => {
-    if (siteSettings.loadingAnimation) {
+    const customAnimation = siteSettings.loadingAnimation;
+    if (customAnimation) {
       return (
         <img
-          src={siteSettings.loadingAnimation}
+          src={customAnimation}
           alt="Loading..."
           className="h-24 w-24 object-contain"
         />
