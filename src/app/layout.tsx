@@ -17,7 +17,6 @@ interface SiteSettings {
   title?: string;
   description?: string;
   favicon?: string;
-  logo?: string;
 }
 
 export default function RootLayout({
@@ -44,7 +43,7 @@ export default function RootLayout({
         metaDesc.setAttribute('name', 'description');
         document.head.appendChild(metaDesc);
       }
-      metaDesc.setAttribute('content', savedSettings.description || 'A Pinterest-like app.');
+      metaDesc.setAttribute('content', savedSettings.description || '');
 
       // Update favicon
       let faviconLink = document.querySelector('link[rel="icon"]');
@@ -108,7 +107,7 @@ export default function RootLayout({
       <head>
         {/* The title and meta description will be dynamically updated by the useEffect hook */}
         <title>{settings.title || ''}</title>
-        <meta name="description" content={settings.description || "A Pinterest-like app."} />
+        <meta name="description" content={settings.description || ""} />
       </head>
       <body className={inter.className}>
         <FirebaseClientProvider>
@@ -119,5 +118,3 @@ export default function RootLayout({
     </html>
   );
 }
-
-    

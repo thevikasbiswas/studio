@@ -22,7 +22,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
   const auth = useAuth();
   const [siteLogo, setSiteLogo] = useState<string | undefined>(undefined);
   const [siteName, setSiteName] = useState("");
-  const [siteDescription, setSiteDescription] = useState("Download Free AI Images & Videos, 100% Royalty-Free AI Content for Commercial Use");
+  const [siteDescription, setSiteDescription] = useState("");
 
 
   useEffect(() => {
@@ -78,5 +78,3 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
 };
 
 export default LoginModal;
-
-    
