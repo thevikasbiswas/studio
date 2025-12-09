@@ -32,11 +32,13 @@ const formatNumber = (num: number): string => {
 
 
 const StatCard = ({ icon, label, value, children = null }) => (
-    <div className="bg-gray-50 p-4 rounded-xl flex flex-col justify-between border border-gray-200">
+    <div className="bg-gray-50 p-4 rounded-xl flex flex-col justify-between border border-gray-200 min-h-[130px]">
         <div>
-            <div className="flex items-center gap-3 mb-2">
-                <div className="text-red-600 flex-shrink-0">{icon}</div>
-                <span className="text-sm font-medium text-gray-600">{label}</span>
+            <div className="flex items-start gap-3 mb-2">
+                <div className="text-red-600 flex-shrink-0 pt-0.5">{icon}</div>
+                <div className="flex-grow">
+                  <span className="text-sm font-medium text-gray-600 ">{label}</span>
+                </div>
             </div>
             <span className="font-bold text-3xl pl-1">{formatNumber(value)}</span>
         </div>
@@ -45,7 +47,7 @@ const StatCard = ({ icon, label, value, children = null }) => (
 );
 
 const BigStatCard = ({ icon, label, value }) => (
-     <div className="bg-gray-50 p-6 rounded-xl flex flex-col items-start gap-3 border border-gray-200">
+     <div className="bg-gray-50 p-6 rounded-xl flex flex-col items-start gap-3 border border-gray-200 h-full">
         <div className="text-red-600 bg-red-100 p-3 rounded-full flex-shrink-0">{icon}</div>
         <div className="flex flex-col">
             <span className="text-base text-gray-500">{label}</span>
@@ -143,7 +145,7 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
                 
                 <div>
                   <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Engagement Metrics</h3>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                       <StatCard icon={<Search size={20} />} label="Total Searches" value={stats.totalSearches} />
                       <StatCard icon={<Heart size={20} />} label="Total Likes" value={stats.totalLikes} />
                       <StatCard icon={<Send size={20} />} label="Total Shares" value={stats.totalShares} />
