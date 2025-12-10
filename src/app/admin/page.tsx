@@ -141,6 +141,7 @@ function AdminPageContent() {
 
       fetchPins();
     } else {
+      setIsAuthenticated(false);
       setInitialLoading(false);
     }
 
@@ -377,11 +378,11 @@ function AdminPageContent() {
            {userName && (
               <>
                 <DropdownMenuItem onSelect={handleProfileClick} className="focus:bg-accent focus:text-accent-foreground cursor-pointer">
-                  <div className="flex items-center gap-1.5">
-                    <UserCircle className="w-8 h-8 text-gray-400" />
+                  <div className="flex items-center gap-0.5">
+                    <UserCircle className="w-[1.6rem] h-[1.6rem] text-gray-400" />
                     <div className="flex flex-col">
-                      <span className="font-semibold text-sm leading-tight text-gray-800 truncate" style={{maxWidth: '8rem'}}>{userName}</span>
-                      <span className="text-xs font-normal text-gray-500">
+                      <span className="font-semibold text-xs leading-tight text-gray-800 truncate" style={{maxWidth: '8rem'}}>{userName}</span>
+                      <span className="text-[0.65rem] font-normal text-gray-500">
                         {userRole === 'superadmin' ? 'Admin' : 'Manager'}
                       </span>
                     </div>
@@ -391,17 +392,17 @@ function AdminPageContent() {
               </>
             )}
             <DropdownMenuGroup>
-                <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)} className="text-base py-2 cursor-pointer">
+                <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)} className="text-sm py-2 cursor-pointer">
                   <BarChart className="mr-2 h-4 w-4" />
                   <span>Overview</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={toggleFilterView} className="text-base py-2 cursor-pointer">
+                <DropdownMenuItem onSelect={toggleFilterView} className="text-sm py-2 cursor-pointer">
                   <FilterIcon className="mr-2 h-4 w-4" />
                   <span>Filter</span>
                 </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)} className="text-base py-2 cursor-pointer">
+            <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)} className="text-sm py-2 cursor-pointer">
                 <FileSearch className="mr-2 h-4 w-4" />
                 <span>Searches</span>
             </DropdownMenuItem>
@@ -409,11 +410,11 @@ function AdminPageContent() {
                 <>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                    <DropdownMenuItem onSelect={() => setManagerModalOpen(true)} className="text-base py-2 cursor-pointer">
+                    <DropdownMenuItem onSelect={() => setManagerModalOpen(true)} className="text-sm py-2 cursor-pointer">
                       <Users className="mr-2 h-4 w-4" />
                       <span>Managers</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)} className="text-base py-2 cursor-pointer">
+                    <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)} className="text-sm py-2 cursor-pointer">
                       <Settings className="mr-2 h-4 w-4" />
                       <span>Settings</span>
                     </DropdownMenuItem>
@@ -423,7 +424,7 @@ function AdminPageContent() {
             <DropdownMenuSeparator />
             <DropdownMenuItem 
               onSelect={handleSignOut} 
-              className="text-base py-2 text-destructive focus:bg-destructive focus:text-destructive-foreground cursor-pointer"
+              className="text-sm py-2 text-destructive focus:bg-destructive focus:text-destructive-foreground cursor-pointer"
             >
                 <LogOut className="mr-2 h-4 w-4" />
                 <span>Sign Out</span>
@@ -432,6 +433,10 @@ function AdminPageContent() {
       </DropdownMenu>
       </>
     );
+  }
+
+  if (initialLoading) {
+    return <div className="fixed inset-0 bg-background z-[200] flex items-center justify-center"></div>;
   }
 
   if (!isAuthenticated) {
@@ -638,3 +643,4 @@ export default function AdminPage() {
     
 
     
+
