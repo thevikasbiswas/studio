@@ -152,13 +152,10 @@ export function DownloadPageHeader({ slug }: { slug: string }){
     if (!user) {
       return (
         <div className="flex items-center gap-2">
-            <a href="https://www.paypal.com" target="_blank" rel="noopener noreferrer" className="group">
-              <Button variant="outline" className="bg-white text-black rounded-full px-4 py-3 text-base font-bold hover:bg-gray-100 transition-colors flex items-center gap-2 border-gray-300">
-                  <Heart className="w-5 h-5 text-black fill-black group-hover:text-primary group-hover:fill-primary transition-colors" />
-                  <span>Donate</span>
-              </Button>
-            </a>
-            <DropdownMenu>
+          <Button onClick={() => setLoginModalOpen(true)} className="bg-primary text-white rounded-full px-6 py-3 text-base font-bold hover:bg-primary/90 transition-colors border-none">
+            Login
+          </Button>
+          <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="rounded-full focus-visible:ring-0 focus-visible:ring-offset-0">
                   <MoreVertical className="h-5 w-5" />
@@ -268,29 +265,24 @@ export function DownloadPageMain({ slug }: { slug: string }) {
   useEffect(() => {
     if (slug && !hasIncrementedView.current) {
         const allPins = getAllPins();
-        const foundPin = getPin(slug, allPins);
+        const pinIndex = allPins.findIndex(p => p.slug === slug);
 
-        if (foundPin) {
-            const updatedPins = allPins.map(p => {
-                if (p.id === foundPin.id) {
-                    return { ...p, viewCount: (p.viewCount || 0) + 1 };
-                }
-                return p;
-            });
-            localStorage.setItem('userPins', JSON.stringify(updatedPins));
+        if (pinIndex !== -1) {
+            const foundPin = allPins[pinIndex];
+            foundPin.viewCount = (foundPin.viewCount || 0) + 1;
             
-            const updatedPin = updatedPins.find(p => p.id === foundPin.id);
+            localStorage.setItem('userPins', JSON.stringify(allPins));
+            
+            setPin(foundPin);
 
-            if (updatedPin) {
-                setPin(updatedPin);
-                const currentSettings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
-                document.title = `${updatedPin.title} | ${currentSettings.name || ''}`;
+            const currentSettings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
+            document.title = `${foundPin.title} | ${currentSettings.name || ''}`;
 
-                const likedPins = JSON.parse(localStorage.getItem('likedPins') || '{}');
-                if (likedPins[updatedPin.id]) {
-                    setIsLiked(true);
-                }
+            const likedPins = JSON.parse(localStorage.getItem('likedPins') || '{}');
+            if (likedPins[foundPin.id]) {
+                setIsLiked(true);
             }
+
             hasIncrementedView.current = true;
         }
         setLoading(false);
@@ -300,14 +292,13 @@ export function DownloadPageMain({ slug }: { slug: string }) {
 
   const updatePinInStorage = (pinId: string, updates: Partial<Pin>) => {
     const allPins = getAllPins();
-    const updatedPins = allPins.map(p => {
-      if (p.id === pinId) {
-        return { ...p, ...updates };
-      }
-      return p;
-    });
-    localStorage.setItem('userPins', JSON.stringify(updatedPins));
-    return updatedPins.find(p => p.id === pinId);
+    const pinIndex = allPins.findIndex(p => p.id === pinId);
+    if (pinIndex !== -1) {
+      allPins[pinIndex] = { ...allPins[pinIndex], ...updates };
+      localStorage.setItem('userPins', JSON.stringify(allPins));
+      return allPins[pinIndex];
+    }
+    return null;
   };
   
   const handleLikeClick = () => {
@@ -491,3 +482,5 @@ export function DownloadPageMain({ slug }: { slug: string }) {
     </>
   );
 }
+
+    
