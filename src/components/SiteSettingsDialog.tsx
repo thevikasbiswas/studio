@@ -208,22 +208,24 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
           <div className="px-10 space-y-8">
               {/* Branding Section */}
               <div className="space-y-6">
-                  <div className="relative">
+                  <div className="grid sm:grid-cols-2 gap-4 items-start">
+                    <div>
                       <h3 className="text-lg font-semibold text-gray-800">Branding</h3>
                       <p className="text-sm text-gray-500">Update your site's logo, favicon, and theme color.</p>
-                       <div className="absolute top-0 right-0 flex items-center gap-4">
-                           <div className="text-right">
-                                <Label htmlFor="themeColor" className="font-medium text-sm">Theme Color</Label>
-                                <p className="text-xs text-muted-foreground">Set the primary color for buttons and links.</p>
-                           </div>
-                          <Input
-                            id="themeColor"
-                            type="color"
-                            value={themeColor}
-                            onChange={(e) => setThemeColor(e.target.value)}
-                            className="p-1 h-10 w-16 cursor-pointer"
-                          />
-                       </div>
+                    </div>
+                    <div className="flex sm:justify-end items-center gap-4">
+                      <div className="text-left sm:text-right">
+                          <Label htmlFor="themeColor" className="font-medium text-sm">Theme Color</Label>
+                          <p className="text-xs text-muted-foreground">Set the primary color for buttons and links.</p>
+                      </div>
+                      <Input
+                        id="themeColor"
+                        type="color"
+                        value={themeColor}
+                        onChange={(e) => setThemeColor(e.target.value)}
+                        className="p-1 h-10 w-16 cursor-pointer"
+                      />
+                    </div>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8 items-start pt-4">
                       {/* Logo Upload */}
