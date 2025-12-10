@@ -33,11 +33,15 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
   const { toast } = useToast();
   const auth = useAuth();
   const [siteName, setSiteName] = useState("Clipik");
+  const [siteLogo, setSiteLogo] = useState<string | null>(null);
 
   useEffect(() => {
     const savedSettings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
     if (savedSettings.name) {
         setSiteName(savedSettings.name);
+    }
+    if (savedSettings.logo) {
+        setSiteLogo(savedSettings.logo);
     }
     if (sessionStorage.getItem('isAdminAuthenticated') === 'true') {
         const name = sessionStorage.getItem('userName') || '';
@@ -152,12 +156,16 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-50 font-sans">
       <div className="w-full max-w-sm p-8 space-y-6 bg-white rounded-2xl shadow-lg">
-        <div className="text-center">
+        <div className="text-center space-y-4">
+          {siteLogo && (
+              <img src={siteLogo} alt={`${siteName} Logo`} className="h-14 w-auto mx-auto" />
+          )}
           <h1 className="text-3xl font-bold text-gray-900">Welcome to {siteName}</h1>
         </div>
+        
         <form onSubmit={handlePasswordLogin} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700" htmlFor="email">Email address</label>
+            <label className="text-sm font-medium text-gray-700" htmlFor="email">Email</label>
             <Input
               id="email"
               type="email"
@@ -167,7 +175,7 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
                 setEmail(e.target.value);
                 setError('');
               }}
-              className="h-12 text-base p-3 rounded-2xl border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+              className="h-12 text-base p-3 rounded-xl border-gray-300 focus:border-blue-500 focus:ring-blue-500"
               required
             />
           </div>
@@ -177,13 +185,13 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
               <Input
                 id="password"
                 type={showPassword ? 'text' : 'password'}
-                placeholder="Password"
+                placeholder="Create a password"
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
                   setError('');
                 }}
-                className="h-12 text-base p-3 rounded-2xl border-gray-300 focus:border-gray-400 focus:ring-gray-400"
+                className="h-12 text-base p-3 rounded-xl border-gray-300 focus:border-gray-400 focus:ring-gray-400"
                 required
               />
               <Button
@@ -199,7 +207,7 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
             </div>
           </div>
           {error && <p className="text-sm text-red-600 text-center">{error}</p>}
-           <a href="#" className="block text-sm font-semibold text-blue-600 hover:underline text-left">Forgotten your password?</a>
+           <a href="#" className="block text-sm font-semibold text-gray-800 hover:underline text-left">Forgotten your password?</a>
           <Button
             type="submit"
             className="w-full bg-primary text-white hover:bg-primary/90 font-bold h-12 rounded-full text-base"
@@ -207,21 +215,23 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
             Log in
           </Button>
         </form>
+
+        <div className="relative flex items-center">
+            <div className="flex-grow border-t border-gray-300"></div>
+            <span className="flex-shrink mx-4 text-sm font-semibold text-gray-500">OR</span>
+            <div className="flex-grow border-t border-gray-300"></div>
+        </div>
+
          <Button
               onClick={handleGoogleSignIn}
               variant="outline"
-              className="w-full h-12 rounded-full text-base font-semibold flex items-center justify-center gap-3 border-gray-300"
+              className="w-full h-12 rounded-full text-base font-semibold flex items-center justify-center gap-3 border-gray-300 hover:bg-gray-50"
           >
               <GoogleIcon />
               Continue with Google
           </Button>
-          <div className="text-center space-y-3">
-              <p className="text-sm font-semibold text-gray-800">
-                  Not on {siteName} yet? <a href="#" className="text-blue-600 hover:underline">Sign up</a>
-              </p>
-              <p className="text-sm font-semibold text-gray-800">
-                  Are you a business? <a href="#" className="text-blue-600 hover:underline">Get started here!</a>
-              </p>
+          <div className="text-center text-xs text-gray-500 pt-4">
+              <p>By continuing, you agree to {siteName}&apos;s <a href="#" className="font-semibold underline">Terms of Service</a> and acknowledge you&apos;ve read our <a href="#" className="font-semibold underline">Privacy Policy</a>.</p>
           </div>
       </div>
     </div>
@@ -229,5 +239,3 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
 };
 
 export default AdminAuth;
-
-    
