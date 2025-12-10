@@ -199,8 +199,11 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
                   <div className="relative">
                       <h3 className="text-lg font-semibold text-gray-800">Branding</h3>
                       <p className="text-sm text-gray-500">Update your site's logo, favicon, and theme color.</p>
-                       <div className="absolute top-0 right-0">
-                          <Label htmlFor="themeColor" className="sr-only">Theme Color</Label>
+                       <div className="absolute top-0 right-0 flex items-center gap-4">
+                           <div className="text-right">
+                                <Label htmlFor="themeColor" className="font-medium text-sm">Theme Color</Label>
+                                <p className="text-xs text-muted-foreground">Set the primary color for buttons and links.</p>
+                           </div>
                           <Input
                             id="themeColor"
                             type="color"
@@ -210,7 +213,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
                           />
                        </div>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8 items-start">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8 items-start pt-4">
                       {/* Logo Upload */}
                       <div className="space-y-2">
                           <Label htmlFor="logo" className="font-medium">Logo</Label>
@@ -248,12 +251,6 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
                                   </div>
                               )}
                           </div>
-                      </div>
-                       <div className="space-y-2 md:col-span-2">
-                          <Label htmlFor="themeColor" className="font-medium">Theme Color</Label>
-                          <p className="text-sm text-muted-foreground">
-                            Choose a primary color for your site. This will affect buttons, links, and other key interface elements.
-                          </p>
                       </div>
                   </div>
               </div>
@@ -314,4 +311,6 @@ export default SiteSettingsDialog;
 
 
     
+    
+
     
