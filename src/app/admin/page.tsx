@@ -464,7 +464,7 @@ function AdminPageContent() {
                 </div>
             )}
             {submittedQuery && !isFilterView && !uploaderFilter && (
-              <div className="flex flex-wrap items-center justify-center gap-4">
+              <div className="flex flex-wrap items-center justify-center gap-2">
                 <Button 
                     variant={activeSearchFilters.sort === 'new' ? 'default' : 'secondary'} 
                     onClick={() => handleSearchFilterClick('new', 'sort')}
@@ -503,7 +503,7 @@ function AdminPageContent() {
               </div>
             )}
             {isFilterView && !uploaderFilter && (
-              <div className="flex flex-wrap items-center justify-center gap-4">
+              <div className="flex flex-wrap items-center justify-center gap-2">
                 <Button variant={activeFilterSort === 'views' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('views')} className="rounded-md h-9 px-4 flex items-center gap-2"><Eye size={16}/>Top Viewed</Button>
                 <Button variant={activeFilterSort === 'likes' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('likes')} className="rounded-md h-9 px-4 flex items-center gap-2"><Heart size={16}/>Top Liked</Button>
                 <Button variant={activeFilterSort === 'shares' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('shares')} className="rounded-md h-9 px-4 flex items-center gap-2"><Send size={16}/>Top Shared</Button>
@@ -562,7 +562,7 @@ function AdminPageContent() {
       />
       <div className="flex flex-col h-screen w-full bg-white font-sans text-gray-900">
         
-          <header className="sticky top-0 z-40 bg-white p-4 border-b">
+          <header className="sticky top-0 z-40 bg-white p-4">
             <div className="flex items-center gap-4 w-full">
               <div onClick={handleLogoClick} className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
                 {siteSettings.logo ? (
