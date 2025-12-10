@@ -521,12 +521,10 @@ function AdminPageContent() {
             
             {uploaderFilter && (
                 <div className="text-center mb-6">
-                    <div className="inline-block bg-gray-100 p-3 rounded-lg shadow-sm">
-                        <p className="text-sm text-gray-700">
-                            Showing all uploads by <span className="font-semibold">{uploaderName}</span>. 
-                            <Button variant="link" className="text-sm p-0 h-auto ml-2" onClick={handleClearFilterAndOpenManager}>Clear Filter</Button>
-                        </p>
-                    </div>
+                    <p className="text-sm text-gray-700">
+                        Showing all uploads by <span className="font-semibold">{uploaderName}</span>. 
+                        <Button variant="link" className="text-sm p-0 h-auto ml-2" onClick={handleClearFilterAndOpenManager}>Clear Filter</Button>
+                    </p>
                 </div>
             )}
 
