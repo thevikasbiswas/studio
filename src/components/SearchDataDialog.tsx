@@ -179,14 +179,14 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-6xl grid-rows-[auto,1fr] p-0 max-h-[90vh]">
-        <DialogHeader className="p-10 pb-6">
+        <DialogHeader className="p-10 pb-0">
           <DialogTitle className="text-2xl font-bold">Search Data</DialogTitle>
           <DialogDescription>
             See what users are searching for on your site. Data resets daily.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="px-10 pb-4">
+        <div className="px-10 py-6">
             <div className="grid grid-cols-7 gap-4">
                 {last7Days.map(({ date, day, month, isToday }, index) => (
                 <div 
@@ -213,9 +213,7 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
         </div>
 
         <ScrollArea className="h-full">
-            <div className="px-10 pb-10">
-                <Separator className="my-6" />
-                
+            <div className="px-10 pb-10 pt-6 border-t">
                 <div className="grid md:grid-cols-3 gap-8 h-[24rem]">
                     <SearchList
                         title="Recent Searches"
