@@ -299,41 +299,41 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
             </div>
             
             <div className="space-y-2 flex flex-col h-full overflow-hidden">
-              <h3 className="font-semibold text-lg pt-2">Manager List</h3>
+              <h3 className="font-semibold text-lg">Manager List</h3>
               <ScrollArea className="flex-grow pr-4 -mr-4">
                 <div className="space-y-2">
                 {managers.length > 0 ? (
                     managers.map((manager) => (
                     <div key={manager.id} className="bg-gray-100 rounded-lg">
-                        <div className="flex items-center justify-between py-1">
-                            <div className="flex items-center gap-1.5 pl-1.5 h-full">
-                                <Button variant="ghost" size="icon" className="rounded-full h-8 w-8 text-gray-500 hover:bg-gray-200" onClick={() => handleOpenEditDialog(manager)}>
-                                    <UserCircle size={22}/>
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2 pl-2 py-2">
+                                <Button variant="ghost" size="icon" className="rounded-full h-9 w-9 text-gray-500 hover:bg-gray-200" onClick={() => handleOpenEditDialog(manager)}>
+                                    <UserCircle size={24}/>
                                 </Button>
                                 <div className="flex flex-col">
-                                    <p className="font-semibold text-sm text-gray-800 break-all">
+                                    <p className="font-semibold text-gray-800 break-all">
                                         {manager.name}
                                     </p>
-                                    <p className="font-mono text-sm text-gray-500 break-all">
+                                    <p className="font-mono text-gray-500 break-all text-sm">
                                         {manager.password}
                                     </p>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-2 pr-1">
-                                <Button variant="ghost" size="icon" className="text-blue-600 hover:text-blue-700 h-8 w-8 flex-shrink-0" onClick={() => handleManagerClick(manager.id)}>
-                                    <Eye size={16} />
+                            <div className="flex items-center gap-0 pr-1">
+                                <Button variant="ghost" size="icon" className="text-blue-600 hover:text-blue-700 h-9 w-9 flex-shrink-0" onClick={() => handleManagerClick(manager.id)}>
+                                    <Eye size={18} />
                                 </Button>
                                 <Button
                                     variant="ghost"
                                     size="icon"
-                                    className="text-destructive hover:text-destructive h-8 w-8 flex-shrink-0"
+                                    className="text-destructive hover:text-destructive h-9 w-9 flex-shrink-0"
                                     onClick={() => setIsConfirmingDelete(manager.id)}
                                 >
-                                    <Trash2 size={13} />
+                                    <Trash2 size={15} />
                                 </Button>
                             </div>
                         </div>
-                         <div className="flex items-center justify-end gap-3 text-xs text-gray-600 pb-1 pr-2">
+                         <div className="flex items-center justify-end gap-3 text-xs text-gray-600 pb-1 pr-3">
                             <div className="flex items-center gap-1" title="Total Uploads">
                                 <UploadCloud size={12} />
                                 <span>{manager.totalUploads}</span>
