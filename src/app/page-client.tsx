@@ -13,6 +13,9 @@ import {
   Video,
   X,
   MoreVertical,
+  UserPlus,
+  BookText,
+  HelpCircle,
 } from 'lucide-react';
 import { PinCard } from '@/components/PinCard';
 import { Button } from '@/components/ui/button';
@@ -173,30 +176,19 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-[200px]">
-                <DropdownMenuClose className="absolute right-2 top-2 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
-                  <X className="h-4 w-4" />
-                  <span className="sr-only">Close</span>
-                </DropdownMenuClose>
-                <DropdownMenuGroup className="pt-4">
-                  <DropdownMenuItem onSelect={() => alert('Join as creator clicked!')} className="text-sm py-1.5 cursor-pointer">
+                <DropdownMenuGroup>
+                  <DropdownMenuItem onSelect={() => router.push('/admin')} className="text-sm py-1.5 cursor-pointer">
+                    <UserPlus className="mr-3 h-4 w-4" />
                     <span>Join as creator</span>
                   </DropdownMenuItem>
                    <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => alert('About Us clicked!')} className="text-sm py-1.5 cursor-pointer">
-                    <span>About Us</span>
-                  </DropdownMenuItem>
-                   <DropdownMenuItem onSelect={() => alert('Help/FAQ clicked!')} className="text-sm py-1.5 cursor-pointer">
-                    <span>Help/FAQ</span>
-                  </DropdownMenuItem>
-                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => alert('License clicked!')} className="text-sm py-1.5 cursor-pointer">
+                  <DropdownMenuItem onSelect={() => window.open('https://creativecommons.org/publicdomain/zero/1.0/', '_blank')} className="text-sm py-1.5 cursor-pointer">
+                    <BookText className="mr-3 h-4 w-4" />
                     <span>License</span>
                   </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => alert('ToS clicked!')} className="text-sm py-1.5 cursor-pointer">
-                    <span>Terms of Service</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => alert('Privacy clicked!')} className="text-sm py-1.5 cursor-pointer">
-                    <span>Privacy Policy</span>
+                   <DropdownMenuItem onSelect={() => window.location.href = 'mailto:help.clipik@gmail.com'} className="text-sm py-1.5 cursor-pointer">
+                    <HelpCircle className="mr-3 h-4 w-4" />
+                    <span>Help</span>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
               </DropdownMenuContent>
@@ -426,3 +418,5 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
     </div>
   );
 }
+
+    

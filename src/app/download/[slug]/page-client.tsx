@@ -76,6 +76,7 @@ export function DownloadPageHeader({ slug }: { slug: string }){
   const searchContainerRef = useRef<HTMLDivElement>(null);
   
   const [isClient, setIsClient] = useState(false);
+  const [isLoginModalOpen, setLoginModalOpen] = useState(false);
 
   useEffect(() => {
      setIsClient(true);
@@ -164,30 +165,19 @@ export function DownloadPageHeader({ slug }: { slug: string }){
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-[200px]">
-                <DropdownMenuClose className="absolute right-2 top-2 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
-                  <X className="h-4 w-4" />
-                  <span className="sr-only">Close</span>
-                </DropdownMenuClose>
-                <DropdownMenuGroup className="pt-4">
-                  <DropdownMenuItem className="text-sm py-1.5 cursor-pointer">
+                <DropdownMenuGroup>
+                  <DropdownMenuItem onSelect={() => router.push('/admin')} className="text-sm py-1.5 cursor-pointer">
+                    <UserPlus className="mr-3 h-4 w-4" />
                     <span>Join as creator</span>
                   </DropdownMenuItem>
                    <DropdownMenuSeparator />
-                  <DropdownMenuItem className="text-sm py-1.5 cursor-pointer">
-                    <span>About Us</span>
-                  </DropdownMenuItem>
-                   <DropdownMenuItem className="text-sm py-1.5 cursor-pointer">
-                    <span>Help/FAQ</span>
-                  </DropdownMenuItem>
-                   <DropdownMenuSeparator />
-                  <DropdownMenuItem className="text-sm py-1.5 cursor-pointer">
+                  <DropdownMenuItem onSelect={() => window.open('https://creativecommons.org/publicdomain/zero/1.0/', '_blank')} className="text-sm py-1.5 cursor-pointer">
+                    <BookText className="mr-3 h-4 w-4" />
                     <span>License</span>
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="text-sm py-1.5 cursor-pointer">
-                    <span>Terms of Service</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="text-sm py-1.5 cursor-pointer">
-                    <span>Privacy Policy</span>
+                   <DropdownMenuItem onSelect={() => window.location.href = 'mailto:help.clipik@gmail.com'} className="text-sm py-1.5 cursor-pointer">
+                    <HelpCircle className="mr-3 h-4 w-4" />
+                    <span>Help</span>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
               </DropdownMenuContent>
@@ -204,57 +194,60 @@ export function DownloadPageHeader({ slug }: { slug: string }){
   }
 
   return (
-    <header className="sticky top-0 z-40 bg-white p-4 w-full border-b">
-      <div className="flex items-center gap-4 w-full max-w-7xl mx-auto">
-        <Link href="/" passHref>
-          <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
-            <div className="w-full h-full flex items-center justify-center">
-              {isClient && siteSettings.logo ? (
-                <img 
-                  src={siteSettings.logo}
-                  alt={siteSettings.name || 'Site Logo'}
-                  className="h-12 w-auto object-contain"
-                />
-              ) : (
-                <div className="w-32 h-12 bg-gray-200 rounded-md"></div>
-              )}
+    <>
+      <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
+      <header className="sticky top-0 z-40 bg-white p-4 w-full border-b">
+        <div className="flex items-center gap-4 w-full max-w-7xl mx-auto">
+          <Link href="/" passHref>
+            <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
+              <div className="w-full h-full flex items-center justify-center">
+                {isClient && siteSettings.logo ? (
+                  <img 
+                    src={siteSettings.logo}
+                    alt={siteSettings.name || 'Site Logo'}
+                    className="h-12 w-auto object-contain"
+                  />
+                ) : (
+                  <div className="w-32 h-12 bg-gray-200 rounded-md"></div>
+                )}
+              </div>
             </div>
-          </div>
-        </Link>
+          </Link>
 
-        <form onSubmit={handleSearchSubmit} className="flex-1" ref={searchContainerRef}>
-          <div className="relative flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
-            <Search className="text-gray-500" size={20} />
-            <input 
-              type="text" 
-              placeholder="Search" 
-              className="bg-transparent border-none outline-none w-full text-base placeholder-gray-500 font-normal"
-              value={searchQuery}
-              onChange={handleSearchChange}
-              onFocus={() => setShowSuggestions(suggestions.length > 0 && searchQuery.length > 0)}
-            />
-          </div>
-          {showSuggestions && (
-            <div className="absolute mt-2 w-full max-w-lg lg:max-w-xl xl:max-w-2xl bg-white rounded-lg shadow-lg border z-50">
-              <ul>
-                {suggestions.map((s, index) => (
-                  <li 
-                    key={index} 
-                    className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                    onClick={() => handleSuggestionClick(s)}
-                  >
-                    {s}
-                  </li>
-                ))}
-              </ul>
+          <form onSubmit={handleSearchSubmit} className="flex-1" ref={searchContainerRef}>
+            <div className="relative flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
+              <Search className="text-gray-500" size={20} />
+              <input 
+                type="text" 
+                placeholder="Search" 
+                className="bg-transparent border-none outline-none w-full text-base placeholder-gray-500 font-normal"
+                value={searchQuery}
+                onChange={handleSearchChange}
+                onFocus={() => setShowSuggestions(suggestions.length > 0 && searchQuery.length > 0)}
+              />
             </div>
-          )}
-        </form>
-          <div className="flex items-center gap-2">
-            {renderAuthButtons()}
-          </div>
-      </div>
-    </header>
+            {showSuggestions && (
+              <div className="absolute mt-2 w-full max-w-lg lg:max-w-xl xl:max-w-2xl bg-white rounded-lg shadow-lg border z-50">
+                <ul>
+                  {suggestions.map((s, index) => (
+                    <li 
+                      key={index} 
+                      className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                      onClick={() => handleSuggestionClick(s)}
+                    >
+                      {s}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </form>
+            <div className="flex items-center gap-2">
+              {renderAuthButtons()}
+            </div>
+        </div>
+      </header>
+    </>
   )
 }
 
@@ -495,3 +488,5 @@ export function DownloadPageMain({ slug }: { slug: string }) {
     </>
   );
 }
+
+    
