@@ -166,12 +166,13 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
     if (!user) {
       return (
         <div className="flex items-center gap-2">
-            <a href="https://www.paypal.com" target="_blank" rel="noopener noreferrer" className="group">
-              <Button variant="outline" className="bg-white text-black rounded-full px-4 py-3 text-base font-bold hover:bg-gray-100 transition-colors flex items-center gap-2 border-gray-300">
-                  <Heart className="w-5 h-5 text-black fill-black group-hover:text-primary group-hover:fill-primary transition-colors" />
-                  <span>Donate</span>
-              </Button>
-            </a>
+            <Button
+              variant="outline"
+              onClick={() => setLoginModalOpen(true)}
+              className="bg-white text-black rounded-full px-4 py-3 text-base font-bold hover:bg-gray-100 transition-colors border-gray-300"
+            >
+              Login
+            </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="rounded-full focus-visible:ring-0 focus-visible:ring-offset-0">
@@ -180,23 +181,23 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-[200px]">
                   <DropdownMenuItem onSelect={() => router.push('/admin')} className="text-sm py-1.5 cursor-pointer">
-                    <span>Join as creator</span>
+                    Join as creator
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => window.open('https://creativecommons.org/publicdomain/zero/1.0/', '_blank')} className="text-sm py-1.5 cursor-pointer">
-                    <span>License</span>
+                    License
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onSelect={() => {}} className="text-sm py-1.5 cursor-pointer">
-                    <span>About us</span>
+                    About us
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => {}} className="text-sm py-1.5 cursor-pointer">
-                    <span>Privacy Policy</span>
+                    Privacy Policy
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => {}} className="text-sm py-1.5 cursor-pointer">
-                    <span>Terms of Service</span>
+                    Terms of Service
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => window.location.href='mailto:support@example.com'} className="text-sm py-1.5 cursor-pointer">
-                    <span>Help / FAQ</span>
+                    Help / FAQ
                   </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
