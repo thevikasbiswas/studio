@@ -129,14 +129,14 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl grid-rows-[auto,1fr,auto] p-0 max-h-[90vh]">
-        <DialogHeader className="p-6 pb-4">
+        <DialogHeader className="p-10 pb-4">
           <DialogTitle className="text-2xl font-bold">Overview</DialogTitle>
           <DialogDescription>
             A high-level overview of all content and engagement on your site.
           </DialogDescription>
         </DialogHeader>
         <ScrollArea className="h-full">
-            <div className="space-y-6 p-6">
+            <div className="space-y-8 px-10 pb-10">
                 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <BigStatCard 
