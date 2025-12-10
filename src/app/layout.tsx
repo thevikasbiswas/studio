@@ -17,6 +17,7 @@ interface SiteSettings {
   title?: string;
   description?: string;
   favicon?: string;
+  themeColorHsl?: string;
 }
 
 export default function RootLayout({
@@ -53,6 +54,11 @@ export default function RootLayout({
         document.head.appendChild(faviconLink);
       }
       faviconLink.setAttribute('href', savedSettings.favicon || '/favicon.ico');
+
+      // Update theme color
+      if (savedSettings.themeColorHsl) {
+        document.documentElement.style.setProperty('--primary', savedSettings.themeColorHsl);
+      }
     }
   }, []);
 

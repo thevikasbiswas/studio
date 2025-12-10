@@ -36,7 +36,46 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
   const [metaDescription, setMetaDescription] = useState('');
   const [logo, setLogo] = useState<string | null>(null);
   const [favicon, setFavicon] = useState<string | null>(null);
+  const [themeColor, setThemeColor] = useState('#ff0000'); // Default to red
   const { toast } = useToast();
+
+  const hslToHex = (h, s, l) => {
+    l /= 100;
+    const a = s * Math.min(l, 1 - l) / 100;
+    const f = n => {
+      const k = (n + h / 30) % 12;
+      const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+      return Math.round(255 * color).toString(16).padStart(2, '0');
+    };
+    return `#${f(0)}${f(8)}${f(4)}`;
+  }
+  
+  const hexToHsl = (hex) => {
+      let r = 0, g = 0, b = 0;
+      if (hex.length === 4) {
+        r = parseInt(hex[1] + hex[1], 16);
+        g = parseInt(hex[2] + hex[2], 16);
+        b = parseInt(hex[3] + hex[3], 16);
+      } else if (hex.length === 7) {
+        r = parseInt(hex.substring(1, 3), 16);
+        g = parseInt(hex.substring(3, 5), 16);
+        b = parseInt(hex.substring(5, 7), 16);
+      }
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+          case g: h = (b - r) / d + 2; break;
+          case b: h = (r - g) / d + 4; break;
+        }
+        h /= 6;
+      }
+      return [Math.round(h * 360), Math.round(s * 100), Math.round(l * 100)];
+  }
 
   useEffect(() => {
     if (isOpen) {
@@ -47,6 +86,15 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
         setMetaDescription(savedSettings.description || '');
         setLogo(savedSettings.logo || null);
         setFavicon(savedSettings.favicon || null);
+
+        if (savedSettings.themeColorHsl) {
+          const [h,s,l] = savedSettings.themeColorHsl.split(' ').map(Number);
+          setThemeColor(hslToHex(h,s,l));
+        } else {
+          // Fallback to default if nothing is set
+          setThemeColor('#ff0000');
+        }
+
       } catch (error) {
         console.error("Failed to load site settings:", error);
       }
@@ -105,12 +153,16 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
         URL.revokeObjectURL(favicon);
       }
 
+      const [h, s, l] = hexToHsl(themeColor);
+      const themeColorHsl = `${h} ${s}% ${l}%`;
+
       const settings = {
         name: siteName,
         title: siteTitle,
         description: metaDescription,
         logo: finalLogo,
         favicon: finalFavicon,
+        themeColorHsl: themeColorHsl,
       };
       localStorage.setItem('siteSettings', JSON.stringify(settings));
       onSettingsSaved(settings);
@@ -146,9 +198,26 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
               <div className="space-y-6">
                   <div>
                       <h3 className="text-lg font-semibold text-gray-800">Branding</h3>
-                      <p className="text-sm text-gray-500">Update your site's logo and favicon.</p>
+                      <p className="text-sm text-gray-500">Update your site's logo, favicon, and theme color.</p>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8 items-start">
+                      {/* Theme Color Picker */}
+                      <div className="space-y-2">
+                        <Label htmlFor="themeColor" className="font-medium">Theme Color</Label>
+                        <div className="flex items-center gap-4 mt-1">
+                          <Input
+                            id="themeColor"
+                            type="color"
+                            value={themeColor}
+                            onChange={(e) => setThemeColor(e.target.value)}
+                            className="p-1 h-12 w-24 cursor-pointer"
+                          />
+                           <div className="text-xs text-gray-500 max-w-xs">
+                                <p className="font-semibold">Click to choose.</p>
+                                <p>Select a primary color for buttons and highlights across the site.</p>
+                            </div>
+                        </div>
+                      </div>
                       {/* Favicon Upload */}
                       <div className="space-y-2">
                           <Label htmlFor="favicon" className="font-medium">Favicon</Label>
