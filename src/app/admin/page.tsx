@@ -77,7 +77,7 @@ function AdminPageContent() {
   const router = useRouter();
   const initialQuery = searchParams.get('q') || '';
   const uploaderFilter = searchParams.get('uploaderId');
-  const fromManager = searchParams.get('fromManager');
+  const fromManager = searchParams.get('fromManager') === 'true';
 
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isUploadModalOpen, setUploadModalOpen] = useState(false);
@@ -387,15 +387,15 @@ function AdminPageContent() {
             <MoreVertical className="h-5 w-5" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-[200px]">
+        <DropdownMenuContent align="end" className="w-[220px]">
            {userName && (
               <>
                 <DropdownMenuItem onSelect={handleProfileClick} className="focus:bg-accent focus:text-accent-foreground cursor-pointer">
-                  <div className="flex items-center gap-3">
-                    <UserCircle className="w-9 h-9 text-gray-400" />
+                  <div className="flex items-center gap-3 py-1">
+                    <UserCircle className="w-10 h-10 text-gray-400" />
                     <div className="flex flex-col">
-                      <span className="font-semibold text-base leading-tight text-gray-800 truncate" style={{maxWidth: '10rem'}}>{userName}</span>
-                      <span className="text-sm font-normal text-gray-500">
+                      <span className="font-semibold text-lg leading-tight text-gray-800 truncate" style={{maxWidth: '10rem'}}>{userName}</span>
+                      <span className="text-base font-normal text-gray-500">
                         {userRole === 'superadmin' ? 'Admin' : 'Manager'}
                       </span>
                     </div>
@@ -405,17 +405,17 @@ function AdminPageContent() {
               </>
             )}
             <DropdownMenuGroup>
-                <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)} className="text-sm py-2 cursor-pointer">
+                <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)} className="text-sm py-1.5 cursor-pointer">
                   <BarChart className="mr-3 h-4 w-4" />
                   <span>Overview</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={toggleFilterView} className="text-sm py-2 cursor-pointer">
+                <DropdownMenuItem onSelect={toggleFilterView} className="text-sm py-1.5 cursor-pointer">
                   <FilterIcon className="mr-3 h-4 w-4" />
                   <span>Filter</span>
                 </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)} className="text-sm py-2 cursor-pointer">
+            <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)} className="text-sm py-1.5 cursor-pointer">
                 <FileSearch className="mr-3 h-4 w-4" />
                 <span>Searches</span>
             </DropdownMenuItem>
@@ -423,11 +423,11 @@ function AdminPageContent() {
                 <>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                    <DropdownMenuItem onSelect={() => setManagerModalOpen(true)} className="text-sm py-2 cursor-pointer">
+                    <DropdownMenuItem onSelect={() => setManagerModalOpen(true)} className="text-sm py-1.5 cursor-pointer">
                       <Users className="mr-3 h-4 w-4" />
                       <span>Managers</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)} className="text-sm py-2 cursor-pointer">
+                    <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)} className="text-sm py-1.5 cursor-pointer">
                       <Settings className="mr-3 h-4 w-4" />
                       <span>Settings</span>
                     </DropdownMenuItem>
@@ -437,7 +437,7 @@ function AdminPageContent() {
             <DropdownMenuSeparator />
             <DropdownMenuItem 
               onSelect={handleSignOut} 
-              className="text-sm py-2 text-destructive focus:text-destructive focus:bg-accent cursor-pointer"
+              className="text-sm py-1.5 text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer"
             >
                 <LogOut className="mr-3 h-4 w-4" />
                 <span>Sign Out</span>
@@ -458,7 +458,7 @@ function AdminPageContent() {
             {uploaderFilter && (
                 <div className="flex items-center gap-2">
                     <p className="text-sm text-gray-700">
-                        Watching {uploaderName}'s work on gallery. 
+                        Watching {fromManager ? `${uploaderName}'s work on gallery.` : 'your uploads.'}
                     </p>
                     <Button variant="link" className="text-sm p-0 h-auto" onClick={handleClearUploaderFilter}>Clear Filter</Button>
                 </div>
