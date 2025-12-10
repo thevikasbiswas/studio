@@ -55,28 +55,16 @@ function getPin(slug: string, allPins: Pin[]): Pin | undefined {
   return allPins.find((pin) => pin.slug === slug);
 }
 
-// The Pin Detail Page Component
-export default function DownloadPageContent({ slug }: { slug: string }) {
+
+export function DownloadPageHeader({ slug }: { slug: string }){
   const router = useRouter();
-  const { user, isUserLoading } = useUser();
-
-  const [pin, setPin] = useState<Pin | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { isUserLoading } = useUser();
   const [searchQuery, setSearchQuery] = useState('');
-  const [isLiked, setIsLiked] = useState(false);
-  const [isShareModalOpen, setShareModalOpen] = useState(false);
-  const [isLoginModalOpen, setLoginModalOpen] = useState(false);
-  const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const { toast } = useToast();
-  const hasIncrementedView = useRef(false);
-  const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string, loadingAnimation?: string}>({});
-
-  // Search Suggestions State
+  const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string}>({});
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [searchableTerms, setSearchableTerms] = useState<string[]>([]);
   const searchContainerRef = useRef<HTMLDivElement>(null);
-
 
   useEffect(() => {
      const handleStorageChange = () => {
@@ -86,46 +74,15 @@ export default function DownloadPageContent({ slug }: { slug: string }) {
 
      handleStorageChange(); // Initial load
      window.addEventListener('storage', handleStorageChange);
+     
+     // For search suggestions
+    const terms = new Set<string>();
+    getAllPins().forEach(pin => {
+      terms.add(pin.title.toLowerCase());
+      pin.tags.forEach(tag => terms.add(tag.toLowerCase()));
+    });
+    setSearchableTerms(Array.from(terms));
 
-    if (slug && !hasIncrementedView.current) {
-        const allPins = getAllPins();
-        const foundPin = getPin(slug, allPins);
-
-        if (foundPin) {
-            // Increment view count and update localStorage in one go
-            const updatedPins = allPins.map(p => {
-                if (p.id === foundPin.id) {
-                    return { ...p, viewCount: (p.viewCount || 0) + 1 };
-                }
-                return p;
-            });
-            localStorage.setItem('userPins', JSON.stringify(updatedPins));
-            
-            // Now use the updated data to set state
-            const updatedPin = updatedPins.find(p => p.id === foundPin.id);
-
-            if (updatedPin) {
-                setPin(updatedPin);
-                const currentSettings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
-                document.title = `${updatedPin.title} | ${currentSettings.name || ''}`;
-
-                const likedPins = JSON.parse(localStorage.getItem('likedPins') || '{}');
-                if (likedPins[updatedPin.id]) {
-                    setIsLiked(true);
-                }
-            }
-            hasIncrementedView.current = true; // Mark as incremented for this page load
-        }
-        setLoading(false);
-
-        // For search suggestions
-        const terms = new Set<string>();
-        getAllPins().forEach(pin => {
-          terms.add(pin.title.toLowerCase());
-          pin.tags.forEach(tag => terms.add(tag.toLowerCase()));
-        });
-        setSearchableTerms(Array.from(terms));
-    }
      const handleClickOutside = (event: MouseEvent) => {
       if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
         setShowSuggestions(false);
@@ -139,7 +96,6 @@ export default function DownloadPageContent({ slug }: { slug: string }) {
     };
 
   }, [slug]);
-
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -169,6 +125,116 @@ export default function DownloadPageContent({ slug }: { slug: string }) {
     setShowSuggestions(false);
     router.push(`/?q=${encodeURIComponent(suggestion)}`);
   };
+
+  const renderAuthButtons = () => {
+    if (isUserLoading) {
+      return <div className="w-24 h-12 flex items-center justify-center"></div>;
+    }
+    
+    return (
+      <a href="https://github.com/sponsors/google" target="_blank" rel="noopener noreferrer" className="group">
+        <Button variant="outline" className="bg-white text-black rounded-full px-4 py-3 text-base font-bold hover:bg-gray-100 transition-colors flex items-center gap-2 border-gray-300">
+            <Heart className="w-5 h-5 text-black fill-black group-hover:text-primary group-hover:fill-primary transition-colors" />
+            <span>Donate</span>
+        </Button>
+      </a>
+    );
+  }
+
+  return (
+    <header className="sticky top-0 z-40 bg-white p-4 w-full border-b">
+      <div className="flex items-center gap-4 w-full max-w-7xl mx-auto">
+        <Link href="/" passHref>
+          <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
+            {siteSettings.logo && (
+              <img 
+                src={siteSettings.logo}
+                alt={siteSettings.name || 'Site Logo'}
+                className="h-12 w-auto object-contain"
+              />
+            )}
+          </div>
+        </Link>
+
+        <form onSubmit={handleSearchSubmit} className="flex-1" ref={searchContainerRef}>
+          <div className="relative flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
+            <Search className="text-gray-500" size={20} />
+            <input 
+              type="text" 
+              placeholder="Search" 
+              className="bg-transparent border-none outline-none w-full text-base placeholder-gray-500 font-normal"
+              value={searchQuery}
+              onChange={handleSearchChange}
+              onFocus={() => setShowSuggestions(suggestions.length > 0 && searchQuery.length > 0)}
+            />
+          </div>
+          {showSuggestions && (
+            <div className="absolute mt-2 w-full max-w-lg lg:max-w-xl xl:max-w-2xl bg-white rounded-lg shadow-lg border z-50">
+              <ul>
+                {suggestions.map((s, index) => (
+                  <li 
+                    key={index} 
+                    className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                    onClick={() => handleSuggestionClick(s)}
+                  >
+                    {s}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </form>
+          <div className="flex items-center gap-4">
+            {renderAuthButtons()}
+          </div>
+      </div>
+    </header>
+  )
+}
+
+export function DownloadPageMain({ slug }: { slug: string }) {
+  const router = useRouter();
+  const [pin, setPin] = useState<Pin | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isLiked, setIsLiked] = useState(false);
+  const [isShareModalOpen, setShareModalOpen] = useState(false);
+  const [isLoginModalOpen, setLoginModalOpen] = useState(false);
+  const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const { toast } = useToast();
+  const hasIncrementedView = useRef(false);
+
+  useEffect(() => {
+    if (slug && !hasIncrementedView.current) {
+        const allPins = getAllPins();
+        const foundPin = getPin(slug, allPins);
+
+        if (foundPin) {
+            const updatedPins = allPins.map(p => {
+                if (p.id === foundPin.id) {
+                    return { ...p, viewCount: (p.viewCount || 0) + 1 };
+                }
+                return p;
+            });
+            localStorage.setItem('userPins', JSON.stringify(updatedPins));
+            
+            const updatedPin = updatedPins.find(p => p.id === foundPin.id);
+
+            if (updatedPin) {
+                setPin(updatedPin);
+                const currentSettings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
+                document.title = `${updatedPin.title} | ${currentSettings.name || ''}`;
+
+                const likedPins = JSON.parse(localStorage.getItem('likedPins') || '{}');
+                if (likedPins[updatedPin.id]) {
+                    setIsLiked(true);
+                }
+            }
+            hasIncrementedView.current = true;
+        }
+        setLoading(false);
+    }
+  }, [slug]);
+
 
   const updatePinInStorage = (pinId: string, updates: Partial<Pin>) => {
     const allPins = getAllPins();
@@ -245,26 +311,16 @@ export default function DownloadPageContent({ slug }: { slug: string }) {
     });
     router.push('/');
   };
-
-  const renderAuthButtons = () => {
-    if (isUserLoading) {
-      return <div className="w-24 h-12 flex items-center justify-center"></div>;
-    }
-    
-    return (
-      <a href="https://github.com/sponsors/google" target="_blank" rel="noopener noreferrer" className="group">
-        <Button variant="outline" className="bg-white text-black rounded-full px-4 py-3 text-base font-bold hover:bg-gray-100 transition-colors flex items-center gap-2 border-gray-300">
-            <Heart className="w-5 h-5 text-black fill-black group-hover:text-primary group-hover:fill-primary transition-colors" />
-            <span>Donate</span>
-        </Button>
-      </a>
-    );
-  }
   
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-      </div>
+       <main className="w-full">
+          <div className="w-full max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden mt-8 mb-16 h-[85vh]">
+              <div className="flex items-center justify-center h-full">
+                  <p>Loading media...</p>
+              </div>
+          </div>
+      </main>
     );
   }
 
@@ -315,114 +371,61 @@ export default function DownloadPageContent({ slug }: { slug: string }) {
         title="Delete Media"
         description="Are you sure you want to delete this media? This action cannot be undone."
       />
-      <div className="min-h-screen bg-white">
-        <header className="sticky top-0 z-40 bg-white p-4 w-full border-b">
-          <div className="flex items-center gap-4 w-full max-w-7xl mx-auto">
-            <Link href="/" passHref>
-              <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
-                {siteSettings.logo && (
-                  <img 
-                    src={siteSettings.logo}
-                    alt={siteSettings.name || 'Site Logo'}
-                    className="h-12 w-auto object-contain"
-                  />
-                )}
-              </div>
-            </Link>
+      <main className="w-full">
+        <div className="w-full max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden mt-8 mb-16">
+          <div className="grid grid-cols-1 md:grid-cols-2">
+            <div className="bg-black flex items-center justify-center max-h-[85vh] md:rounded-l-3xl">
+              <MediaElement />
+            </div>
 
-            <form onSubmit={handleSearchSubmit} className="flex-1" ref={searchContainerRef}>
-              <div className="relative flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
-                <Search className="text-gray-500" size={20} />
-                <input 
-                  type="text" 
-                  placeholder="Search" 
-                  className="bg-transparent border-none outline-none w-full text-base placeholder-gray-500 font-normal"
-                  value={searchQuery}
-                  onChange={handleSearchChange}
-                  onFocus={() => setShowSuggestions(suggestions.length > 0 && searchQuery.length > 0)}
-                />
-              </div>
-              {showSuggestions && (
-                <div className="absolute mt-2 w-full max-w-lg lg:max-w-xl xl:max-w-2xl bg-white rounded-lg shadow-lg border z-50">
-                  <ul>
-                    {suggestions.map((s, index) => (
-                      <li 
-                        key={index} 
-                        className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                        onClick={() => handleSuggestionClick(s)}
-                      >
-                        {s}
-                      </li>
-                    ))}
-                  </ul>
+            <div className="p-8 flex flex-col justify-between">
+              <div>
+                <h1 className="text-3xl font-bold mb-2 break-words">{pin.title}</h1>
+                <p className="text-gray-600 mb-6">{pin.description}</p>
+                <div className="flex flex-wrap gap-2">
+                  {pin.tags.map((tag) => (
+                    <span key={tag} className="bg-gray-200 text-gray-700 px-3 py-1 rounded-full text-sm font-medium">
+                      {tag}
+                    </span>
+                  ))}
                 </div>
-              )}
-            </form>
-             <div className="flex items-center gap-4">
-                {renderAuthButtons()}
               </div>
-          </div>
-        </header>
-
-        <main className="w-full">
-          <div className="w-full max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden mt-8 mb-16">
-            <div className="grid grid-cols-1 md:grid-cols-2">
-              {/* Media Side */}
-              <div className="bg-black flex items-center justify-center max-h-[85vh] md:rounded-l-3xl">
-                <MediaElement />
-              </div>
-
-              {/* Content Side */}
-              <div className="p-8 flex flex-col justify-between">
-                <div>
-                  <h1 className="text-3xl font-bold mb-2 break-words">{pin.title}</h1>
-                  <p className="text-gray-600 mb-6">{pin.description}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {pin.tags.map((tag) => (
-                      <span key={tag} className="bg-gray-200 text-gray-700 px-3 py-1 rounded-full text-sm font-medium">
-                        {tag}
-                      </span>
-                    ))}
+              
+              <div className="mt-8 flex items-center justify-between">
+                  <div className="flex items-center gap-6 text-gray-700">
+                      <div className="flex items-center gap-1.5">
+                        <div className="p-2 rounded-full">
+                            <Eye size={22} />
+                        </div>
+                          <span className="font-medium text-sm">{pin.viewCount || 0}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <div onClick={handleLikeClick} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
+                            <Heart size={22} className={`${isLiked ? 'text-primary fill-primary' : 'text-gray-700'}`} />
+                        </div>
+                        <span className="font-medium text-sm">{pin.likes || 0}</span>
+                      </div>
+                        <div className="flex items-center gap-1.5">
+                        <div onClick={handleShareClick} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
+                            <Send size={22} />
+                        </div>
+                          <span className="font-medium text-sm">{pin.shares || 0}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <div className="p-2 rounded-full">
+                            <ArrowDownToLine size={22} />
+                        </div>
+                          <span className="font-medium text-sm">{pin.downloads || 0}</span>
+                      </div>
                   </div>
-                </div>
-                
-                <div className="mt-8 flex items-center justify-between">
-                    <div className="flex items-center gap-6 text-gray-700">
-                        <div className="flex items-center gap-1.5">
-                          <div className="p-2 rounded-full">
-                              <Eye size={22} />
-                          </div>
-                           <span className="font-medium text-sm">{pin.viewCount || 0}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <div onClick={handleLikeClick} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
-                              <Heart size={22} className={`${isLiked ? 'text-primary fill-primary' : 'text-gray-700'}`} />
-                          </div>
-                          <span className="font-medium text-sm">{pin.likes || 0}</span>
-                        </div>
-                         <div className="flex items-center gap-1.5">
-                          <div onClick={handleShareClick} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
-                              <Send size={22} />
-                          </div>
-                           <span className="font-medium text-sm">{pin.shares || 0}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <div className="p-2 rounded-full">
-                              <ArrowDownToLine size={22} />
-                          </div>
-                           <span className="font-medium text-sm">{pin.downloads || 0}</span>
-                        </div>
-                    </div>
-                    <button onClick={handleDownload} className="bg-primary text-white font-bold py-3 px-5 rounded-full hover:bg-primary/90 transition-colors">
-                        Download
-                    </button>
-                </div>
+                  <button onClick={handleDownload} className="bg-primary text-white font-bold py-3 px-5 rounded-full hover:bg-primary/90 transition-colors">
+                      Download
+                  </button>
               </div>
             </div>
           </div>
-          
-        </main>
-      </div>
+        </div>
+      </main>
     </>
   );
 }
