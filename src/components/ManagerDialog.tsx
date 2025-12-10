@@ -216,6 +216,13 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
   
   const isCreateReady = newManagerName.trim() && newPassword && confirmPassword;
 
+  const truncateName = (name: string) => {
+    if (name.length > 10) {
+      return name.substring(0, 10) + '..';
+    }
+    return name;
+  }
+
   return (
     <>
       <ConfirmationDialog
@@ -253,7 +260,6 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
         </DialogContent>
       </Dialog>
 
-
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-4xl grid-rows-[auto,1fr] p-0 max-h-[90vh]">
           <DialogHeader className="p-10 pb-4">
@@ -263,9 +269,9 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
             </DialogDescription>
           </DialogHeader>
           <ScrollArea className="h-full">
-            <div className="grid md:grid-cols-2 gap-x-10 px-10 pb-10">
+            <div className="grid md:grid-cols-5 gap-x-10 px-10 pb-10">
               
-              <div className="space-y-6 pt-2">
+              <div className="space-y-6 pt-2 md:col-span-2">
                 <h3 className="font-semibold text-lg">Create New Manager</h3>
                 <div className="space-y-4">
                     <div className="space-y-2">
@@ -321,7 +327,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                 </Button>
               </div>
               
-              <div className="space-y-4 mt-8 md:mt-0 md:border-l md:border-gray-200 md:pl-10">
+              <div className="space-y-4 mt-8 md:mt-0 md:col-span-3 md:border-l md:border-gray-200 md:pl-10">
                 <Separator className="md:hidden" />
                 <h3 className="font-semibold text-lg pt-4 md:pt-2">Manager List</h3>
                 <div className="space-y-2">
@@ -332,8 +338,8 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                               <div className="flex items-center gap-3">
                                   <UserCircle size={32} className="text-gray-500"/>
                                   <div className="flex flex-col py-2">
-                                      <p className="font-semibold text-sm text-gray-800 break-all">
-                                          {manager.name.length > 10 ? `${manager.name.substring(0, 10)}..` : manager.name}
+                                      <p className="font-semibold text-sm text-gray-800 break-all" title={manager.name}>
+                                          {truncateName(manager.name)}
                                       </p>
                                       <p className="font-mono text-gray-500 break-all text-xs">
                                           {manager.password}
@@ -395,6 +401,7 @@ export default ManagerDialog;
     
 
     
+
 
 
 
