@@ -387,42 +387,38 @@ function AdminPageContent() {
               </>
             )}
             <DropdownMenuGroup>
-                <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)} className="text-base py-2">
-                  <BarChart className="mr-2 h-5 w-5" />
+                <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)} className="text-sm py-2">
+                  <BarChart className="mr-2 h-4 w-4" />
                   <span>Overview</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={toggleFilterView} className="text-base py-2">
-                  <FilterIcon className="mr-2 h-5 w-5" />
+                <DropdownMenuItem onSelect={toggleFilterView} className="text-sm py-2">
+                  <FilterIcon className="mr-2 h-4 w-4" />
                   <span>Filter</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => router.push('/')} className="text-base py-2">
-                    <Eye className="mr-2 h-5 w-5" />
-                    <span>Public View</span>
                 </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)} className="text-base py-2">
-                <FileSearch className="mr-2 h-5 w-5" />
+            <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)} className="text-sm py-2">
+                <FileSearch className="mr-2 h-4 w-4" />
                 <span>Searches</span>
             </DropdownMenuItem>
             {userRole === 'superadmin' && (
                 <>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                    <DropdownMenuItem onSelect={() => setManagerModalOpen(true)} className="text-base py-2">
-                      <Users className="mr-2 h-5 w-5" />
+                    <DropdownMenuItem onSelect={() => setManagerModalOpen(true)} className="text-sm py-2">
+                      <Users className="mr-2 h-4 w-4" />
                       <span>Manager</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)} className="text-base py-2">
-                      <Settings className="mr-2 h-5 w-5" />
+                    <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)} className="text-sm py-2">
+                      <Settings className="mr-2 h-4 w-4" />
                       <span>Settings</span>
                     </DropdownMenuItem>
                 </DropdownMenuGroup>
                 </>
             )}
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={handleSignOut} className="text-base py-2">
-                <LogOut className="mr-2 h-5 w-5" />
+            <DropdownMenuItem onSelect={handleSignOut} className="text-sm py-2">
+                <LogOut className="mr-2 h-4 w-4" />
                 <span>Sign Out</span>
             </DropdownMenuItem>
         </DropdownMenuContent>
@@ -638,6 +634,7 @@ export default function AdminPage() {
     
 
     
+
 
 
 
