@@ -283,8 +283,8 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
               </TabsList>
             </div>
 
-            <TabsContent value="list" className="mt-2 flex-grow overflow-y-auto">
-              <ScrollArea className="h-full">
+            <TabsContent value="list" className="mt-2 flex-grow flex flex-col overflow-y-auto">
+              <ScrollArea className="flex-grow">
                   <div className="px-6 pb-6 space-y-2">
                     {managers.length > 0 ? (
                         managers.map((manager) => (
@@ -409,5 +409,3 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
 };
 
 export default ManagerDialog;
-
-    
