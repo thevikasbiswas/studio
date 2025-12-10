@@ -261,7 +261,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
       </Dialog>
 
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-4xl grid-rows-[auto,1fr] p-0 max-h-[90vh]">
+        <DialogContent className="sm:max-w-6xl grid-rows-[auto,1fr] p-0 max-h-[90vh]">
           <DialogHeader className="p-10 pb-4">
             <DialogTitle className="text-2xl font-bold">Manage Access</DialogTitle>
             <DialogDescription>
@@ -401,6 +401,7 @@ export default ManagerDialog;
     
 
     
+
 
 
 
