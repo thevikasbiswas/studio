@@ -127,7 +127,7 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
         )}
         
         {hovered && (
-          <div className="absolute inset-0 bg-black/40 transition-opacity duration-200 p-3 flex flex-col justify-between items-center">
+          <div className="absolute inset-0 bg-black/30 transition-opacity duration-200 p-3 flex flex-col justify-between items-center">
              <div className="w-full flex justify-between">
                 <button
                 onClick={handleEditClick}

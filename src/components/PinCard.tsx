@@ -89,7 +89,7 @@ export const PinCard = ({ pin }) => {
         )}
 
         {hovered && (
-          <div className="absolute inset-0 bg-black/40 transition-opacity duration-200">
+          <div className="absolute inset-0 bg-black/30 transition-opacity duration-200">
           </div>
         )}
       </div>
