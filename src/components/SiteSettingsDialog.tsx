@@ -239,7 +239,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
         </ScrollArea>
         <DialogFooter className="p-6 pt-4 border-t">
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={handleSave}>Save Changes</Button>
+          <Button onClick={handleSave} className="bg-red-600 text-white hover:bg-red-700">Save Changes</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
