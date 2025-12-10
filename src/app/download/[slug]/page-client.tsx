@@ -169,24 +169,24 @@ export function DownloadPageHeader({ slug }: { slug: string }){
                   <span className="sr-only">Close</span>
                 </DropdownMenuClose>
                 <DropdownMenuGroup className="pt-4">
-                  <DropdownMenuItem onSelect={() => alert("Redirect to Join as creator page")} className="text-sm py-1.5 cursor-pointer">
+                  <DropdownMenuItem className="text-sm py-1.5 cursor-pointer">
                     <span>Join as creator</span>
                   </DropdownMenuItem>
                    <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => alert("Redirect to About Us page")} className="text-sm py-1.5 cursor-pointer">
+                  <DropdownMenuItem className="text-sm py-1.5 cursor-pointer">
                     <span>About Us</span>
                   </DropdownMenuItem>
-                   <DropdownMenuItem onSelect={() => alert("Redirect to Help/FAQ page")} className="text-sm py-1.5 cursor-pointer">
+                   <DropdownMenuItem className="text-sm py-1.5 cursor-pointer">
                     <span>Help/FAQ</span>
                   </DropdownMenuItem>
                    <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => alert("Redirect to License page")} className="text-sm py-1.5 cursor-pointer">
+                  <DropdownMenuItem className="text-sm py-1.5 cursor-pointer">
                     <span>License</span>
                   </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => alert("Redirect to Terms of Service page")} className="text-sm py-1.5 cursor-pointer">
+                  <DropdownMenuItem className="text-sm py-1.5 cursor-pointer">
                     <span>Terms of Service</span>
                   </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => alert("Redirect to Privacy Policy page")} className="text-sm py-1.5 cursor-pointer">
+                  <DropdownMenuItem className="text-sm py-1.5 cursor-pointer">
                     <span>Privacy Policy</span>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
@@ -216,7 +216,7 @@ export function DownloadPageHeader({ slug }: { slug: string }){
                   className="h-12 w-auto object-contain"
                 />
               ) : (
-                <div className="w-full h-full bg-gray-200 rounded-md"></div>
+                <div className="w-32 h-12 bg-gray-200 rounded-md"></div>
               )}
             </div>
           </div>
