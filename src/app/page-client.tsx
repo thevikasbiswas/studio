@@ -13,12 +13,6 @@ import {
   Video,
   X,
   MoreVertical,
-  FileText,
-  Info,
-  Shield,
-  BookText,
-  HelpCircle,
-  UserPlus
 } from 'lucide-react';
 import { PinCard } from '@/components/PinCard';
 import { Button } from '@/components/ui/button';
@@ -34,6 +28,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuGroup,
   DropdownMenuTrigger,
+  DropdownMenuClose,
 } from "@/components/ui/dropdown-menu"
 
 
@@ -179,27 +174,32 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-[200px]">
-                <DropdownMenuGroup>
-                  <DropdownMenuItem onSelect={() => alert("Redirect to License page")} className="text-sm py-1.5 cursor-pointer">
-                    <span>Licence</span>
+                 <DropdownMenuClose className="absolute right-2 top-2 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+                  <X className="h-4 w-4" />
+                  <span className="sr-only">Close</span>
+                </DropdownMenuClose>
+                <DropdownMenuGroup className="pt-4">
+                  <DropdownMenuItem onSelect={() => alert("Redirect to Join as creator page")} className="text-sm py-1.5 cursor-pointer">
+                    <span>Join as creator</span>
                   </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem onSelect={() => alert("Redirect to About Us page")} className="text-sm py-1.5 cursor-pointer">
                     <span>About Us</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => alert("Redirect to Privacy Policy page")} className="text-sm py-1.5 cursor-pointer">
-                    <span>Privacy Policy</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => alert("Redirect to Terms of Service page")} className="text-sm py-1.5 cursor-pointer">
-                    <span>Terms of Service</span>
                   </DropdownMenuItem>
                    <DropdownMenuItem onSelect={() => alert("Redirect to Help/FAQ page")} className="text-sm py-1.5 cursor-pointer">
                     <span>Help/FAQ</span>
                   </DropdownMenuItem>
+                   <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => alert("Redirect to License page")} className="text-sm py-1.5 cursor-pointer">
+                    <span>License</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => alert("Redirect to Terms of Service page")} className="text-sm py-1.5 cursor-pointer">
+                    <span>Terms of Service</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => alert("Redirect to Privacy Policy page")} className="text-sm py-1.5 cursor-pointer">
+                    <span>Privacy Policy</span>
+                  </DropdownMenuItem>
                 </DropdownMenuGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => alert("Redirect to Join as creator page")} className="text-sm py-1.5 cursor-pointer">
-                  <span>Join as creator</span>
-                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
         </div>
