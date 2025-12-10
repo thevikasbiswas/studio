@@ -134,14 +134,14 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-3xl grid-rows-[auto,1fr,auto] p-0 max-h-[90vh]">
-        <DialogHeader className="p-6 pb-4">
+        <DialogHeader className="p-6 pb-4 px-10">
           <DialogTitle className="text-2xl font-bold">Settings</DialogTitle>
           <DialogDescription>
             Customize your site's appearance and SEO metadata.
           </DialogDescription>
         </DialogHeader>
         <ScrollArea className="h-full">
-          <div className="px-6 space-y-8">
+          <div className="px-10 space-y-8">
               {/* Branding Section */}
               <div className="space-y-6">
                   <div>
@@ -168,8 +168,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
                               </div>
                               <div className="text-xs text-gray-500 max-w-xs">
                                   <p className="font-semibold">Drop a file or click.</p>
-                                  <p>Recommended: a 32x32 file.</p>
-                                  <p>.ico, .png, or .svg file.</p>
+                                  <p>Recommended: a 32x32 file. <br /> .ico, .png, or .svg file.</p>
                               </div>
                           </div>
                       </div>
@@ -238,7 +237,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
               </div>
           </div>
         </ScrollArea>
-        <DialogFooter className="p-6 pt-4 border-t">
+        <DialogFooter className="p-6 pt-4 border-t px-10">
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
           <Button onClick={handleSave} className="bg-red-600 text-white hover:bg-red-700">Save Changes</Button>
         </DialogFooter>
