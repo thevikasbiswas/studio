@@ -24,17 +24,17 @@ interface SearchDataDialogProps {
   onOpenChange: (isOpen: boolean) => void;
 }
 
+const IST_OFFSET = 5.5 * 60 * 60 * 1000;
+
 const getTodayInIST = () => {
     const now = new Date();
-    // In a real IST scenario, we'd use a robust date library. For this component, this is sufficient.
-    const offset = 5.5 * 60 * 60 * 1000;
-    const istDate = new Date(now.getTime() + offset);
+    const istDate = new Date(now.getTime() + IST_OFFSET);
     return istDate.toISOString().split('T')[0]; // YYYY-MM-DD format
 };
 
 const formatDate = (date: Date) => {
-    const day = String(date.getUTCDate()).padStart(2, '0');
-    const month = date.toLocaleString('default', { month: 'short', timeZone: 'UTC' });
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = date.toLocaleString('default', { month: 'short' });
     const isToday = date.toISOString().split('T')[0] === getTodayInIST();
     return { day, month, isToday };
 };
@@ -71,18 +71,25 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
   useEffect(() => {
     if (isOpen) {
         const dates = [];
+        const todayStr = getTodayInIST();
+        
         for (let i = 0; i < 7; i++) {
-            const d = new Date();
-            d.setUTCHours(0,0,0,0);
-            const todayOffset = getTodayInIST() === d.toISOString().split('T')[0] ? 0 : 5.5 * 60 * 60 * 1000;
-            d.setTime(d.getTime() + todayOffset)
-            d.setUTCDate(d.getUTCDate() - i);
-            const { day, month, isToday } = formatDate(d);
-            dates.push({ date: d.toISOString().split('T')[0], day, month, isToday });
+            const now = new Date();
+            const istDate = new Date(now.getTime() + IST_OFFSET);
+            istDate.setDate(istDate.getDate() - i);
+            
+            const dateStr = istDate.toISOString().split('T')[0];
+            const { day, month } = formatDate(istDate);
+
+            dates.push({ 
+                date: dateStr, 
+                day, 
+                month, 
+                isToday: dateStr === todayStr 
+            });
         }
         setLast7Days(dates.reverse());
 
-        const todayStr = getTodayInIST();
         setSelectedDate(todayStr);
         processSearchData(todayStr);
     }
@@ -244,5 +251,6 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
 export default SearchDataDialog;
     
     
+
 
 
