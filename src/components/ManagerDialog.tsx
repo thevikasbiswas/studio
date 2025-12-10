@@ -242,7 +242,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
           </DialogHeader>
           <div className="grid md:grid-cols-2 gap-x-10 px-10 pb-10 overflow-hidden h-full">
               
-            <div className="space-y-6 pt-6 pr-10 border-r border-gray-200">
+            <div className="space-y-6 pt-2 pr-10 border-r border-gray-200">
               <h3 className="font-semibold text-lg">Create New Manager</h3>
               <div className="space-y-4">
                   <div className="space-y-2">
@@ -298,7 +298,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
               </Button>
             </div>
             
-            <div className="space-y-4 flex flex-col h-full overflow-hidden pt-6">
+            <div className="space-y-4 flex flex-col h-full overflow-hidden pt-2">
               <h3 className="font-semibold text-lg">Manager List</h3>
               <ScrollArea className="flex-grow pr-4 -mr-4" style={{ overflowX: 'hidden' }}>
                 <div className="space-y-2">
@@ -307,11 +307,11 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                     <div key={manager.id} className="p-2 bg-gray-100 rounded-lg">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                                <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 text-gray-500 hover:bg-gray-200" onClick={() => handleOpenEditDialog(manager)}>
-                                    <UserCircle size={28}/>
+                                <Button variant="ghost" size="icon" className="rounded-full h-8 w-8 text-gray-500 hover:bg-gray-200" onClick={() => handleOpenEditDialog(manager)}>
+                                    <UserCircle size={24}/>
                                 </Button>
                                 <div className="flex flex-col">
-                                    <p className="font-semibold text-sm text-gray-800 break-all">
+                                    <p className="font-semibold text-xs text-gray-800 break-all">
                                         {manager.name}
                                     </p>
                                     <p className="font-mono text-xs text-gray-500 break-all">
@@ -319,9 +319,9 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                                     </p>
                                 </div>
                             </div>
-                            <div className="flex items-center">
-                                <Button variant="ghost" size="icon" className="text-blue-600 hover:text-blue-700 h-9 w-9 flex-shrink-0" onClick={() => handleManagerClick(manager.id)}>
-                                    <Eye size={20} />
+                            <div className="flex items-center gap-1">
+                                <Button variant="ghost" size="icon" className="text-blue-600 hover:text-blue-700 h-8 w-8 flex-shrink-0" onClick={() => handleManagerClick(manager.id)}>
+                                    <Eye size={18} />
                                 </Button>
                                 <Button
                                     variant="ghost"
@@ -329,20 +329,20 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                                     className="text-destructive hover:text-destructive h-8 w-8 flex-shrink-0"
                                     onClick={() => setIsConfirmingDelete(manager.id)}
                                 >
-                                    <Trash2 size={16} />
+                                    <Trash2 size={14} />
                                 </Button>
                             </div>
                         </div>
-                         <div className="flex items-center justify-end gap-4 text-xs text-gray-600 mt-1">
-                            <div className="flex items-center gap-1.5" title="Total Uploads">
+                         <div className="flex items-center justify-end gap-3 text-xs text-gray-600 pr-2">
+                            <div className="flex items-center gap-1" title="Total Uploads">
                                 <UploadCloud size={14} />
                                 <span>{manager.totalUploads}</span>
                             </div>
-                            <div className="flex items-center gap-1.5" title="Image Uploads">
+                            <div className="flex items-center gap-1" title="Image Uploads">
                                 <Image size={14} />
                                 <span>{manager.imageUploads}</span>
                             </div>
-                            <div className="flex items-center gap-1.5" title="Video Uploads">
+                            <div className="flex items-center gap-1" title="Video Uploads">
                                 <Video size={14} />
                                 <span>{manager.videoUploads}</span>
                             </div>
@@ -366,5 +366,3 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
 };
 
 export default ManagerDialog;
-
-    
