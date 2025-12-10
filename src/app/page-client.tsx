@@ -193,7 +193,7 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
       return (
         <a href="https://github.com/sponsors/google" target="_blank" rel="noopener noreferrer" className="group">
           <Button variant="outline" className="bg-white text-black rounded-full px-4 py-3 text-base font-bold hover:bg-gray-100 transition-colors flex items-center gap-2 border-gray-300">
-              <Heart className="w-5 h-5 text-black fill-black group-hover:text-red-500 group-hover:fill-red-500 transition-colors" />
+              <Heart className="w-5 h-5 text-black fill-black group-hover:text-primary group-hover:fill-primary transition-colors" />
               <span>Donate</span>
           </Button>
         </a>
@@ -201,7 +201,7 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
     }
     
     return (
-      <Button onClick={() => router.push('/admin')} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors border-none">
+      <Button onClick={() => router.push('/admin')} className="bg-primary text-white rounded-full px-6 py-3 text-base font-bold hover:bg-primary/90 transition-colors border-none">
         Upload
       </Button>
     );

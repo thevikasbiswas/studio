@@ -66,7 +66,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
           <div className="pt-8 w-full">
             <Button
               onClick={handleGoogleSignIn}
-              className="w-full bg-red-600 text-white hover:bg-red-700"
+              className="w-full bg-primary text-white hover:bg-primary/90"
             >
               Continue with Google
             </Button>

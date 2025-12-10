@@ -401,7 +401,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                     {...getRootProps()}
                     className={`relative flex flex-col items-center justify-center p-4 border-2 border-dashed rounded-2xl h-full min-h-[450px] text-center
                       ${isEditMode ? 'bg-gray-200' : 'bg-gray-50'}
-                      ${isDragActive ? 'border-red-500' : 'border-gray-300'}
+                      ${isDragActive ? 'border-primary' : 'border-gray-300'}
                       ${preview ? 'p-0 border-none' : ''}
                       ${!preview && !isEditMode ? 'cursor-pointer' : 'cursor-default'}
                     `}
@@ -434,7 +434,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                       placeholder="Add a title"
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      className="text-base p-3 bg-gray-50 rounded-xl border-gray-200 placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
+                      className="text-base p-3 bg-gray-50 rounded-xl border-gray-200 placeholder:text-gray-400 focus:ring-2 focus:ring-primary/50"
                     />
                   </div>
                   <div className="space-y-2 relative">
@@ -444,7 +444,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                       placeholder="Add a detailed description"
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
-                      className="text-base p-3 bg-gray-50 rounded-xl border-gray-200 placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
+                      className="text-base p-3 bg-gray-50 rounded-xl border-gray-200 placeholder:text-gray-400 focus:ring-2 focus:ring-primary/50"
                       rows={5}
                     />
                   </div>
@@ -458,7 +458,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                       value={tags}
                       onChange={handleTagsChange}
                       onBlur={() => setTimeout(() => setTagSuggestions([]), 150)}
-                      className="text-base p-3 bg-gray-50 rounded-xl border-gray-200 placeholder:text-gray-400 focus:ring-2 focus:ring-red-400"
+                      className="text-base p-3 bg-gray-50 rounded-xl border-gray-200 placeholder:text-gray-400 focus:ring-2 focus:ring-primary/50"
                     />
                     {tagSuggestions.length > 0 && (
                         <div className="absolute z-10 w-full bg-white border border-gray-200 rounded-md shadow-lg mt-1 max-h-40 overflow-y-auto">
@@ -489,7 +489,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                 <Button 
                     type="submit" 
                     form="upload-dialog-form"
-                    className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-full"
+                    className="bg-primary hover:bg-primary/90 text-white font-bold py-3 px-6 rounded-full"
                     disabled={isUploading || isGenerating || (!file && !isEditMode)}
                 >
                     {isUploading ? (isEditMode ? 'Saving...' : 'Publishing...') : (isEditMode ? 'Save Changes' : 'Publish')}

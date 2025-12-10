@@ -155,7 +155,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
                            <div className="flex items-center gap-4 mt-1">
                               <div
                                   {...getFaviconRootProps()}
-                                  className="flex-shrink-0 flex justify-center items-center p-4 border-2 border-gray-300 border-dashed rounded-full cursor-pointer hover:border-red-400 transition bg-gray-50 w-24 h-24"
+                                  className="flex-shrink-0 flex justify-center items-center p-4 border-2 border-gray-300 border-dashed rounded-full cursor-pointer hover:border-primary/50 transition bg-gray-50 w-24 h-24"
                               >
                                   <input {...getFaviconInputProps()} />
                                   {favicon ? (
@@ -177,7 +177,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
                           <Label htmlFor="logo" className="font-medium">Logo</Label>
                            <div
                               {...getLogoRootProps()}
-                              className="mt-1 flex justify-center items-center p-4 border-2 border-gray-300 border-dashed rounded-xl cursor-pointer hover:border-red-400 transition bg-gray-50 h-24"
+                              className="mt-1 flex justify-center items-center p-4 border-2 border-gray-300 border-dashed rounded-xl cursor-pointer hover:border-primary/50 transition bg-gray-50 h-24"
                               >
                               <input {...getLogoInputProps()} />
                               {logo ? (
@@ -239,7 +239,7 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
         </ScrollArea>
         <DialogFooter className="p-6 pt-4 border-t px-10">
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={handleSave} className="bg-red-600 text-white hover:bg-red-700">Save Changes</Button>
+          <Button onClick={handleSave} className="bg-primary text-white hover:bg-primary/90">Save Changes</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

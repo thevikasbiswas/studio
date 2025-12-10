@@ -248,7 +248,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
           </div>
           <DialogFooter className="p-10 pt-4">
             <Button variant="outline" onClick={handleCloseEditDialog}>Cancel</Button>
-            <Button onClick={handleUpdateManager} className="bg-red-600 text-white hover:bg-red-700">Save Changes</Button>
+            <Button onClick={handleUpdateManager} className="bg-primary text-white hover:bg-primary/90">Save Changes</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -313,7 +313,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                 disabled={!isCreateReady}
                 className={cn(
                     "w-full transition-colors",
-                    isCreateReady && "bg-red-600 hover:bg-red-700 text-white"
+                    isCreateReady && "bg-primary hover:bg-primary/90 text-white"
                 )}
                 >
                 Create Password
@@ -430,4 +430,5 @@ export default ManagerDialog;
     
 
     
+
 

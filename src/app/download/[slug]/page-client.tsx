@@ -244,7 +244,7 @@ export default function DownloadPageContent({ slug }: { slug: string }) {
     return (
       <a href="https://github.com/sponsors/google" target="_blank" rel="noopener noreferrer" className="group">
         <Button variant="outline" className="bg-white text-black rounded-full px-4 py-3 text-base font-bold hover:bg-gray-100 transition-colors flex items-center gap-2 border-gray-300">
-            <Heart className="w-5 h-5 text-black fill-black group-hover:text-red-500 group-hover:fill-red-500 transition-colors" />
+            <Heart className="w-5 h-5 text-black fill-black group-hover:text-primary group-hover:fill-primary transition-colors" />
             <span>Donate</span>
         </Button>
       </a>
@@ -386,7 +386,7 @@ export default function DownloadPageContent({ slug }: { slug: string }) {
                         </div>
                         <div className="flex items-center gap-1.5">
                           <div onClick={handleLikeClick} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
-                              <Heart size={22} className={`${isLiked ? 'text-red-600 fill-red-600' : 'text-gray-700'}`} />
+                              <Heart size={22} className={`${isLiked ? 'text-primary fill-primary' : 'text-gray-700'}`} />
                           </div>
                           <span className="font-medium text-sm">{pin.likes || 0}</span>
                         </div>
@@ -403,7 +403,7 @@ export default function DownloadPageContent({ slug }: { slug: string }) {
                            <span className="font-medium text-sm">{pin.downloads || 0}</span>
                         </div>
                     </div>
-                    <button onClick={handleDownload} className="bg-red-600 text-white font-bold py-3 px-5 rounded-full hover:bg-red-700 transition-colors">
+                    <button onClick={handleDownload} className="bg-primary text-white font-bold py-3 px-5 rounded-full hover:bg-primary/90 transition-colors">
                         Download
                     </button>
                 </div>

@@ -195,12 +195,12 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
                     style={{ animationDelay: `${index * 50}ms` }}
                     className={cn(
                         "rounded-lg shadow-md cursor-pointer transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg animate-in fade-in-0 slide-in-from-top-4 fill-mode-forwards",
-                        selectedDate === date && "ring-2 ring-offset-2 ring-red-500"
+                        selectedDate === date && "ring-2 ring-offset-2 ring-primary"
                     )}
                 >
                     <div className={cn(
                         "text-white text-center py-1 rounded-t-lg", 
-                        isToday ? "bg-red-600" : "bg-gray-400"
+                        isToday ? "bg-primary" : "bg-gray-400"
                     )}>
                         <span className="text-xs font-bold uppercase tracking-wider">{isToday ? "Today" : month}</span>
                     </div>
@@ -244,4 +244,5 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
 export default SearchDataDialog;
     
     
+
 
