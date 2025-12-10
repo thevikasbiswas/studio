@@ -178,24 +178,24 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
                   <span className="sr-only">Close</span>
                 </DropdownMenuClose>
                 <DropdownMenuGroup className="pt-4">
-                  <DropdownMenuItem className="text-sm py-1.5 cursor-pointer">
+                  <DropdownMenuItem onSelect={() => alert('Join as creator clicked!')} className="text-sm py-1.5 cursor-pointer">
                     <span>Join as creator</span>
                   </DropdownMenuItem>
                    <DropdownMenuSeparator />
-                  <DropdownMenuItem className="text-sm py-1.5 cursor-pointer">
+                  <DropdownMenuItem onSelect={() => alert('About Us clicked!')} className="text-sm py-1.5 cursor-pointer">
                     <span>About Us</span>
                   </DropdownMenuItem>
-                   <DropdownMenuItem className="text-sm py-1.5 cursor-pointer">
+                   <DropdownMenuItem onSelect={() => alert('Help/FAQ clicked!')} className="text-sm py-1.5 cursor-pointer">
                     <span>Help/FAQ</span>
                   </DropdownMenuItem>
                    <DropdownMenuSeparator />
-                  <DropdownMenuItem className="text-sm py-1.5 cursor-pointer">
+                  <DropdownMenuItem onSelect={() => alert('License clicked!')} className="text-sm py-1.5 cursor-pointer">
                     <span>License</span>
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="text-sm py-1.5 cursor-pointer">
+                  <DropdownMenuItem onSelect={() => alert('ToS clicked!')} className="text-sm py-1.5 cursor-pointer">
                     <span>Terms of Service</span>
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="text-sm py-1.5 cursor-pointer">
+                  <DropdownMenuItem onSelect={() => alert('Privacy clicked!')} className="text-sm py-1.5 cursor-pointer">
                     <span>Privacy Policy</span>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
@@ -395,7 +395,7 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
     <div className="flex flex-col flex-1 overflow-hidden">
       {renderFilterBar()}
       <main className="flex-1 overflow-y-auto">
-        <div className="px-4 pt-2 pb-4">
+        <div className="container mx-auto px-4 pt-2 pb-4">
           {!initialLoading && pinsToDisplay.length > 0 ? (
             <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 2xl:columns-6 gap-4">
               {pinsToDisplay.map((pin) => (
