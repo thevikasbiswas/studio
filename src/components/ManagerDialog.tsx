@@ -234,7 +234,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
 
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-4xl grid-rows-[auto,1fr] p-0 max-h-[90vh]">
-          <DialogHeader className="p-6 pb-4 px-10">
+          <DialogHeader className="p-10 pb-4">
             <DialogTitle className="text-2xl font-bold">Manage Access</DialogTitle>
             <DialogDescription>
               Create, edit, or remove access for content managers.
@@ -301,7 +301,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
             <div className="py-6 space-y-4 flex flex-col h-full overflow-y-hidden">
               <h3 className="font-semibold text-lg">Manager List</h3>
               <ScrollArea className="flex-grow pr-4 -mr-4">
-                <div className="space-y-3 h-full">
+                <div className="space-y-3 h-full overflow-x-hidden">
                 {managers.length > 0 ? (
                     managers.map((manager) => (
                     <div key={manager.id} className="p-3 bg-gray-100 rounded-lg">
@@ -333,8 +333,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                                 </Button>
                             </div>
                         </div>
-                         <Separator className="my-2" />
-                         <div className="flex items-center justify-end gap-4 text-xs text-gray-600">
+                         <div className="flex items-center justify-end gap-4 text-xs text-gray-600 mt-2">
                             <div className="flex items-center gap-1.5" title="Total Uploads">
                                 <UploadCloud size={14} />
                                 <span>{manager.totalUploads}</span>
