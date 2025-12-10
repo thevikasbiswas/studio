@@ -181,29 +181,23 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
               <DropdownMenuContent align="end" className="w-[200px]">
                 <DropdownMenuGroup>
                   <DropdownMenuItem onSelect={() => alert("Redirect to License page")} className="text-sm py-1.5 cursor-pointer">
-                    <FileText className="mr-3 h-4 w-4" />
                     <span>Licence</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => alert("Redirect to About Us page")} className="text-sm py-1.5 cursor-pointer">
-                    <Info className="mr-3 h-4 w-4" />
                     <span>About Us</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => alert("Redirect to Privacy Policy page")} className="text-sm py-1.5 cursor-pointer">
-                    <Shield className="mr-3 h-4 w-4" />
                     <span>Privacy Policy</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => alert("Redirect to Terms of Service page")} className="text-sm py-1.5 cursor-pointer">
-                    <BookText className="mr-3 h-4 w-4" />
                     <span>Terms of Service</span>
                   </DropdownMenuItem>
                    <DropdownMenuItem onSelect={() => alert("Redirect to Help/FAQ page")} className="text-sm py-1.5 cursor-pointer">
-                    <HelpCircle className="mr-3 h-4 w-4" />
                     <span>Help/FAQ</span>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => alert("Redirect to Join as creator page")} className="text-sm py-1.5 cursor-pointer">
-                  <UserPlus className="mr-3 h-4 w-4" />
                   <span>Join as creator</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -222,7 +216,7 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
   return (
     <>
       <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
-      <header className="sticky top-0 z-40 bg-white p-4 border-b">
+      <header className="sticky top-0 z-40 bg-white p-4">
         <div className="flex items-center gap-4 w-full">
           <div onClick={handleLogoClick} className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
             {isClient ? (
@@ -358,7 +352,7 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
     return (
       <div className="bg-white">
         <div className="container mx-auto px-4 py-2 flex items-center justify-center">
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <Button 
                 variant={activeFilters.sort === 'new' ? 'default' : 'secondary'} 
                 onClick={() => handleFilterClick('new', 'sort')}
