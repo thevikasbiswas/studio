@@ -148,6 +148,15 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
   };
 
   const renderAuthButtons = () => {
+    if (!isClient || isUserLoading) {
+       return (
+         <div className="flex items-center gap-2">
+           <div className="w-28 h-12 bg-gray-200 rounded-full animate-pulse"></div>
+           <div className="w-10 h-10 bg-gray-200 rounded-full animate-pulse"></div>
+         </div>
+       );
+    }
+    
     if (!user) {
       return (
         <div className="flex items-center gap-2">
@@ -210,14 +219,14 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
         <div className="flex items-center gap-4 w-full">
           <div onClick={handleLogoClick} className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
              <div className="w-full h-full flex items-center justify-center">
-              {siteSettings.logo ? (
+              {isClient && siteSettings.logo ? (
                 <img 
                   src={siteSettings.logo}
                   alt={siteSettings.name || 'Site Logo'}
                   className="h-12 w-auto object-contain"
                 />
               ) : (
-                <div className="w-full h-full bg-gray-200 rounded-md"></div>
+                <div className="w-full h-full bg-gray-200 rounded-md animate-pulse"></div>
               )}
             </div>
           </div>
@@ -252,14 +261,7 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
           </form>
           
           <div className="flex items-center gap-2">
-            {!isClient || isUserLoading ? (
-              <div className="flex items-center gap-2">
-                <div className="w-28 h-12 bg-gray-200 rounded-full"></div>
-                <div className="w-10 h-10 bg-gray-200 rounded-full"></div>
-              </div>
-            ) : (
-              renderAuthButtons()
-            )}
+            {renderAuthButtons()}
           </div>
         </div>
       </header>
