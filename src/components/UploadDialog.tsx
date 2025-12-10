@@ -35,7 +35,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
   const [tags, setTags] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [uploadStats, setUploadStats] = useState({ total: 0, images: 0, videos: 0 });
 
   // State for tag suggestions
   const [allTags, setAllTags] = useState<string[]>([]);
@@ -70,26 +69,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 
     if (isOpen) {
         try {
-            const uploaderId = sessionStorage.getItem('uploaderId');
-            const userRole = sessionStorage.getItem('adminRole');
             const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
-            
-            const pinsToCount = userRole === 'superadmin' 
-                ? existingPins
-                : existingPins.filter(pin => pin.uploaderId === uploaderId);
-
-            const stats = pinsToCount
-                .reduce((acc, pin) => {
-                    acc.total++;
-                    if (pin.mediaType === 'image') {
-                        acc.images++;
-                    } else if (pin.mediaType === 'video') {
-                        acc.videos++;
-                    }
-                    return acc;
-                }, { total: 0, images: 0, videos: 0 });
-            
-            setUploadStats(stats);
             
             // Extract all unique tags from all pins for suggestions
             const uniqueTags = new Set<string>();
@@ -102,7 +82,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 
         } catch (error) {
             console.error("Failed to read pins from local storage", error);
-            setUploadStats({ total: 0, images: 0, videos: 0 });
             setAllTags([]);
         }
     }
@@ -390,12 +369,12 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-4xl p-0 grid grid-rows-[auto,1fr,auto] max-h-[90vh]">
-        <DialogHeader className="p-6 pb-2">
+        <DialogHeader className="p-8 pb-4">
             <DialogTitle className="text-xl">{isEditMode ? 'Edit Media' : 'Upload Media'}</DialogTitle>
         </DialogHeader>
           <form id="upload-dialog-form" onSubmit={handleSubmit} className="overflow-hidden">
             <ScrollArea className="h-full">
-              <div className="grid md:grid-cols-2 gap-8 p-6">
+              <div className="grid md:grid-cols-2 gap-8 p-8 pt-0">
                 <div className="flex flex-col space-y-4">
                   <div
                     {...getRootProps()}
@@ -481,7 +460,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
               </div>
             </ScrollArea>
           </form>
-          <DialogFooter className="p-6 pt-4 border-t mt-auto">
+          <DialogFooter className="p-8 pt-4 border-t mt-auto">
              <div className="flex justify-end items-center w-full">
                 <Button 
                     type="submit" 
