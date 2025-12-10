@@ -38,9 +38,17 @@ interface ManagerWithStats extends Manager {
   videoUploads: number;
 }
 
+interface AdminStats {
+  totalUploads: number;
+  imageUploads: number;
+  videoUploads: number;
+}
+
 
 const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) => {
   const [managers, setManagers] = useState<ManagerWithStats[]>([]);
+  const [adminStats, setAdminStats] = useState<AdminStats>({ totalUploads: 0, imageUploads: 0, videoUploads: 0 });
+
   const [newManagerName, setNewManagerName] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -54,42 +62,55 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
   const { toast } = useToast();
   const router = useRouter();
   
-  const getManagersWithStats = useCallback((): ManagerWithStats[] => {
+  const loadData = useCallback(() => {
     try {
       const storedManagers: Manager[] = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
       const allPins: any[] = JSON.parse(localStorage.getItem('userPins') || '[]');
-      
-      return storedManagers.map(manager => {
-        const stats = allPins.reduce((acc, pin) => {
-          if (pin.uploaderId === manager.id) {
-            acc.totalUploads++;
-            if (pin.mediaType === 'image') {
-              acc.imageUploads++;
-            } else if (pin.mediaType === 'video') {
-              acc.videoUploads++;
-            }
+
+      const newAdminStats: AdminStats = { totalUploads: 0, imageUploads: 0, videoUploads: 0 };
+      const managerUploads: { [id: string]: AdminStats } = {};
+
+      allPins.forEach(pin => {
+          const uploaderId = pin.uploaderId;
+          if (uploaderId === 'superadmin') {
+              newAdminStats.totalUploads++;
+              if (pin.mediaType === 'image') newAdminStats.imageUploads++;
+              else if (pin.mediaType === 'video') newAdminStats.videoUploads++;
+          } else {
+              if (!managerUploads[uploaderId]) {
+                  managerUploads[uploaderId] = { totalUploads: 0, imageUploads: 0, videoUploads: 0 };
+              }
+              managerUploads[uploaderId].totalUploads++;
+              if (pin.mediaType === 'image') managerUploads[uploaderId].imageUploads++;
+              else if (pin.mediaType === 'video') managerUploads[uploaderId].videoUploads++;
           }
-          return acc;
-        }, { totalUploads: 0, imageUploads: 0, videoUploads: 0 });
-        
-        return { ...manager, name: manager.name || manager.id, ...stats };
       });
+      setAdminStats(newAdminStats);
+      
+      const managersWithStats = storedManagers.map(manager => ({
+        ...manager,
+        name: manager.name || manager.id,
+        ... (managerUploads[manager.id] || { totalUploads: 0, imageUploads: 0, videoUploads: 0 }),
+      }));
+      setManagers(managersWithStats);
+
     } catch (error) {
       console.error("Failed to load manager data:", error);
-      return [];
+      setManagers([]);
+      setAdminStats({ totalUploads: 0, imageUploads: 0, videoUploads: 0 });
     }
   }, []);
 
   useEffect(() => {
     if (isOpen) {
-      setManagers(getManagersWithStats());
+      loadData();
     } else {
         // Reset state when dialog closes
         setNewManagerName('');
         setNewPassword('');
         setConfirmPassword('');
     }
-  }, [isOpen, getManagersWithStats]);
+  }, [isOpen, loadData]);
 
   const handleAddManager = () => {
     if (!newManagerName.trim()) {
@@ -128,7 +149,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
     const updatedManagers = [...currentManagers, newManager];
     localStorage.setItem('managerPasswords', JSON.stringify(updatedManagers));
     
-    setManagers(getManagersWithStats());
+    loadData(); // Reload all data
 
     setNewManagerName('');
     setNewPassword('');
@@ -140,10 +161,10 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
   };
 
   const handleDeleteManager = (id: string) => {
-    const updatedManagers = managers.filter((manager) => manager.id !== id);
-    const plainManagers = updatedManagers.map(({id, name, password}) => ({id, name, password}));
-    localStorage.setItem('managerPasswords', JSON.stringify(plainManagers));
-    setManagers(updatedManagers);
+    const currentManagers = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
+    const updatedManagers = currentManagers.filter((manager) => manager.id !== id);
+    localStorage.setItem('managerPasswords', JSON.stringify(updatedManagers));
+    loadData(); // Reload all data
     setIsConfirmingDelete(null);
     toast({
       title: 'Success',
@@ -180,13 +201,13 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
         return;
     }
     
-    const updatedManagers = managers.map(m => 
+    const currentManagers = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
+    const updatedManagers = currentManagers.map(m => 
         m.id === editingManager.id ? { ...m, name: editName.trim(), password: editPassword } : m
     );
     
-    const plainManagers = updatedManagers.map(({ id, name, password }) => ({ id, name, password }));
-    localStorage.setItem('managerPasswords', JSON.stringify(plainManagers));
-    setManagers(updatedManagers);
+    localStorage.setItem('managerPasswords', JSON.stringify(updatedManagers));
+    loadData(); // Reload all data
     
     toast({ title: 'Success', description: 'Manager details have been updated.' });
     handleCloseEditDialog();
@@ -271,7 +292,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                             className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
                             onClick={() => setShowPassword(!showPassword)}
                         >
-                            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                            <EyeOff size={16} className="text-gray-500"/>
                         </Button>
                     </div>
                 </div>
@@ -298,20 +319,48 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
               </Button>
             </div>
             
-            <div className="space-y-2 flex flex-col h-full overflow-hidden">
-              <h3 className="font-semibold text-lg">Manager List</h3>
+            <div className="space-y-4 flex flex-col h-full overflow-hidden">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg mb-2">
+                  <div className="flex items-center">
+                      <div className="flex items-center gap-2 pl-2 flex-grow">
+                          <UserCircle size={28} className="text-blue-600"/>
+                          <div className="flex flex-col py-1">
+                              <p className="font-semibold text-base text-gray-800 break-all">
+                                  Vikas Biswas
+                              </p>
+                              <p className="font-normal text-gray-500 break-all text-sm">
+                                  Administrator
+                              </p>
+                          </div>
+                      </div>
+                       <div className="flex items-center justify-end gap-2 text-xs text-gray-600 pr-3">
+                          <div className="flex items-center gap-1" title="Total Uploads">
+                              <UploadCloud size={14} />
+                              <span className="font-semibold">{adminStats.totalUploads}</span>
+                          </div>
+                          <div className="flex items-center gap-1" title="Image Uploads">
+                              <Image size={14} />
+                              <span className="font-semibold">{adminStats.imageUploads}</span>
+                          </div>
+                          <div className="flex items-center gap-1" title="Video Uploads">
+                              <Video size={14} />
+                              <span className="font-semibold">{adminStats.videoUploads}</span>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+
+              <h3 className="font-semibold text-lg pt-2">Manager List</h3>
               <ScrollArea className="flex-grow pr-4 -mr-4">
                 <div className="space-y-2">
                 {managers.length > 0 ? (
                     managers.map((manager) => (
                     <div key={manager.id} className="bg-gray-100 rounded-lg">
                         <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2 pl-2 py-2">
-                                <Button variant="ghost" size="icon" className="rounded-full h-9 w-9 text-gray-500 hover:bg-gray-200" onClick={() => handleOpenEditDialog(manager)}>
-                                    <UserCircle size={24}/>
-                                </Button>
-                                <div className="flex flex-col">
-                                    <p className="font-semibold text-gray-800 break-all">
+                            <div className="flex items-center gap-2 pl-2">
+                                 <UserCircle size={28} className="text-gray-500"/>
+                                <div className="flex flex-col py-1">
+                                    <p className="font-semibold text-base text-gray-800 break-all">
                                         {manager.name}
                                     </p>
                                     <p className="font-mono text-gray-500 break-all text-sm">
@@ -319,9 +368,12 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                                     </p>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-0 pr-1">
+                            <div className="flex items-center gap-0.5 pr-1">
                                 <Button variant="ghost" size="icon" className="text-blue-600 hover:text-blue-700 h-9 w-9 flex-shrink-0" onClick={() => handleManagerClick(manager.id)}>
-                                    <Eye size={18} />
+                                    <Eye size={20} />
+                                </Button>
+                                <Button variant="ghost" size="icon" className="text-gray-600 hover:text-gray-700 h-9 w-9 flex-shrink-0" onClick={() => handleOpenEditDialog(manager)}>
+                                    <Pencil size={16} />
                                 </Button>
                                 <Button
                                     variant="ghost"
@@ -329,11 +381,11 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                                     className="text-destructive hover:text-destructive h-9 w-9 flex-shrink-0"
                                     onClick={() => setIsConfirmingDelete(manager.id)}
                                 >
-                                    <Trash2 size={15} />
+                                    <Trash2 size={16} />
                                 </Button>
                             </div>
                         </div>
-                         <div className="flex items-center justify-end gap-3 text-xs text-gray-600 pb-1 pr-3">
+                         <div className="flex items-center justify-end gap-3 text-xs text-gray-600 pb-1.5 pr-3">
                             <div className="flex items-center gap-1" title="Total Uploads">
                                 <UploadCloud size={12} />
                                 <span>{manager.totalUploads}</span>
