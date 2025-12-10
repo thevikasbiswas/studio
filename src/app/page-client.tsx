@@ -62,8 +62,11 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [searchableTerms, setSearchableTerms] = useState<string[]>([]);
   const searchContainerRef = useRef<HTMLDivElement>(null);
+  
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+    setIsClient(true);
     const handleStorageChange = () => {
         const savedSettings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
         setSiteSettings(savedSettings);
@@ -132,8 +135,8 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
   };
 
   const renderAuthButtons = () => {
-    if (isUserLoading) {
-      return <div className="w-24 h-12 bg-gray-200 rounded-full animate-pulse"></div>;
+    if (!isClient || isUserLoading) {
+      return <div className="w-28 h-12 bg-gray-200 rounded-full animate-pulse"></div>;
     }
 
     if (!user) {
@@ -160,7 +163,7 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
       <header className="sticky top-0 z-40 bg-white p-4 border-b">
         <div className="flex items-center gap-4 w-full">
           <div onClick={handleLogoClick} className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
-            {siteSettings.logo ? (
+            {isClient && siteSettings.logo ? (
               <img 
                 src={siteSettings.logo}
                 alt={siteSettings.name || 'Site Logo'}
@@ -366,3 +369,5 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
     </div>
   );
 }
+
+    

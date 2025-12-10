@@ -65,8 +65,11 @@ export function DownloadPageHeader({ slug }: { slug: string }){
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [searchableTerms, setSearchableTerms] = useState<string[]>([]);
   const searchContainerRef = useRef<HTMLDivElement>(null);
+  
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+     setIsClient(true);
      const handleStorageChange = () => {
         const settings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
         setSiteSettings(settings);
@@ -127,8 +130,8 @@ export function DownloadPageHeader({ slug }: { slug: string }){
   };
 
   const renderAuthButtons = () => {
-    if (isUserLoading) {
-      return <div className="w-24 h-12 bg-gray-200 rounded-full animate-pulse"></div>;
+    if (!isClient || isUserLoading) {
+      return <div className="w-28 h-12 bg-gray-200 rounded-full animate-pulse"></div>;
     }
     
     return (
@@ -146,7 +149,7 @@ export function DownloadPageHeader({ slug }: { slug: string }){
       <div className="flex items-center gap-4 w-full max-w-7xl mx-auto">
         <Link href="/" passHref>
           <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
-            {siteSettings.logo ? (
+            {isClient && siteSettings.logo ? (
               <img 
                 src={siteSettings.logo}
                 alt={siteSettings.name || 'Site Logo'}
@@ -431,3 +434,5 @@ export function DownloadPageMain({ slug }: { slug: string }) {
     </>
   );
 }
+
+    
