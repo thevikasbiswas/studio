@@ -201,46 +201,6 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
                       <p className="text-sm text-gray-500">Update your site's logo, favicon, and theme color.</p>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8 items-start">
-                      {/* Theme Color Picker */}
-                      <div className="space-y-2">
-                        <Label htmlFor="themeColor" className="font-medium">Theme Color</Label>
-                        <div className="flex items-center gap-4 mt-1">
-                          <Input
-                            id="themeColor"
-                            type="color"
-                            value={themeColor}
-                            onChange={(e) => setThemeColor(e.target.value)}
-                            className="p-1 h-12 w-24 cursor-pointer"
-                          />
-                           <div className="text-xs text-gray-500 max-w-xs">
-                                <p className="font-semibold">Click to choose.</p>
-                                <p>Select a primary color for buttons and highlights across the site.</p>
-                            </div>
-                        </div>
-                      </div>
-                      {/* Favicon Upload */}
-                      <div className="space-y-2">
-                          <Label htmlFor="favicon" className="font-medium">Favicon</Label>
-                           <div className="flex items-center gap-4 mt-1">
-                              <div
-                                  {...getFaviconRootProps()}
-                                  className="flex-shrink-0 flex justify-center items-center p-4 border-2 border-gray-300 border-dashed rounded-full cursor-pointer hover:border-primary/50 transition bg-gray-50 w-24 h-24"
-                              >
-                                  <input {...getFaviconInputProps()} />
-                                  {favicon ? (
-                                      <img src={favicon} alt="Favicon preview" className="w-10 h-10 object-contain" />
-                                  ) : (
-                                      <div className="space-y-1 text-center">
-                                          <ImageIcon className="mx-auto h-8 w-8 text-gray-400" />
-                                      </div>
-                                  )}
-                              </div>
-                              <div className="text-xs text-gray-500 max-w-xs">
-                                  <p className="font-semibold">Drop a file or click.</p>
-                                  <p>Recommended: a 32x32 file. <br /> .ico, .png, or .svg file.</p>
-                              </div>
-                          </div>
-                      </div>
                       {/* Logo Upload */}
                       <div className="space-y-2">
                           <Label htmlFor="logo" className="font-medium">Logo</Label>
@@ -259,6 +219,48 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
                                   </div>
                               )}
                           </div>
+                      </div>
+                      <div className="space-y-8">
+                        {/* Theme Color Picker */}
+                        <div className="space-y-2">
+                          <Label htmlFor="themeColor" className="font-medium">Theme Color</Label>
+                          <div className="flex items-center gap-4 mt-1">
+                            <Input
+                              id="themeColor"
+                              type="color"
+                              value={themeColor}
+                              onChange={(e) => setThemeColor(e.target.value)}
+                              className="p-1 h-12 w-24 cursor-pointer"
+                            />
+                            <div className="text-xs text-gray-500 max-w-xs">
+                                  <p className="font-semibold">Click to choose.</p>
+                                  <p>Select a primary color for buttons and highlights across the site.</p>
+                              </div>
+                          </div>
+                        </div>
+                        {/* Favicon Upload */}
+                        <div className="space-y-2">
+                            <Label htmlFor="favicon" className="font-medium">Favicon</Label>
+                            <div className="flex items-center gap-4 mt-1">
+                                <div
+                                    {...getFaviconRootProps()}
+                                    className="flex-shrink-0 flex justify-center items-center p-4 border-2 border-gray-300 border-dashed rounded-full cursor-pointer hover:border-primary/50 transition bg-gray-50 w-24 h-24"
+                                >
+                                    <input {...getFaviconInputProps()} />
+                                    {favicon ? (
+                                        <img src={favicon} alt="Favicon preview" className="w-10 h-10 object-contain" />
+                                    ) : (
+                                        <div className="space-y-1 text-center">
+                                            <ImageIcon className="mx-auto h-8 w-8 text-gray-400" />
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="text-xs text-gray-500 max-w-xs">
+                                    <p className="font-semibold">Drop a file or click.</p>
+                                    <p>Recommended: a 32x32 file. <br /> .ico, .png, or .svg file.</p>
+                                </div>
+                            </div>
+                        </div>
                       </div>
                   </div>
               </div>
