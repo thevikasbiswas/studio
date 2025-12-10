@@ -298,10 +298,10 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
               </Button>
             </div>
             
-            <div className="py-6 space-y-4 flex flex-col h-full overflow-y-hidden">
+            <div className="py-6 space-y-4 flex flex-col h-full overflow-hidden">
               <h3 className="font-semibold text-lg">Manager List</h3>
               <ScrollArea className="flex-grow pr-4 -mr-4">
-                <div className="space-y-3 h-full overflow-x-hidden">
+                <div className="space-y-3">
                 {managers.length > 0 ? (
                     managers.map((manager) => (
                     <div key={manager.id} className="p-3 bg-gray-100 rounded-lg">
@@ -366,3 +366,5 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
 };
 
 export default ManagerDialog;
+
+    
