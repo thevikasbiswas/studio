@@ -368,7 +368,7 @@ function AdminPageContent() {
                     <div className="flex flex-col">
                       <span className="font-semibold text-base text-gray-800">{userName}</span>
                       <span className="text-sm font-normal text-gray-500">
-                        {userRole === 'superadmin' ? 'Administrator' : 'Manager'}
+                        {userRole === 'superadmin' ? 'Administrator' : 'Manager Access'}
                       </span>
                     </div>
                   </div>
@@ -376,41 +376,41 @@ function AdminPageContent() {
                 <DropdownMenuSeparator />
               </>
             )}
-          <DropdownMenuGroup>
-            <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)}>
-              <BarChart className="mr-2 h-4 w-4" />
-              <span>Overview</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={toggleFilterView}>
-              <FilterIcon className="mr-2 h-4 w-4" />
-              <span>Filter</span>
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)}>
-            <FileSearch className="mr-2 h-4 w-4" />
-            <span>Searches</span>
-          </DropdownMenuItem>
-          {userRole === 'superadmin' && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuItem onSelect={() => setManagerModalOpen(true)}>
-                  <Users className="mr-2 h-4 w-4" />
-                  <span>Manager</span>
+            <DropdownMenuGroup>
+                <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)}>
+                <BarChart className="mr-2 h-4 w-4" />
+                <span>Overview</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)}>
-                  <Settings className="mr-2 h-4 w-4" />
-                  <span>Settings</span>
+                <DropdownMenuItem onSelect={toggleFilterView}>
+                <FilterIcon className="mr-2 h-4 w-4" />
+                <span>Filter</span>
                 </DropdownMenuItem>
-              </DropdownMenuGroup>
-            </>
-          )}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={handleSignOut}>
-            <LogOut className="mr-2 h-4 w-4" />
-            <span>Sign Out</span>
-          </DropdownMenuItem>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)}>
+                <FileSearch className="mr-2 h-4 w-4" />
+                <span>Searches</span>
+            </DropdownMenuItem>
+            {userRole === 'superadmin' && (
+                <>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                    <DropdownMenuItem onSelect={() => setManagerModalOpen(true)}>
+                    <Users className="mr-2 h-4 w-4" />
+                    <span>Manager</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)}>
+                    <Settings className="mr-2 h-4 w-4" />
+                    <span>Settings</span>
+                    </DropdownMenuItem>
+                </DropdownMenuGroup>
+                </>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={handleSignOut}>
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Sign Out</span>
+            </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       </>
@@ -631,4 +631,5 @@ export default function AdminPage() {
   );
 }
 
+    
     
