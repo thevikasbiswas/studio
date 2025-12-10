@@ -368,7 +368,7 @@ function AdminPageContent() {
                     <div className="flex flex-col">
                       <span className="font-semibold text-base text-gray-800">{userName}</span>
                       <span className="text-sm font-normal text-gray-500">
-                        {userRole === 'superadmin' ? 'Administrator' : 'Manager Access'}
+                        {userRole === 'superadmin' ? 'Admin' : 'Manager Access'}
                       </span>
                     </div>
                   </div>

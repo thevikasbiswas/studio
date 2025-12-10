@@ -322,14 +322,14 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
             <div className="space-y-4 flex flex-col h-full overflow-hidden">
               <div className="bg-blue-50 border border-blue-200 rounded-lg mb-2">
                   <div className="flex items-center">
-                      <div className="flex items-center gap-2 pl-2 flex-grow">
-                          <UserCircle size={28} className="text-blue-600"/>
+                      <div className="flex items-center gap-3 pl-3 flex-grow">
+                          <UserCircle size={32} className="text-blue-600"/>
                           <div className="flex flex-col py-1">
                               <p className="font-semibold text-base text-gray-800 break-all">
                                   Vikas Biswas
                               </p>
                               <p className="font-normal text-gray-500 break-all text-sm">
-                                  Administrator
+                                  Admin
                               </p>
                           </div>
                       </div>
@@ -357,18 +357,18 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                     managers.map((manager) => (
                     <div key={manager.id} className="bg-gray-100 rounded-lg">
                         <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2 pl-2">
-                                 <UserCircle size={28} className="text-gray-500"/>
-                                <div className="flex flex-col py-1">
-                                    <p className="font-semibold text-base text-gray-800 break-all">
+                            <div className="flex items-center gap-3 pl-3">
+                                 <UserCircle size={32} className="text-gray-500"/>
+                                <div className="flex flex-col">
+                                    <p className="font-semibold text-lg text-gray-800 break-all">
                                         {manager.name}
                                     </p>
-                                    <p className="font-mono text-gray-500 break-all text-sm">
+                                    <p className="font-mono text-gray-500 break-all text-base">
                                         {manager.password}
                                     </p>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-0.5 pr-1">
+                            <div className="flex items-center gap-0 pr-1">
                                 <Button variant="ghost" size="icon" className="text-blue-600 hover:text-blue-700 h-9 w-9 flex-shrink-0" onClick={() => handleManagerClick(manager.id)}>
                                     <Eye size={20} />
                                 </Button>
