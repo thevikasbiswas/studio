@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Download, Search, Heart, Send, ArrowDownToLine, Eye, LogIn, MoreVertical, FileText, Info, Shield, BookText, HelpCircle, UserPlus, X } from 'lucide-react';
+import { Download, Search, Heart, Send, ArrowDownToLine, Eye, LogIn, MoreVertical, FileText, Info, Shield, HelpCircle, UserPlus, X } from 'lucide-react';
 import { notFound, useRouter } from 'next/navigation';
 import { PinCard } from '@/components/PinCard';
 import { useToast } from '@/components/ui/use-toast';
@@ -166,18 +166,21 @@ export function DownloadPageHeader({ slug }: { slug: string }){
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-[200px]">
                 <DropdownMenuGroup>
-                  <DropdownMenuItem onSelect={() => router.push('/admin')} className="text-sm py-1.5 cursor-pointer">
-                    <UserPlus className="mr-3 h-4 w-4" />
-                    <span>Join as creator</span>
+                  <DropdownMenuItem onSelect={() => router.push('/privacy-policy')} className="text-sm py-1.5 cursor-pointer">
+                    <Shield className="mr-3 h-4 w-4" />
+                    <span>Privacy Policy</span>
                   </DropdownMenuItem>
-                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => window.open('https://creativecommons.org/publicdomain/zero/1.0/', '_blank')} className="text-sm py-1.5 cursor-pointer">
-                    <BookText className="mr-3 h-4 w-4" />
-                    <span>License</span>
+                  <DropdownMenuItem onSelect={() => router.push('/terms-of-service')} className="text-sm py-1.5 cursor-pointer">
+                    <FileText className="mr-3 h-4 w-4" />
+                    <span>Terms of Service</span>
                   </DropdownMenuItem>
-                   <DropdownMenuItem onSelect={() => window.location.href = 'mailto:help.clipik@gmail.com'} className="text-sm py-1.5 cursor-pointer">
+                  <DropdownMenuItem onSelect={() => router.push('/help')} className="text-sm py-1.5 cursor-pointer">
                     <HelpCircle className="mr-3 h-4 w-4" />
-                    <span>Help</span>
+                    <span>Help/FAQ</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => router.push('/about')} className="text-sm py-1.5 cursor-pointer">
+                    <Info className="mr-3 h-4 w-4" />
+                    <span>About us</span>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
               </DropdownMenuContent>
@@ -488,5 +491,3 @@ export function DownloadPageMain({ slug }: { slug: string }) {
     </>
   );
 }
-
-    
