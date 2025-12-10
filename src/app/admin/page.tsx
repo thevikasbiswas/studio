@@ -527,6 +527,7 @@ function AdminPageContent() {
 
   if (!isAuthenticated) {
     return <AdminAuth onAuthenticated={(name, role) => {
+        router.push('/admin');
         setIsAuthenticated(true)
         setUserRole(role);
         setUserName(name);
