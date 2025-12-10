@@ -298,30 +298,30 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
               </Button>
             </div>
             
-            <div className="space-y-4 flex flex-col h-full overflow-hidden pt-2">
+            <div className="space-y-4 flex flex-col h-full overflow-hidden">
               <h3 className="font-semibold text-lg">Manager List</h3>
               <ScrollArea className="flex-grow pr-4 -mr-4" style={{ overflowX: 'hidden' }}>
                 <div className="space-y-2">
                 {managers.length > 0 ? (
                     managers.map((manager) => (
-                    <div key={manager.id} className="p-2 bg-gray-100 rounded-lg">
+                    <div key={manager.id} className="p-1 bg-gray-100 rounded-lg">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <Button variant="ghost" size="icon" className="rounded-full h-8 w-8 text-gray-500 hover:bg-gray-200" onClick={() => handleOpenEditDialog(manager)}>
-                                    <UserCircle size={24}/>
+                                    <UserCircle size={20}/>
                                 </Button>
                                 <div className="flex flex-col">
-                                    <p className="font-semibold text-xs text-gray-800 break-all">
+                                    <p className="font-semibold text-[11px] text-gray-800 break-all">
                                         {manager.name}
                                     </p>
-                                    <p className="font-mono text-xs text-gray-500 break-all">
+                                    <p className="font-mono text-[11px] text-gray-500 break-all">
                                         {manager.password}
                                     </p>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-1 pr-2">
                                 <Button variant="ghost" size="icon" className="text-blue-600 hover:text-blue-700 h-8 w-8 flex-shrink-0" onClick={() => handleManagerClick(manager.id)}>
-                                    <Eye size={18} />
+                                    <Eye size={16} />
                                 </Button>
                                 <Button
                                     variant="ghost"
@@ -329,21 +329,21 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                                     className="text-destructive hover:text-destructive h-8 w-8 flex-shrink-0"
                                     onClick={() => setIsConfirmingDelete(manager.id)}
                                 >
-                                    <Trash2 size={14} />
+                                    <Trash2 size={13} />
                                 </Button>
                             </div>
                         </div>
-                         <div className="flex items-center justify-end gap-3 text-xs text-gray-600 pr-2">
+                         <div className="flex items-center justify-end gap-3 text-xs text-gray-600 pr-3">
                             <div className="flex items-center gap-1" title="Total Uploads">
-                                <UploadCloud size={14} />
+                                <UploadCloud size={12} />
                                 <span>{manager.totalUploads}</span>
                             </div>
                             <div className="flex items-center gap-1" title="Image Uploads">
-                                <Image size={14} />
+                                <Image size={12} />
                                 <span>{manager.imageUploads}</span>
                             </div>
                             <div className="flex items-center gap-1" title="Video Uploads">
-                                <Video size={14} />
+                                <Video size={12} />
                                 <span>{manager.videoUploads}</span>
                             </div>
                         </div>
