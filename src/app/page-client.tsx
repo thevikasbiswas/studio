@@ -19,10 +19,12 @@ import {
   FileText,
   Info,
   BookText,
+  Upload,
+  LogOut
 } from 'lucide-react';
 import { PinCard } from '@/components/PinCard';
 import { Button } from '@/components/ui/button';
-import { useUser } from '@/firebase';
+import { useUser, useAuth } from '@/firebase';
 import LoginModal from '@/components/LoginModal';
 import { slugify } from '@/lib/utils';
 import { saveSearchQuery } from '@/lib/search-history';
@@ -36,6 +38,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuClose,
 } from "@/components/ui/dropdown-menu"
+import { signOut } from 'firebase/auth';
 
 
 // Define the structure of a Pin
@@ -73,6 +76,7 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string}>({});
   const { user, isUserLoading } = useUser();
+  const auth = useAuth();
   const [isLoginModalOpen, setLoginModalOpen] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -153,6 +157,11 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
     router.push('/', { scroll: false });
   };
 
+  const handleSignOut = async () => {
+    await signOut(auth);
+    // You might want to redirect the user or show a toast message here
+  };
+
   const renderAuthButtons = () => {
     if (!isClient || isUserLoading) {
        return (
@@ -180,7 +189,7 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-[200px]">
-                  <DropdownMenuItem onSelect={() => router.push('/admin')} className="text-sm py-1.5 cursor-pointer">
+                  <DropdownMenuItem onSelect={() => setLoginModalOpen(true)} className="text-sm py-1.5 cursor-pointer">
                     Join as creator
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => window.open('https://creativecommons.org/publicdomain/zero/1.0/', '_blank')} className="text-sm py-1.5 cursor-pointer">
@@ -206,9 +215,28 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
     }
     
     return (
-      <Button onClick={() => router.push('/admin')} className="bg-primary text-white rounded-full px-6 py-3 text-base font-bold hover:bg-primary/90 transition-colors border-none">
-        Upload
-      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          {user.photoURL ? (
+            <img src={user.photoURL} alt="User profile" className="h-10 w-10 rounded-full cursor-pointer" />
+          ) : (
+            <div className="h-10 w-10 rounded-full bg-gray-300 cursor-pointer flex items-center justify-center">
+              <UserPlus className="h-5 w-5 text-white" />
+            </div>
+          )}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-[200px]">
+          <DropdownMenuItem onSelect={() => router.push('/admin')} className="cursor-pointer">
+            <Upload className="mr-2 h-4 w-4" />
+            <span>Upload</span>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={handleSignOut} className="text-red-600 focus:bg-red-50 focus:text-red-600 cursor-pointer">
+            <LogOut className="mr-2 h-4 w-4" />
+            <span>Logout</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     );
   }
 
@@ -426,5 +454,7 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
     </div>
   );
 }
+
+    
 
     

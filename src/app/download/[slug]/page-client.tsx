@@ -3,12 +3,12 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Download, Search, Heart, Send, ArrowDownToLine, Eye, MoreVertical, FileText, Info, Shield, HelpCircle, UserPlus, X, BookText } from 'lucide-react';
+import { Download, Search, Heart, Send, ArrowDownToLine, Eye, MoreVertical, FileText, Info, Shield, HelpCircle, UserPlus, X, BookText, LogOut, Upload } from 'lucide-react';
 import { notFound, useRouter } from 'next/navigation';
 import { PinCard } from '@/components/PinCard';
 import { useToast } from '@/components/ui/use-toast';
 import ShareDialog from '@/components/ShareDialog';
-import { useUser } from '@/firebase';
+import { useUser, useAuth } from '@/firebase';
 import LoginModal from '@/components/LoginModal';
 import { Button } from '@/components/ui/button';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
@@ -22,6 +22,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuClose,
 } from "@/components/ui/dropdown-menu"
+import { signOut } from 'firebase/auth';
 
 
 // Define the structure of a Pin
@@ -68,6 +69,7 @@ function getPin(slug: string, allPins: Pin[]): Pin | undefined {
 export function DownloadPageHeader({ slug }: { slug: string }){
   const router = useRouter();
   const { user, isUserLoading } = useUser();
+  const auth = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string}>({});
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -139,6 +141,11 @@ export function DownloadPageHeader({ slug }: { slug: string }){
     router.push(`/?q=${encodeURIComponent(suggestion)}`);
   };
 
+  const handleSignOut = async () => {
+    await signOut(auth);
+    // You might want to redirect the user or show a toast message here
+  };
+
   const renderAuthButtons = () => {
     if (!isClient || isUserLoading) {
       return (
@@ -166,7 +173,7 @@ export function DownloadPageHeader({ slug }: { slug: string }){
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-[200px]">
-                  <DropdownMenuItem onSelect={() => router.push('/admin')} className="text-sm py-1.5 cursor-pointer">
+                  <DropdownMenuItem onSelect={() => setLoginModalOpen(true)} className="text-sm py-1.5 cursor-pointer">
                     Join as creator
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => window.open('https://creativecommons.org/publicdomain/zero/1.0/', '_blank')} className="text-sm py-1.5 cursor-pointer">
@@ -192,9 +199,28 @@ export function DownloadPageHeader({ slug }: { slug: string }){
     }
     
     return (
-      <Button onClick={() => router.push('/admin')} className="bg-primary text-white rounded-full px-6 py-3 text-base font-bold hover:bg-primary/90 transition-colors border-none">
-        Upload
-      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          {user.photoURL ? (
+            <img src={user.photoURL} alt="User profile" className="h-10 w-10 rounded-full cursor-pointer" />
+          ) : (
+            <div className="h-10 w-10 rounded-full bg-gray-300 cursor-pointer flex items-center justify-center">
+              <UserPlus className="h-5 w-5 text-white" />
+            </div>
+          )}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-[200px]">
+          <DropdownMenuItem onSelect={() => router.push('/admin')} className="cursor-pointer">
+            <Upload className="mr-2 h-4 w-4" />
+            <span>Upload</span>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={handleSignOut} className="text-red-600 focus:bg-red-50 focus:text-red-600 cursor-pointer">
+            <LogOut className="mr-2 h-4 w-4" />
+            <span>Logout</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     );
   }
 
@@ -488,5 +514,7 @@ export function DownloadPageMain({ slug }: { slug: string }) {
     </>
   );
 }
+
+    
 
     
