@@ -141,10 +141,9 @@ function AdminPageContent() {
 
       fetchPins();
     } else {
-      // If not authenticated, ensure redirection or show auth component
       const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
       if (currentPath.includes('/admin')) {
-          setIsAuthenticated(false);
+          router.push('/admin'); // Force re-check
       }
       setInitialLoading(false);
     }
@@ -159,10 +158,9 @@ function AdminPageContent() {
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [fetchPins]);
+  }, [fetchPins, router]);
 
    useEffect(() => {
-    // When the uploaderId filter changes, reset other filters
     if (uploaderFilter) {
       setSearchQuery('');
       setSubmittedQuery('');
@@ -211,7 +209,7 @@ function AdminPageContent() {
     const enteringFilterView = !isFilterView;
     setIsFilterView(enteringFilterView);
     if (enteringFilterView) {
-        setSearchQuery(''); // Clear search when entering filter view
+        setSearchQuery(''); 
         setSubmittedQuery('');
         router.push('/admin', { scroll: false });
     }
@@ -225,12 +223,10 @@ function AdminPageContent() {
     if (uploaderFilter) {
         processedPins = processedPins.filter(p => p.uploaderId === uploaderFilter);
     } else if (isFilterView) {
-        // Filter by type first
         if (activeFilterType !== 'all') {
             processedPins = processedPins.filter(p => p.mediaType === activeFilterType);
         }
         
-        // Then sort results
         let sortField: 'viewCount' | 'likes' | 'shares' | 'downloads' | 'id' = 'id';
         switch(activeFilterSort) {
             case 'views': sortField = 'viewCount'; break;
@@ -317,7 +313,6 @@ function AdminPageContent() {
       setShowSuggestions(newSuggestions.length > 0);
     } else {
       setShowSuggestions(false);
-      // If user clears search, go back to default view (unless filtering by uploader)
       if (!uploaderFilter) {
           setSubmittedQuery('');
           router.push(`/admin`, { scroll: false });
@@ -359,8 +354,7 @@ function AdminPageContent() {
 
   const handleProfileClick = () => {
     if (uploaderId) {
-      router.push(`/admin?uploaderId=${uploaderId}`);
-      // Clear any active text search
+      router.push(`/admin?uploaderId=${uploaderId}&fromManager=false`);
       setSearchQuery('');
       setSubmittedQuery('');
     }
@@ -380,7 +374,7 @@ function AdminPageContent() {
       router.push('/admin');
     }
   }
-
+  
   const renderAuthButtons = () => {
     return (
       <>
@@ -454,6 +448,79 @@ function AdminPageContent() {
     );
   }
 
+  const renderFilterBar = () => {
+    const showFilterBar = uploaderFilter || isFilterView || (submittedQuery && !isFilterView);
+    if (!showFilterBar) return null;
+
+    return (
+      <div className="bg-white border-b">
+        <div className="container mx-auto px-4 h-14 flex items-center justify-center">
+            {uploaderFilter && (
+                <div className="flex items-center gap-2">
+                    <p className="text-sm text-gray-700">
+                        Watching {uploaderName}'s work on gallery. 
+                    </p>
+                    <Button variant="link" className="text-sm p-0 h-auto" onClick={handleClearUploaderFilter}>Clear Filter</Button>
+                </div>
+            )}
+            {submittedQuery && !isFilterView && !uploaderFilter && (
+              <div className="flex items-center justify-center gap-4">
+                <Button 
+                    variant={activeSearchFilters.sort === 'new' ? 'default' : 'secondary'} 
+                    onClick={() => handleSearchFilterClick('new', 'sort')}
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
+                >
+                    <Sparkles size={16} />
+                    <span>New</span>
+                </Button>
+                <Button 
+                    variant={activeSearchFilters.sort === 'top' ? 'default' : 'secondary'} 
+                    onClick={() => handleSearchFilterClick('top', 'sort')}
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
+                >
+                    <TrendingUp size={16} />
+                    <span>Top</span>
+                </Button>
+                <Button 
+                    variant={activeSearchFilters.type === 'image' ? 'default' : 'secondary'} 
+                    onClick={() => handleSearchFilterClick('image', 'type')}
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
+                >
+                    <Image size={16} />
+                    <span>Image</span>
+                </Button>
+                <Button 
+                    variant={activeSearchFilters.type === 'video' ? 'default' : 'secondary'} 
+                    onClick={() => handleSearchFilterClick('video', 'type')}
+                    className="rounded-md h-9 px-4 flex items-center gap-2"
+                >
+                    <Video size={16} />
+                    <span>Video</span>
+                </Button>
+                <Button variant="ghost" size="icon" onClick={handleClearSearch}>
+                    <X size={20} />
+                </Button>
+              </div>
+            )}
+            {isFilterView && !uploaderFilter && (
+              <div className="flex items-center justify-center flex-wrap gap-4">
+                <Button variant={activeFilterSort === 'views' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('views')} className="rounded-md h-9 px-4 flex items-center gap-2"><Eye size={16}/>Top Viewed</Button>
+                <Button variant={activeFilterSort === 'likes' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('likes')} className="rounded-md h-9 px-4 flex items-center gap-2"><Heart size={16}/>Top Liked</Button>
+                <Button variant={activeFilterSort === 'shares' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('shares')} className="rounded-md h-9 px-4 flex items-center gap-2"><Send size={16}/>Top Shared</Button>
+                <Button variant={activeFilterSort === 'downloads' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('downloads')} className="rounded-md h-9 px-4 flex items-center gap-2"><ArrowDownToLine size={16}/>Top Downloads</Button>
+                <div className="h-6 w-px bg-gray-300"></div>
+                <Button variant={activeFilterType === 'image' ? 'default' : 'secondary'} onClick={() => handleFilterTypeClick('image')} className="rounded-md h-9 px-4 flex items-center gap-2"><Image size={16}/>Image</Button>
+                <Button variant={activeFilterType === 'video' ? 'default' : 'secondary'} onClick={() => handleFilterTypeClick('video')} className="rounded-md h-9 px-4 flex items-center gap-2"><Video size={16}/>Video</Button>
+                <Button variant="ghost" size="icon" onClick={toggleFilterView}>
+                    <X size={20} />
+                </Button>
+              </div>
+            )}
+        </div>
+      </div>
+    );
+  };
+
   if (initialLoading) {
     return <div className="fixed inset-0 bg-background z-[200] flex items-center justify-center"></div>;
   }
@@ -493,13 +560,9 @@ function AdminPageContent() {
         isOpen={isSearchDataModalOpen}
         onOpenChange={setSearchDataModalOpen}
       />
-      <div className="flex h-screen w-full bg-white font-sans text-gray-900 overflow-hidden">
-        <main 
-          className="flex-1 h-full overflow-y-auto"
-        >
-          
+      <div className="flex flex-col h-screen w-full bg-white font-sans text-gray-900">
+        
           <header className="sticky top-0 z-40 bg-white p-4 border-b">
-            
             <div className="flex items-center gap-4 w-full">
               <div onClick={handleLogoClick} className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
                 {siteSettings.logo ? (
@@ -546,74 +609,13 @@ function AdminPageContent() {
                 {renderAuthButtons()}
               </div>
             </div>
-            
-            {submittedQuery && !isFilterView && !uploaderFilter && (
-              <div className="flex items-center justify-center gap-4 mt-4">
-                <Button 
-                    variant={activeSearchFilters.sort === 'new' ? 'default' : 'secondary'} 
-                    onClick={() => handleSearchFilterClick('new', 'sort')}
-                    className="rounded-md h-9 px-4 flex items-center gap-2"
-                >
-                    <Sparkles size={16} />
-                    <span>New</span>
-                </Button>
-                <Button 
-                    variant={activeSearchFilters.sort === 'top' ? 'default' : 'secondary'} 
-                    onClick={() => handleSearchFilterClick('top', 'sort')}
-                    className="rounded-md h-9 px-4 flex items-center gap-2"
-                >
-                    <TrendingUp size={16} />
-                    <span>Top</span>
-                </Button>
-                <Button 
-                    variant={activeSearchFilters.type === 'image' ? 'default' : 'secondary'} 
-                    onClick={() => handleSearchFilterClick('image', 'type')}
-                    className="rounded-md h-9 px-4 flex items-center gap-2"
-                >
-                    <Image size={16} />
-                    <span>Image</span>
-                </Button>
-                <Button 
-                    variant={activeSearchFilters.type === 'video' ? 'default' : 'secondary'} 
-                    onClick={() => handleSearchFilterClick('video', 'type')}
-                    className="rounded-md h-9 px-4 flex items-center gap-2"
-                >
-                    <Video size={16} />
-                    <span>Video</span>
-                </Button>
-                <Button variant="ghost" size="icon" onClick={handleClearSearch}>
-                    <X size={20} />
-                </Button>
-              </div>
-            )}
-            
-            {isFilterView && !uploaderFilter && (
-              <div className="flex items-center justify-center flex-wrap gap-4 mt-4">
-                <Button variant={activeFilterSort === 'views' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('views')} className="rounded-md h-9 px-4 flex items-center gap-2"><Eye size={16}/>Top Viewed</Button>
-                <Button variant={activeFilterSort === 'likes' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('likes')} className="rounded-md h-9 px-4 flex items-center gap-2"><Heart size={16}/>Top Liked</Button>
-                <Button variant={activeFilterSort === 'shares' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('shares')} className="rounded-md h-9 px-4 flex items-center gap-2"><Send size={16}/>Top Shared</Button>
-                <Button variant={activeFilterSort === 'downloads' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('downloads')} className="rounded-md h-9 px-4 flex items-center gap-2"><ArrowDownToLine size={16}/>Top Downloads</Button>
-                <div className="h-6 w-px bg-gray-300"></div>
-                <Button variant={activeFilterType === 'image' ? 'default' : 'secondary'} onClick={() => handleFilterTypeClick('image')} className="rounded-md h-9 px-4 flex items-center gap-2"><Image size={16}/>Image</Button>
-                <Button variant={activeFilterType === 'video' ? 'default' : 'secondary'} onClick={() => handleFilterTypeClick('video')} className="rounded-md h-9 px-4 flex items-center gap-2"><Video size={16}/>Video</Button>
-                <Button variant="ghost" size="icon" onClick={toggleFilterView}>
-                    <X size={20} />
-                </Button>
-              </div>
-            )}
           </header>
 
+          {renderFilterBar()}
+
+          <main className="flex-1 overflow-y-auto">
           <div className="px-4 pt-8 pb-12">
             
-            {uploaderFilter && (
-                <div className="text-center mb-6">
-                    <p className="text-sm text-gray-700">
-                        Watching {uploaderName}'s work on gallery. 
-                        <Button variant="link" className="text-sm p-0 h-auto ml-2" onClick={handleClearUploaderFilter}>Clear Filter</Button>
-                    </p>
-                </div>
-            )}
-
             {!initialLoading && pinsToDisplay.length > 0 &&
               <>
                 <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 2xl:columns-6 gap-4">
