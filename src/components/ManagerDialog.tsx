@@ -263,99 +263,8 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
             </DialogDescription>
           </DialogHeader>
           <div className="grid md:grid-cols-2 gap-x-10 px-10 pb-10 overflow-hidden h-full">
-              
-            <div className="space-y-6 pt-2 pr-10 border-r border-gray-200">
-              <h3 className="font-semibold text-lg">Create New Manager</h3>
-              <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="new-name">Full Name</Label>
-                    <Input
-                        id="new-name"
-                        placeholder="Enter manager's full name"
-                        value={newManagerName}
-                        onChange={(e) => setNewManagerName(e.target.value)}
-                    />
-                  </div>
-                <div className="space-y-2">
-                    <Label htmlFor="new-password">Password</Label>
-                    <div className="relative">
-                        <Input
-                            id="new-password"
-                            type={showPassword ? 'text' : 'password'}
-                            placeholder="Enter new password"
-                            value={newPassword}
-                            onChange={(e) => setNewPassword(e.target.value)}
-                        />
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
-                            onClick={() => setShowPassword(!showPassword)}
-                        >
-                            <EyeOff size={16} className="text-gray-500"/>
-                        </Button>
-                    </div>
-                </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="confirm-password">Confirm Password</Label>
-                    <Input
-                        id="confirm-password"
-                        type="password"
-                        placeholder="Confirm new password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                    />
-                  </div>
-              </div>
-              <Button 
-                onClick={handleAddManager} 
-                disabled={!isCreateReady}
-                className={cn(
-                    "w-full transition-colors",
-                    isCreateReady && "bg-primary hover:bg-primary/90 text-white"
-                )}
-                >
-                Create Password
-              </Button>
-            </div>
             
-            <div className="space-y-4 flex flex-col h-full overflow-hidden">
-              <div className="bg-blue-50 border border-blue-200 rounded-lg mb-2">
-                  <div className="flex items-center">
-                      <div className="flex items-center gap-3 pl-3 flex-grow">
-                          <UserCircle size={32} className="text-blue-600"/>
-                          <div className="flex flex-col py-1">
-                              <p className="font-semibold text-base text-gray-800 break-all">
-                                  Vikas Biswas
-                              </p>
-                              <p className="font-normal text-gray-500 break-all text-sm">
-                                  Admin
-                              </p>
-                          </div>
-                      </div>
-                      <div className="flex items-center justify-end gap-2 text-xs text-gray-600">
-                          <div className="flex items-center gap-1" title="Total Uploads">
-                              <UploadCloud size={14} />
-                              <span className="font-semibold">{adminStats.totalUploads}</span>
-                          </div>
-                          <div className="flex items-center gap-1" title="Image Uploads">
-                              <Image size={14} />
-                              <span className="font-semibold">{adminStats.imageUploads}</span>
-                          </div>
-                          <div className="flex items-center gap-1" title="Video Uploads">
-                              <Video size={14} />
-                              <span className="font-semibold">{adminStats.videoUploads}</span>
-                          </div>
-                      </div>
-                      <div className="pr-1">
-                         <Button variant="ghost" size="icon" className="text-blue-600 hover:text-blue-700 h-9 w-9 flex-shrink-0" onClick={() => handleManagerClick('superadmin')}>
-                              <Eye size={20} />
-                          </Button>
-                      </div>
-                  </div>
-              </div>
-
+            <div className="space-y-4 flex flex-col h-full overflow-hidden border-r border-gray-200 pr-10">
               <h3 className="font-semibold text-lg pt-2">Manager List</h3>
               <ScrollArea className="flex-grow pr-4 -mr-4">
                 <div className="space-y-2">
@@ -416,6 +325,61 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
               </ScrollArea>
             </div>
 
+            <div className="space-y-6 pt-2">
+              <h3 className="font-semibold text-lg">Create New Manager</h3>
+              <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="new-name">Full Name</Label>
+                    <Input
+                        id="new-name"
+                        placeholder="Enter manager's full name"
+                        value={newManagerName}
+                        onChange={(e) => setNewManagerName(e.target.value)}
+                    />
+                  </div>
+                <div className="space-y-2">
+                    <Label htmlFor="new-password">Password</Label>
+                    <div className="relative">
+                        <Input
+                            id="new-password"
+                            type={showPassword ? 'text' : 'password'}
+                            placeholder="Enter new password"
+                            value={newPassword}
+                            onChange={(e) => setNewPassword(e.target.value)}
+                        />
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                            onClick={() => setShowPassword(!showPassword)}
+                        >
+                            <EyeOff size={16} className="text-gray-500"/>
+                        </Button>
+                    </div>
+                </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="confirm-password">Confirm Password</Label>
+                    <Input
+                        id="confirm-password"
+                        type="password"
+                        placeholder="Confirm new password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                    />
+                  </div>
+              </div>
+              <Button 
+                onClick={handleAddManager} 
+                disabled={!isCreateReady}
+                className={cn(
+                    "w-full transition-colors",
+                    isCreateReady && "bg-primary hover:bg-primary/90 text-white"
+                )}
+                >
+                Create Password
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
@@ -430,6 +394,7 @@ export default ManagerDialog;
     
 
     
+
 
 
 
