@@ -100,6 +100,8 @@ function AdminPageContent() {
 
   const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string}>({});
 
+  const [uploaderName, setUploaderName] = useState<string>('');
+
   // Search Suggestions State
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -149,6 +151,17 @@ function AdminPageContent() {
       setSearchQuery('');
       setSubmittedQuery('');
       setIsFilterView(false);
+
+      try {
+        const managers = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
+        const manager = managers.find(m => m.id === uploaderFilter);
+        setUploaderName(manager ? manager.name : uploaderFilter);
+      } catch {
+        setUploaderName(uploaderFilter);
+      }
+
+    } else {
+      setUploaderName('');
     }
   }, [uploaderFilter]);
 
@@ -504,7 +517,7 @@ function AdminPageContent() {
             {uploaderFilter && (
                 <div className="text-center mb-6 bg-gray-100 p-3 rounded-lg max-w-2xl mx-auto">
                     <p className="text-sm text-gray-700">
-                        Showing all uploads by <span className="font-semibold">{uploaderFilter}</span>. 
+                        Showing all uploads by <span className="font-semibold">{uploaderName}</span>. 
                         <Button variant="link" className="text-sm p-0 h-auto ml-2" onClick={() => router.push('/admin')}>Clear Filter</Button>
                     </p>
                 </div>
@@ -557,3 +570,5 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
+
+    
