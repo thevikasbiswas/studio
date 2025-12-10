@@ -9,7 +9,6 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-  DialogFooter,
 } from '@/components/ui/dialog';
 import {
   Tabs,
@@ -25,7 +24,6 @@ import ConfirmationDialog from './ConfirmationDialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Label } from './ui/label';
 import { cn } from '@/lib/utils';
-import { Separator } from './ui/separator';
 
 interface ManagerDialogProps {
   isOpen: boolean;
@@ -285,8 +283,8 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
               </TabsList>
             </div>
 
-            <TabsContent value="list" className="flex-grow overflow-hidden mt-0">
-                <ScrollArea className="h-full">
+            <TabsContent value="list" className="mt-0 flex-1">
+                <ScrollArea className="h-96">
                     <div className="p-6 space-y-2">
                       {managers.length > 0 ? (
                           managers.map((manager) => (
@@ -345,8 +343,8 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                 </ScrollArea>
             </TabsContent>
             
-            <TabsContent value="create" className="flex-grow overflow-hidden mt-0">
-               <ScrollArea className="h-full">
+            <TabsContent value="create" className="mt-0 flex-1">
+               <ScrollArea className="h-96">
                   <div className="p-6 space-y-6">
                       <div className="space-y-4">
                         <div className="space-y-2">
