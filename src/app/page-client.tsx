@@ -148,16 +148,6 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
   };
 
   const renderAuthButtons = () => {
-    // This stable placeholder prevents layout shift during hydration
-    if (!isClient || isUserLoading) {
-      return (
-        <div className="flex items-center gap-2">
-          <div className="w-28 h-12 bg-gray-200 rounded-full animate-pulse"></div>
-          <div className="w-10 h-10 bg-gray-200 rounded-full animate-pulse"></div>
-        </div>
-      );
-    }
-
     if (!user) {
       return (
         <div className="flex items-center gap-2">
@@ -174,7 +164,7 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-[200px]">
-                 <DropdownMenuClose className="absolute right-2 top-2 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+                <DropdownMenuClose className="absolute right-2 top-2 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
                   <X className="h-4 w-4" />
                   <span className="sr-only">Close</span>
                 </DropdownMenuClose>
@@ -182,7 +172,7 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
                   <DropdownMenuItem onSelect={() => alert("Redirect to Join as creator page")} className="text-sm py-1.5 cursor-pointer">
                     <span>Join as creator</span>
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator />
+                   <DropdownMenuSeparator />
                   <DropdownMenuItem onSelect={() => alert("Redirect to About Us page")} className="text-sm py-1.5 cursor-pointer">
                     <span>About Us</span>
                   </DropdownMenuItem>
@@ -219,19 +209,17 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
       <header className="sticky top-0 z-40 bg-white p-4">
         <div className="flex items-center gap-4 w-full">
           <div onClick={handleLogoClick} className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
-            {isClient ? (
-                siteSettings.logo ? (
-                  <img 
-                    src={siteSettings.logo}
-                    alt={siteSettings.name || 'Site Logo'}
-                    className="h-12 w-auto object-contain"
-                  />
-                ) : (
-                  <div className="w-full h-full bg-gray-200 rounded-md"></div>
-                )
-            ) : (
-              <div className="w-full h-full bg-gray-200 rounded-md animate-pulse"></div>
-            )}
+             <div className="w-full h-full flex items-center justify-center">
+              {siteSettings.logo ? (
+                <img 
+                  src={siteSettings.logo}
+                  alt={siteSettings.name || 'Site Logo'}
+                  className="h-12 w-auto object-contain"
+                />
+              ) : (
+                <div className="w-full h-full bg-gray-200 rounded-md"></div>
+              )}
+            </div>
           </div>
 
           <form onSubmit={handleSearchSubmit} className="flex-1" ref={searchContainerRef}>
@@ -264,7 +252,14 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
           </form>
           
           <div className="flex items-center gap-2">
-            {renderAuthButtons()}
+            {!isClient || isUserLoading ? (
+              <div className="flex items-center gap-2">
+                <div className="w-28 h-12 bg-gray-200 rounded-full"></div>
+                <div className="w-10 h-10 bg-gray-200 rounded-full"></div>
+              </div>
+            ) : (
+              renderAuthButtons()
+            )}
           </div>
         </div>
       </header>
@@ -350,8 +345,8 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
     if (!submittedQuery) return null;
 
     return (
-      <div className="bg-white">
-        <div className="container mx-auto px-4 py-2 flex items-center justify-center">
+      <div className="bg-white py-2">
+        <div className="container mx-auto px-4 flex items-center justify-center">
           <div className="flex flex-wrap items-center justify-center gap-2">
             <Button 
                 variant={activeFilters.sort === 'new' ? 'default' : 'secondary'} 
@@ -398,7 +393,7 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
     <div className="flex flex-col flex-1 overflow-hidden">
       {renderFilterBar()}
       <main className="flex-1 overflow-y-auto">
-        <div className="px-4 py-2">
+        <div className="px-4 pt-2 pb-4">
           {!initialLoading && pinsToDisplay.length > 0 ? (
             <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 2xl:columns-6 gap-4">
               {pinsToDisplay.map((pin) => (
