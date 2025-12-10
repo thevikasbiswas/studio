@@ -332,7 +332,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                                 </Button>
                             </div>
                         </div>
-                        <div className="mt-2 pt-2 border-t border-gray-200 flex items-center justify-end gap-4 text-xs text-gray-600">
+                        <div className="mt-2 pt-2 flex items-center justify-end gap-4 text-xs text-gray-600">
                             <div className="flex items-center gap-1.5" title="Total Uploads">
                                 <UploadCloud size={14} />
                                 <span>{manager.totalUploads}</span>
