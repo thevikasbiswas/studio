@@ -46,9 +46,11 @@ const StatCard = ({ icon, label, value, children = null, iconClassName = '' }) =
     </div>
 );
 
-const BigStatCard = ({ icon, label, value, iconContainerClassName = '' }) => (
+const BigStatCard = ({ icon, label, value, iconClassName = '', iconContainerClassName = '' }) => (
      <div className="bg-gray-50 p-6 rounded-xl flex flex-col items-start gap-3 border border-gray-200 h-full">
-        <div className={`p-3 rounded-full flex-shrink-0 ${iconContainerClassName}`}>{icon}</div>
+        <div className={`p-3 rounded-full flex-shrink-0 ${iconContainerClassName}`}>
+            <div className={iconClassName}>{icon}</div>
+        </div>
         <div className="flex flex-col">
             <span className="text-base text-gray-500">{label}</span>
             <span className="font-bold text-4xl">{formatNumber(value)}</span>
@@ -138,15 +140,17 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
                 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <BigStatCard 
-                        icon={<UploadCloud size={32} className="text-blue-500"/>} 
+                        icon={<UploadCloud size={32} />} 
                         label="Total Uploads" 
                         value={stats.totalUploads}
+                        iconClassName="text-blue-500"
                         iconContainerClassName="bg-blue-100"
                     />
                     <BigStatCard 
-                        icon={<Eye size={32} className="text-green-500" />} 
+                        icon={<Eye size={32} />} 
                         label="Total Views" 
                         value={stats.totalViews}
+                        iconClassName="text-green-500" 
                         iconContainerClassName="bg-green-100"
                     />
                 </div>
@@ -155,7 +159,7 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
                 
                 <div>
                   <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wider">Engagement Metrics</h3>
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <StatCard icon={<Search size={20} />} label="Total Searches" value={stats.totalSearches} iconClassName="text-purple-500" />
                       <StatCard icon={<Heart size={20} />} label="Total Likes" value={stats.totalLikes} iconClassName="text-red-500" />
                       <StatCard icon={<Send size={20} />} label="Total Shares" value={stats.totalShares} iconClassName="text-indigo-500" />
