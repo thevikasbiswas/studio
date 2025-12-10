@@ -30,6 +30,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   DropdownMenuSeparator,
+  DropdownMenuGroup,
 } from "@/components/ui/dropdown-menu"
 import { AdminPinCard } from '@/components/AdminPinCard';
 import { Button } from '@/components/ui/button';
@@ -341,20 +342,24 @@ function AdminPageContent() {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)}>
-            <BarChart className="mr-2 h-4 w-4" />
-            <span>Overview</span>
-          </DropdownMenuItem>
+          <DropdownMenuGroup>
+            <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)}>
+              <BarChart className="mr-2 h-4 w-4" />
+              <span>Overview</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={toggleFilterView}>
+              <FilterIcon className="mr-2 h-4 w-4" />
+              <span>Filter</span>
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)}>
-              <FileSearch className="mr-2 h-4 w-4" />
-              <span>Searches</span>
+            <FileSearch className="mr-2 h-4 w-4" />
+            <span>Searches</span>
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={toggleFilterView}>
-            <FilterIcon className="mr-2 h-4 w-4" />
-            <span>Filter</span>
-          </DropdownMenuItem>
+          <DropdownMenuSeparator />
           {userRole === 'superadmin' && (
-            <>
+            <DropdownMenuGroup>
               <DropdownMenuItem onSelect={() => setManagerModalOpen(true)}>
                 <Users className="mr-2 h-4 w-4" />
                 <span>Manager</span>
@@ -363,7 +368,7 @@ function AdminPageContent() {
                 <Settings className="mr-2 h-4 w-4" />
                 <span>Settings</span>
               </DropdownMenuItem>
-            </>
+            </DropdownMenuGroup>
           )}
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={handleSignOut}>
