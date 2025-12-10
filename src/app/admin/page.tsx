@@ -140,9 +140,13 @@ function AdminPageContent() {
           try {
               const managers = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
               const manager = managers.find(m => m.id === uploaderId);
-              setUserName(manager ? manager.name.split(' ')[0] : 'Manager');
+              let name = manager ? manager.name.split(' ')[0] : 'Manager';
+              if (name.length > 7) name = name.substring(0, 7) + '...';
+              setUserName(name);
           } catch {
-              setUserName('Manager');
+              let name = 'Manager';
+              if (name.length > 7) name = name.substring(0, 7) + '...';
+              setUserName(name);
           }
       }
 
@@ -171,13 +175,15 @@ function AdminPageContent() {
       setIsFilterView(false);
 
       try {
+        let nameToSet = uploaderFilter;
         if (uploaderFilter === 'superadmin') {
-          setUploaderName('Vikas');
+          nameToSet = 'Vikas';
         } else {
           const managers = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
           const manager = managers.find(m => m.id === uploaderFilter);
-          setUploaderName(manager ? manager.name.split(' ')[0] : uploaderFilter);
+          if (manager) nameToSet = manager.name.split(' ')[0];
         }
+         setUploaderName(nameToSet);
       } catch {
         setUploaderName(uploaderFilter);
       }
@@ -268,7 +274,7 @@ function AdminPageContent() {
             }
         }
     } else {
-         processedPins.sort((a, b) => parseInt(b.id.split-'-'[1]) - parseInt(a.id.split('-')[1]));
+         processedPins.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
     }
 
     setPinsToDisplay(processedPins);
@@ -357,20 +363,25 @@ function AdminPageContent() {
        <Button onClick={() => handleOpenUploadModal()} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
           Upload
       </Button>
+      <Link href="/" passHref>
+        <Button variant="ghost" size="icon" className="rounded-full">
+            <Eye className="h-6 w-6" />
+        </Button>
+      </Link>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" className="rounded-full focus-visible:ring-0 focus-visible:ring-offset-0">
             <MoreVertical className="h-5 w-5" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-52">
+        <DropdownMenuContent align="end" className="w-56">
            {userName && (
               <>
                 <DropdownMenuLabel className="p-3">
                   <div className="flex items-center gap-3">
-                    <UserCircle className="w-10 h-10 text-gray-400" />
+                    <UserCircle className="w-11 h-11 text-gray-400" />
                     <div className="flex flex-col">
-                      <span className="font-semibold text-lg text-gray-800 truncate" style={{maxWidth: '6rem'}}>{userName}</span>
+                      <span className="font-semibold text-lg text-gray-800 truncate" style={{maxWidth: '8rem'}}>{userName}</span>
                       <span className="text-sm font-normal text-gray-500">
                         {userRole === 'superadmin' ? 'Admin' : 'Manager'}
                       </span>
@@ -381,38 +392,38 @@ function AdminPageContent() {
               </>
             )}
             <DropdownMenuGroup>
-                <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)} className="text-lg py-2">
-                  <BarChart className="mr-3 h-5 w-5" />
+                <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)} className="text-lg py-2.5">
+                  <BarChart className="mr-3 h-6 w-6" />
                   <span>Overview</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={toggleFilterView} className="text-lg py-2">
-                  <FilterIcon className="mr-3 h-5 w-5" />
+                <DropdownMenuItem onSelect={toggleFilterView} className="text-lg py-2.5">
+                  <FilterIcon className="mr-3 h-6 w-6" />
                   <span>Filter</span>
                 </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)} className="text-lg py-2">
-                <FileSearch className="mr-3 h-5 w-5" />
+            <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)} className="text-lg py-2.5">
+                <FileSearch className="mr-3 h-6 w-6" />
                 <span>Searches</span>
             </DropdownMenuItem>
             {userRole === 'superadmin' && (
                 <>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                    <DropdownMenuItem onSelect={() => setManagerModalOpen(true)} className="text-lg py-2">
-                      <Users className="mr-3 h-5 w-5" />
+                    <DropdownMenuItem onSelect={() => setManagerModalOpen(true)} className="text-lg py-2.5">
+                      <Users className="mr-3 h-6 w-6" />
                       <span>Manager</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)} className="text-lg py-2">
-                      <Settings className="mr-3 h-5 w-5" />
+                    <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)} className="text-lg py-2.5">
+                      <Settings className="mr-3 h-6 w-6" />
                       <span>Settings</span>
                     </DropdownMenuItem>
                 </DropdownMenuGroup>
                 </>
             )}
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={handleSignOut} className="text-lg py-2">
-                <LogOut className="mr-3 h-5 w-5" />
+            <DropdownMenuItem onSelect={handleSignOut} className="text-lg py-2.5">
+                <LogOut className="mr-3 h-6 w-6" />
                 <span>Sign Out</span>
             </DropdownMenuItem>
         </DropdownMenuContent>
@@ -425,7 +436,11 @@ function AdminPageContent() {
     return <AdminAuth onAuthenticated={(name, role) => {
         setIsAuthenticated(true)
         setUserRole(role);
-        setUserName(name);
+        
+        let finalName = name;
+        if (name.length > 7) finalName = name.substring(0, 7) + '...';
+        setUserName(finalName);
+
         fetchPins();
     }} />;
   }
@@ -624,4 +639,5 @@ export default function AdminPage() {
     
 
     
+
 
