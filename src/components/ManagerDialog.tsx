@@ -267,52 +267,54 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
               Create, edit, or remove access for content managers.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid md:grid-cols-2 gap-x-10 px-10 pb-10 overflow-hidden">
-            
-            {/* Create Manager Section (fixed) */}
-            <div className="space-y-6 pt-2">
+
+          {/* This outer div handles the responsive layout */}
+          <div className="md:grid md:grid-cols-2 md:gap-x-10 md:px-10 md:pb-10 md:overflow-hidden">
+
+            {/* "Create" column - always visible on desktop, part of scroll on mobile */}
+            <div className="px-10 pb-10 md:p-0 md:pt-2 space-y-6">
               <h3 className="font-semibold text-lg">Create New Manager</h3>
               <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="new-name">Full Name</Label>
-                    <Input
-                        id="new-name"
-                        placeholder="Enter manager's full name"
-                        value={newManagerName}
-                        onChange={(e) => setNewManagerName(e.target.value)}
-                    />
-                  </div>
                 <div className="space-y-2">
-                    <Label htmlFor="new-password">Password</Label>
-                    <div className="relative">
-                        <Input
-                            id="new-password"
-                            type={showPassword ? 'text' : 'password'}
-                            placeholder="Enter new password"
-                            value={newPassword}
-                            onChange={(e) => setNewPassword(e.target.value)}
-                        />
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
-                            onClick={() => setShowPassword(!showPassword)}
-                        >
-                            {showPassword ? <EyeOff size={16} className="text-gray-500" /> : <Eye size={16} className="text-gray-500" />}
-                        </Button>
-                    </div>
+                  <Label htmlFor="new-name">Full Name</Label>
+                  <Input
+                    id="new-name"
+                    placeholder="Enter manager's full name"
+                    value={newManagerName}
+                    onChange={(e) => setNewManagerName(e.target.value)}
+                  />
                 </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="confirm-password">Confirm Password</Label>
+                <div className="space-y-2">
+                  <Label htmlFor="new-password">Password</Label>
+                  <div className="relative">
                     <Input
-                        id="confirm-password"
-                        type="password"
-                        placeholder="Confirm new password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
+                      id="new-password"
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="Enter new password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
                     />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? <EyeOff size={16} className="text-gray-500" /> : <Eye size={16} className="text-gray-500" />}
+                    </Button>
                   </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="confirm-password">Confirm Password</Label>
+                  <Input
+                    id="confirm-password"
+                    type="password"
+                    placeholder="Confirm new password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                  />
+                </div>
               </div>
               <Button 
                 onClick={handleAddManager} 
@@ -321,24 +323,24 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                     "w-full transition-colors",
                     isCreateReady && "bg-primary hover:bg-primary/90 text-white"
                 )}
-                >
+              >
                 Create Password
               </Button>
               <Separator className="md:hidden" />
             </div>
-            
-            {/* Manager List Section (scrollable) */}
-            <div className="space-y-4 mt-8 md:mt-0 md:border-l md:border-gray-200 md:pl-10 flex flex-col overflow-hidden">
-              <h3 className="font-semibold text-lg pt-4 md:pt-2 flex-shrink-0">Manager List</h3>
-              <ScrollArea className="flex-grow">
-                <div className="space-y-2 pr-4">
+
+            {/* "List" column - scrollable on desktop, part of scroll on mobile */}
+            <div className="px-10 pb-10 md:p-0 md:pl-10 md:border-l md:border-gray-200 space-y-4 mt-8 md:mt-0 flex flex-col overflow-hidden">
+              <h3 className="font-semibold text-lg md:pt-2 flex-shrink-0">Manager List</h3>
+              <ScrollArea className="flex-grow md:pr-4">
+                <div className="space-y-2">
                   {managers.length > 0 ? (
                       managers.map((manager) => (
                       <div key={manager.id} className="bg-gray-100 rounded-lg p-3">
                           <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-3">
+                              <div className="flex items-center gap-3 py-2">
                                   <UserCircle size={32} className="text-gray-500"/>
-                                  <div className="flex flex-col py-2">
+                                  <div className="flex flex-col">
                                       <p className="font-semibold text-sm text-gray-800 break-all" title={manager.name}>
                                           {truncateName(manager.name)}
                                       </p>
@@ -388,6 +390,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                 </div>
               </ScrollArea>
             </div>
+
           </div>
         </DialogContent>
       </Dialog>
