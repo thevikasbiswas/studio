@@ -32,6 +32,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuGroup,
   DropdownMenuLabel,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { AdminPinCard } from '@/components/AdminPinCard';
 import { Button } from '@/components/ui/button';
@@ -367,13 +368,13 @@ function AdminPageContent() {
             <MoreVertical className="h-5 w-5" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-52">
+        <DropdownMenuContent align="end" className="w-48">
            {userName && (
               <>
                 <DropdownMenuItem onSelect={handleProfileClick} className="focus:bg-accent focus:text-accent-foreground cursor-pointer">
-                  <div className="flex items-center gap-1">
-                    <UserCircle className="w-5 h-5 text-gray-400" />
-                    <div className="flex flex-col -space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <UserCircle className="w-6 h-6 text-gray-400" />
+                    <div className="flex flex-col -space-y-1">
                       <span className="font-semibold text-sm leading-tight text-gray-800 truncate" style={{maxWidth: '10rem'}}>{userName}</span>
                       <span className="text-[0.7rem] font-normal text-gray-500">
                         {userRole === 'superadmin' ? 'Admin' : 'Manager'}
@@ -385,17 +386,17 @@ function AdminPageContent() {
               </>
             )}
             <DropdownMenuGroup>
-                <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)} className="text-base py-2.5 cursor-pointer">
+                <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)} className="text-[0.92rem] py-2 cursor-pointer">
                   <BarChart className="mr-2 h-4 w-4" />
                   <span>Overview</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={toggleFilterView} className="text-base py-2.5 cursor-pointer">
+                <DropdownMenuItem onSelect={toggleFilterView} className="text-[0.92rem] py-2 cursor-pointer">
                   <FilterIcon className="mr-2 h-4 w-4" />
                   <span>Filter</span>
                 </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)} className="text-base py-2.5 cursor-pointer">
+            <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)} className="text-[0.92rem] py-2 cursor-pointer">
                 <FileSearch className="mr-2 h-4 w-4" />
                 <span>Searches</span>
             </DropdownMenuItem>
@@ -403,11 +404,11 @@ function AdminPageContent() {
                 <>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                    <DropdownMenuItem onSelect={() => setManagerModalOpen(true)} className="text-base py-2.5 cursor-pointer">
+                    <DropdownMenuItem onSelect={() => setManagerModalOpen(true)} className="text-[0.92rem] py-2 cursor-pointer">
                       <Users className="mr-2 h-4 w-4" />
                       <span>Managers</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)} className="text-base py-2.5 cursor-pointer">
+                    <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)} className="text-[0.92rem] py-2 cursor-pointer">
                       <Settings className="mr-2 h-4 w-4" />
                       <span>Settings</span>
                     </DropdownMenuItem>
@@ -417,7 +418,7 @@ function AdminPageContent() {
             <DropdownMenuSeparator />
             <DropdownMenuItem 
               onSelect={handleSignOut} 
-              className="text-base py-2.5 text-destructive focus:bg-destructive focus:text-destructive-foreground cursor-pointer"
+              className="text-[0.92rem] py-2 text-destructive focus:bg-destructive focus:text-destructive-foreground cursor-pointer"
             >
                 <LogOut className="mr-2 h-4 w-4" />
                 <span>Sign Out</span>
@@ -657,6 +658,9 @@ export default function AdminPage() {
 
 
 
+
+
+    
 
 
     
