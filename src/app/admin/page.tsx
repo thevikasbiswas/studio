@@ -142,14 +142,14 @@ function AdminPageContent() {
       fetchPins();
     } else {
       // If not authenticated, ensure redirection or show auth component
-      const currentPath = window.location.pathname;
+      const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
       if (currentPath.includes('/admin')) {
           setIsAuthenticated(false);
       }
       setInitialLoading(false);
     }
 
-    const settings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
+    const settings = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('siteSettings') || '{}') : {};
     setSiteSettings(settings);
 
     const handleClickOutside = (event: MouseEvent) => {
@@ -348,7 +348,7 @@ function AdminPageContent() {
     setSiteSettings(settings);
   };
   
-  const handleClearFilter = () => {
+  const handleClearUploaderFilter = () => {
     if (fromManager) {
         router.push('/admin');
         setTimeout(() => setManagerModalOpen(true), 0);
@@ -363,6 +363,21 @@ function AdminPageContent() {
       // Clear any active text search
       setSearchQuery('');
       setSubmittedQuery('');
+    }
+  }
+  
+  const handleClearSearch = () => {
+    setSearchQuery('');
+    setSubmittedQuery('');
+    setActiveSearchFilters({ sort: null, type: null });
+    setIsFilterView(false);
+    router.push('/admin', { scroll: false });
+  };
+  
+  const handleLogoClick = () => {
+    handleClearSearch();
+    if(uploaderFilter) {
+      router.push('/admin');
     }
   }
 
@@ -382,10 +397,10 @@ function AdminPageContent() {
            {userName && (
               <>
                 <DropdownMenuItem onSelect={handleProfileClick} className="focus:bg-accent focus:text-accent-foreground cursor-pointer">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-3">
                     <UserCircle className="w-9 h-9 text-gray-400" />
                     <div className="flex flex-col">
-                      <span className="font-semibold text-lg leading-tight text-gray-800 truncate" style={{maxWidth: '10rem'}}>{userName}</span>
+                      <span className="font-semibold text-base leading-tight text-gray-800 truncate" style={{maxWidth: '10rem'}}>{userName}</span>
                       <span className="text-sm font-normal text-gray-500">
                         {userRole === 'superadmin' ? 'Admin' : 'Manager'}
                       </span>
@@ -396,30 +411,30 @@ function AdminPageContent() {
               </>
             )}
             <DropdownMenuGroup>
-                <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)} className="text-base py-2.5 cursor-pointer">
-                  <BarChart className="mr-3 h-5 w-5" />
+                <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)} className="text-sm py-2 cursor-pointer">
+                  <BarChart className="mr-3 h-4 w-4" />
                   <span>Overview</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={toggleFilterView} className="text-base py-2.5 cursor-pointer">
-                  <FilterIcon className="mr-3 h-5 w-5" />
+                <DropdownMenuItem onSelect={toggleFilterView} className="text-sm py-2 cursor-pointer">
+                  <FilterIcon className="mr-3 h-4 w-4" />
                   <span>Filter</span>
                 </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)} className="text-base py-2.5 cursor-pointer">
-                <FileSearch className="mr-3 h-5 w-5" />
+            <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)} className="text-sm py-2 cursor-pointer">
+                <FileSearch className="mr-3 h-4 w-4" />
                 <span>Searches</span>
             </DropdownMenuItem>
             {userRole === 'superadmin' && (
                 <>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                    <DropdownMenuItem onSelect={() => setManagerModalOpen(true)} className="text-base py-2.5 cursor-pointer">
-                      <Users className="mr-3 h-5 w-5" />
+                    <DropdownMenuItem onSelect={() => setManagerModalOpen(true)} className="text-sm py-2 cursor-pointer">
+                      <Users className="mr-3 h-4 w-4" />
                       <span>Managers</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)} className="text-base py-2.5 cursor-pointer">
-                      <Settings className="mr-3 h-5 w-5" />
+                    <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)} className="text-sm py-2 cursor-pointer">
+                      <Settings className="mr-3 h-4 w-4" />
                       <span>Settings</span>
                     </DropdownMenuItem>
                 </DropdownMenuGroup>
@@ -428,9 +443,9 @@ function AdminPageContent() {
             <DropdownMenuSeparator />
             <DropdownMenuItem 
               onSelect={handleSignOut} 
-              className="text-base py-2.5 text-destructive focus:text-destructive focus:bg-accent cursor-pointer"
+              className="text-sm py-2 text-destructive focus:text-destructive focus:bg-accent cursor-pointer"
             >
-                <LogOut className="mr-3 h-5 w-5" />
+                <LogOut className="mr-3 h-4 w-4" />
                 <span>Sign Out</span>
             </DropdownMenuItem>
         </DropdownMenuContent>
@@ -486,17 +501,17 @@ function AdminPageContent() {
           <header className="sticky top-0 z-40 bg-white p-4 border-b">
             
             <div className="flex items-center gap-4 w-full">
-              <Link href="/admin" passHref>
-                <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
-                  {siteSettings.logo && (
-                    <img 
-                      src={siteSettings.logo}
-                      alt={siteSettings.name || "Site Logo"}
-                      className="h-12 w-auto object-contain"
-                    />
-                  )}
-                </div>
-              </Link>
+              <div onClick={handleLogoClick} className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
+                {siteSettings.logo ? (
+                  <img 
+                    src={siteSettings.logo}
+                    alt={siteSettings.name || "Site Logo"}
+                    className="h-12 w-auto object-contain"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gray-200 rounded-md"></div>
+                )}
+              </div>
 
               <form onSubmit={handleSearchSubmit} className="flex-1" ref={searchContainerRef}>
                 <div className="relative flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
@@ -566,6 +581,9 @@ function AdminPageContent() {
                     <Video size={16} />
                     <span>Video</span>
                 </Button>
+                <Button variant="ghost" size="icon" onClick={handleClearSearch}>
+                    <X size={20} />
+                </Button>
               </div>
             )}
             
@@ -591,7 +609,7 @@ function AdminPageContent() {
                 <div className="text-center mb-6">
                     <p className="text-sm text-gray-700">
                         Watching {uploaderName}'s work on gallery. 
-                        <Button variant="link" className="text-sm p-0 h-auto ml-2" onClick={handleClearFilter}>Clear Filter</Button>
+                        <Button variant="link" className="text-sm p-0 h-auto ml-2" onClick={handleClearUploaderFilter}>Clear Filter</Button>
                     </p>
                 </div>
             )}

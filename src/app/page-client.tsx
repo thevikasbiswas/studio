@@ -10,7 +10,8 @@ import {
   Sparkles,
   TrendingUp,
   Image,
-  Video
+  Video,
+  X
 } from 'lucide-react';
 import { PinCard } from '@/components/PinCard';
 import { Button } from '@/components/ui/button';
@@ -192,6 +193,17 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
     setShowSuggestions(false);
     router.push(`/?q=${encodeURIComponent(suggestion)}`, { scroll: false });
   };
+  
+  const handleClearSearch = () => {
+    setSearchQuery('');
+    setSubmittedQuery('');
+    setActiveFilters({ sort: null, type: null });
+    router.push('/', { scroll: false });
+  };
+  
+  const handleLogoClick = () => {
+    handleClearSearch();
+  };
 
   const renderAuthButtons = () => {
     if (isUserLoading) {
@@ -223,17 +235,17 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
         <main className="flex-1 h-full overflow-y-auto">
           <header className="sticky top-0 z-40 bg-white p-4 border-b">
             <div className="flex items-center gap-4 w-full">
-              <Link href="/" passHref>
-                <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
-                  {siteSettings.logo && (
-                    <img 
-                      src={siteSettings.logo}
-                      alt={siteSettings.name || 'Site Logo'}
-                      className="h-12 w-auto object-contain"
-                    />
-                  )}
-                </div>
-              </Link>
+              <div onClick={handleLogoClick} className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
+                {siteSettings.logo ? (
+                  <img 
+                    src={siteSettings.logo}
+                    alt={siteSettings.name || 'Site Logo'}
+                    className="h-12 w-auto object-contain"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gray-200 rounded-md"></div>
+                )}
+              </div>
 
               <form onSubmit={handleSearchSubmit} className="flex-1" ref={searchContainerRef}>
                 <div className="relative flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
@@ -301,6 +313,9 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
                 >
                     <Video size={16} />
                     <span>Video</span>
+                </Button>
+                <Button variant="ghost" size="icon" onClick={handleClearSearch}>
+                    <X size={20} />
                 </Button>
               </div>
             )}
