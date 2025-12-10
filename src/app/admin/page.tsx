@@ -140,7 +140,7 @@ function AdminPageContent() {
           try {
               const managers = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
               const manager = managers.find(m => m.id === uploaderId);
-              setUserName(manager ? manager.name : 'Manager');
+              setUserName(manager ? manager.name.split(' ')[0] : 'Manager');
           } catch {
               setUserName('Manager');
           }
@@ -359,7 +359,7 @@ function AdminPageContent() {
             <MoreVertical className="h-5 w-5" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuContent align="end" className="w-52">
            {userName && (
               <>
                 <DropdownMenuLabel className="p-3">
@@ -368,7 +368,7 @@ function AdminPageContent() {
                     <div className="flex flex-col">
                       <span className="font-semibold text-base text-gray-800">{userName}</span>
                       <span className="text-sm font-normal text-gray-500">
-                        {userRole === 'superadmin' ? 'Admin' : 'Manager Access'}
+                        {userRole === 'superadmin' ? 'Admin' : 'Manager'}
                       </span>
                     </div>
                   </div>
@@ -430,7 +430,7 @@ function AdminPageContent() {
             try {
                 const managers = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
                 const manager = managers.find(m => m.id === uploaderId);
-                setUserName(manager ? manager.name : 'Manager');
+                setUserName(manager ? manager.name.split(' ')[0] : 'Manager');
             } catch {
                 setUserName('Manager');
             }

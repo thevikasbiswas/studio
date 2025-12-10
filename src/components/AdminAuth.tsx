@@ -50,7 +50,7 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
     }
 
     if (role && uploaderId) {
-      const roleName = role === 'superadmin' ? 'an administrator' : 'a manager';
+      const roleName = role === 'superadmin' ? 'an admin' : 'a manager';
       toast({
         title: 'Success!',
         description: `You are now logged in as ${roleName}.`,
