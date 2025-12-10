@@ -44,7 +44,7 @@ const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
           <DialogClose asChild>
             <Button variant="outline">Cancel</Button>
           </DialogClose>
-          <Button variant="destructive" onClick={handleConfirm}>
+          <Button variant="default" onClick={handleConfirm}>
             Delete
           </Button>
         </DialogFooter>

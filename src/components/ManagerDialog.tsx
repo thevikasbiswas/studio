@@ -384,7 +384,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                                 <Button
                                     variant="ghost"
                                     size="icon"
-                                    className="text-destructive hover:text-destructive h-9 w-9 flex-shrink-0"
+                                    className="text-primary hover:text-primary/80 h-9 w-9 flex-shrink-0"
                                     onClick={() => setIsConfirmingDelete(manager.id)}
                                 >
                                     <Trash2 size={16} />
@@ -430,6 +430,7 @@ export default ManagerDialog;
     
 
     
+
 
 
 
