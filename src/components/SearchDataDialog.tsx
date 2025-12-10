@@ -112,11 +112,11 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
     });
   };
 
-  const copyTermToClipboard = (term: string) => {
-    navigator.clipboard.writeText(term).then(() => {
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text).then(() => {
       toast({
         title: 'Copied!',
-        description: `"${term}" has been copied to your clipboard.`,
+        description: `"${text}" has been copied to your clipboard.`,
       });
     });
   };
@@ -148,17 +148,27 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
   const renderItem = (record, index) => (
       <div 
         key={index}
-        onClick={() => copyTermToClipboard(record.term)}
-        className="flex justify-between items-center text-sm p-2 border-b border-gray-100 cursor-pointer hover:bg-gray-50"
+        className="flex justify-between items-center text-sm p-2 border-b border-gray-100"
       >
-          <span className="truncate pr-4">{record.term}</span>
+          <span 
+            className="truncate pr-4 cursor-pointer hover:underline"
+            onClick={() => copyToClipboard(record.term)}
+          >
+            {record.term}
+          </span>
           {'timestamp' in record && (
-              <span className="text-gray-500 flex-shrink-0">
-              {new Date(record.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              <span 
+                className="text-gray-500 flex-shrink-0 cursor-pointer hover:underline"
+                onClick={() => copyToClipboard(new Date(record.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}
+              >
+                {new Date(record.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </span>
           )}
           {'count' in record && (
-               <span className="font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs">
+               <span 
+                className="font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs cursor-pointer hover:bg-green-200"
+                onClick={() => copyToClipboard(record.count.toString())}
+               >
                   {record.count}
               </span>
           )}
