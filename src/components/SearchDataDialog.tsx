@@ -213,7 +213,7 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
         </div>
 
         <ScrollArea className="h-full">
-            <div className="px-10 pb-10 pt-6 border-t">
+            <div className="px-10 pb-10 pt-6">
                 <div className="grid md:grid-cols-3 gap-8 h-[24rem]">
                     <SearchList
                         title="Recent Searches"
