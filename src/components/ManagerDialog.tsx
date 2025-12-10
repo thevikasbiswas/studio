@@ -319,8 +319,8 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                                 </div>
                             </div>
                             <div className="flex items-center">
-                                <Button variant="ghost" size="icon" className="text-green-600 hover:text-green-700 h-8 w-8 flex-shrink-0" onClick={() => handleManagerClick(manager.id)}>
-                                    <Eye size={16} />
+                                <Button variant="ghost" size="icon" className="text-blue-600 hover:text-blue-700 h-9 w-9 flex-shrink-0" onClick={() => handleManagerClick(manager.id)}>
+                                    <Eye size={18} />
                                 </Button>
                                 <Button
                                     variant="ghost"
@@ -365,5 +365,3 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
 };
 
 export default ManagerDialog;
-
-    
