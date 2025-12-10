@@ -300,7 +300,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
             <div className="py-4 space-y-4 flex flex-col h-full overflow-y-hidden">
               <h3 className="font-semibold text-lg">Manager List</h3>
               <ScrollArea className="flex-grow pr-4 -mr-4">
-                <div className="space-y-3 h-full">
+                <div className="space-y-3 h-full overflow-x-hidden">
                 {managers.length > 0 ? (
                     managers.map((manager) => (
                     <div key={manager.id} className="p-3 bg-gray-100 rounded-lg">
@@ -332,7 +332,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                                 </Button>
                             </div>
                         </div>
-                        <div className="mt-2 pt-2 flex items-center justify-end gap-4 text-xs text-gray-600">
+                        <div className="mt-2 pt-2 flex items-center justify-end gap-4 text-xs text-gray-600 border-t border-gray-200">
                             <div className="flex items-center gap-1.5" title="Total Uploads">
                                 <UploadCloud size={14} />
                                 <span>{manager.totalUploads}</span>
@@ -365,3 +365,5 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
 };
 
 export default ManagerDialog;
+
+    
