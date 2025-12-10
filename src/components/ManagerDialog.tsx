@@ -283,63 +283,63 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
               </TabsList>
             </div>
 
-            <TabsContent value="list" className="mt-2 flex-grow flex flex-col overflow-y-auto">
-              <ScrollArea className="flex-grow">
-                  <div className="px-6 pb-6 space-y-2">
-                    {managers.length > 0 ? (
-                        managers.map((manager) => (
-                        <div key={manager.id} className="bg-gray-100 rounded-lg p-3">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-3 py-2">
-                                    <UserCircle size={32} className="text-gray-500"/>
-                                    <div className="flex flex-col">
-                                        <p className="font-semibold text-sm text-gray-800 break-all" title={manager.name}>
-                                            {truncateName(manager.name)}
-                                        </p>
-                                        <p className="font-mono text-gray-500 break-all text-xs">
-                                            {manager.password}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center gap-0">
-                                    <Button variant="ghost" size="icon" className="text-blue-600 hover:text-blue-700 h-9 w-9 flex-shrink-0" onClick={() => handleManagerClick(manager.id)}>
-                                        <Eye size={20} />
-                                    </Button>
-                                    <Button variant="ghost" size="icon" className="text-gray-600 hover:text-gray-700 h-9 w-9 flex-shrink-0" onClick={() => handleOpenEditDialog(manager)}>
-                                        <Pencil size={16} />
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="text-primary hover:text-primary/80 h-9 w-9 flex-shrink-0"
-                                        onClick={() => setIsConfirmingDelete(manager.id)}
-                                    >
-                                        <Trash2 size={16} />
-                                    </Button>
-                                </div>
+            <TabsContent value="list" className="mt-2 flex-grow overflow-hidden">
+              <ScrollArea className="h-full">
+                <div className="px-6 pb-6 space-y-2">
+                  {managers.length > 0 ? (
+                    managers.map((manager) => (
+                      <div key={manager.id} className="bg-gray-100 rounded-lg p-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3 py-2">
+                            <UserCircle size={32} className="text-gray-500" />
+                            <div className="flex flex-col">
+                              <p className="font-semibold text-sm text-gray-800 break-all" title={manager.name}>
+                                {truncateName(manager.name)}
+                              </p>
+                              <p className="font-mono text-gray-500 break-all text-xs">
+                                {manager.password}
+                              </p>
                             </div>
-                              <div className="flex items-center justify-end gap-3 text-xs text-gray-600 pt-1.5 mt-1.5 border-t border-gray-200">
-                                <div className="flex items-center gap-1" title="Total Uploads">
-                                    <UploadCloud size={12} />
-                                    <span>{manager.totalUploads}</span>
-                                </div>
-                                <div className="flex items-center gap-1" title="Image Uploads">
-                                    <Image size={12} />
-                                    <span>{manager.imageUploads}</span>
-                                </div>
-                                <div className="flex items-center gap-1" title="Video Uploads">
-                                    <Video size={12} />
-                                    <span>{manager.videoUploads}</span>
-                                </div>
-                            </div>
+                          </div>
+                          <div className="flex items-center gap-0">
+                            <Button variant="ghost" size="icon" className="text-blue-600 hover:text-blue-700 h-9 w-9 flex-shrink-0" onClick={() => handleManagerClick(manager.id)}>
+                              <Eye size={20} />
+                            </Button>
+                            <Button variant="ghost" size="icon" className="text-gray-600 hover:text-gray-700 h-9 w-9 flex-shrink-0" onClick={() => handleOpenEditDialog(manager)}>
+                              <Pencil size={16} />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="text-primary hover:text-primary/80 h-9 w-9 flex-shrink-0"
+                              onClick={() => setIsConfirmingDelete(manager.id)}
+                            >
+                              <Trash2 size={16} />
+                            </Button>
+                          </div>
                         </div>
-                        ))
-                    ) : (
-                        <div className="h-full flex items-center justify-center py-16">
-                            <p className="text-sm text-gray-500 text-center">No additional managers created.</p>
+                        <div className="flex items-center justify-end gap-3 text-xs text-gray-600 pt-1.5 mt-1.5 border-t border-gray-200">
+                          <div className="flex items-center gap-1" title="Total Uploads">
+                            <UploadCloud size={12} />
+                            <span>{manager.totalUploads}</span>
+                          </div>
+                          <div className="flex items-center gap-1" title="Image Uploads">
+                            <Image size={12} />
+                            <span>{manager.imageUploads}</span>
+                          </div>
+                          <div className="flex items-center gap-1" title="Video Uploads">
+                            <Video size={12} />
+                            <span>{manager.videoUploads}</span>
+                          </div>
                         </div>
-                    )}
-                  </div>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="h-full flex items-center justify-center py-16">
+                      <p className="text-sm text-gray-500 text-center">No additional managers created.</p>
+                    </div>
+                  )}
+                </div>
               </ScrollArea>
             </TabsContent>
             
