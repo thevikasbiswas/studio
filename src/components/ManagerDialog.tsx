@@ -261,13 +261,10 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
             <DialogDescription>
               Create, edit, or remove access for content managers.
             </DialogDescription>
-            <div className="grid md:grid-cols-2 gap-x-10 pt-4">
-                <h3 className="font-semibold text-lg">Create New Manager</h3>
-                <h3 className="font-semibold text-lg">Manager List</h3>
-            </div>
           </DialogHeader>
           <div className="grid md:grid-cols-2 gap-x-10 px-10 pb-10 overflow-hidden h-full">
             <div className="space-y-6 pt-2 border-r border-gray-200 pr-10">
+              <h3 className="font-semibold text-lg">Create New Manager</h3>
               <div className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="new-name">Full Name</Label>
@@ -295,7 +292,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                             className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
                             onClick={() => setShowPassword(!showPassword)}
                         >
-                            <EyeOff size={16} className="text-gray-500"/>
+                            {showPassword ? <EyeOff size={16} className="text-gray-500" /> : <Eye size={16} className="text-gray-500" />}
                         </Button>
                     </div>
                 </div>
@@ -322,6 +319,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
               </Button>
             </div>
             <div className="space-y-4 flex flex-col h-full overflow-hidden">
+              <h3 className="font-semibold text-lg">Manager List</h3>
               <ScrollArea className="flex-grow pl-4 -ml-4">
                 <div className="space-y-2">
                 {managers.length > 0 ? (
@@ -394,6 +392,7 @@ export default ManagerDialog;
     
 
     
+
 
 
 
