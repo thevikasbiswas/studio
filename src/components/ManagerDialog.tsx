@@ -263,7 +263,8 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
             </DialogDescription>
           </DialogHeader>
           <div className="grid md:grid-cols-2 gap-x-10 px-10 pb-10 overflow-hidden h-full">
-            <div className="space-y-6 pt-2 border-r border-gray-200 pr-10">
+            
+            <div className="space-y-6 pt-2 md:border-r md:border-gray-200 md:pr-10">
               <h3 className="font-semibold text-lg">Create New Manager</h3>
               <div className="space-y-4">
                   <div className="space-y-2">
@@ -318,10 +319,12 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                 Create Password
               </Button>
             </div>
-            <div className="space-y-4 flex flex-col h-full overflow-hidden">
-              <h3 className="font-semibold text-lg">Manager List</h3>
-              <ScrollArea className="flex-grow pl-4 -ml-4">
-                <div className="space-y-2">
+            
+            <div className="space-y-4 flex flex-col h-full overflow-hidden mt-8 md:mt-0">
+               <Separator className="md:hidden" />
+              <h3 className="font-semibold text-lg pt-4 md:pt-0">Manager List</h3>
+              <ScrollArea className="flex-grow md:pl-4 -ml-4">
+                <div className="space-y-2 pl-4 md:pl-0">
                 {managers.length > 0 ? (
                     managers.map((manager) => (
                     <div key={manager.id} className="bg-gray-100 rounded-lg p-3">
@@ -392,6 +395,7 @@ export default ManagerDialog;
     
 
     
+
 
 
 
