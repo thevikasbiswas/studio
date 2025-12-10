@@ -297,8 +297,8 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
 
     return (
       <div className="bg-white">
-        <div className="container mx-auto px-4 h-14 flex items-center justify-center">
-          <div className="flex items-center justify-center gap-4">
+        <div className="container mx-auto px-4 py-2 flex items-center justify-center">
+          <div className="flex flex-wrap items-center justify-center gap-4">
             <Button 
                 variant={activeFilters.sort === 'new' ? 'default' : 'secondary'} 
                 onClick={() => handleFilterClick('new', 'sort')}
@@ -344,7 +344,7 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
     <div className="flex flex-col flex-1 overflow-hidden">
       {renderFilterBar()}
       <main className="flex-1 overflow-y-auto">
-        <div className="px-4 py-4">
+        <div className="px-4 py-2">
           {!initialLoading && pinsToDisplay.length > 0 ? (
             <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 2xl:columns-6 gap-4">
               {pinsToDisplay.map((pin) => (

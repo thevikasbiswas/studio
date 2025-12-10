@@ -454,7 +454,7 @@ function AdminPageContent() {
 
     return (
       <div className="bg-white">
-        <div className="container mx-auto px-4 h-14 flex items-center justify-center">
+        <div className="container mx-auto px-4 py-2 flex items-center justify-center">
             {uploaderFilter && (
                 <div className="flex items-center gap-2">
                     <p className="text-sm text-gray-700">
@@ -464,7 +464,7 @@ function AdminPageContent() {
                 </div>
             )}
             {submittedQuery && !isFilterView && !uploaderFilter && (
-              <div className="flex items-center justify-center gap-4">
+              <div className="flex flex-wrap items-center justify-center gap-4">
                 <Button 
                     variant={activeSearchFilters.sort === 'new' ? 'default' : 'secondary'} 
                     onClick={() => handleSearchFilterClick('new', 'sort')}
@@ -503,7 +503,7 @@ function AdminPageContent() {
               </div>
             )}
             {isFilterView && !uploaderFilter && (
-              <div className="flex items-center justify-center flex-wrap gap-4">
+              <div className="flex flex-wrap items-center justify-center gap-4">
                 <Button variant={activeFilterSort === 'views' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('views')} className="rounded-md h-9 px-4 flex items-center gap-2"><Eye size={16}/>Top Viewed</Button>
                 <Button variant={activeFilterSort === 'likes' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('likes')} className="rounded-md h-9 px-4 flex items-center gap-2"><Heart size={16}/>Top Liked</Button>
                 <Button variant={activeFilterSort === 'shares' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('shares')} className="rounded-md h-9 px-4 flex items-center gap-2"><Send size={16}/>Top Shared</Button>
@@ -614,7 +614,7 @@ function AdminPageContent() {
           {renderFilterBar()}
 
           <main className="flex-1 overflow-y-auto">
-          <div className="px-4 py-4">
+          <div className="px-4 py-2">
             
             {!initialLoading && pinsToDisplay.length > 0 &&
               <>
