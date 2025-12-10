@@ -23,6 +23,7 @@ import {
   Settings,
   Sparkles,
   FileSearch,
+  UserCircle,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -31,6 +32,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
   DropdownMenuGroup,
+  DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu"
 import { AdminPinCard } from '@/components/AdminPinCard';
 import { Button } from '@/components/ui/button';
@@ -98,6 +100,7 @@ function AdminPageContent() {
   const [activeFilterType, setActiveFilterType] = useState<InsightTypeFilter>('all');
   
   const [userRole, setUserRole] = useState<string | null>(null);
+  const [userName, setUserName] = useState<string | null>(null);
 
   const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string}>({});
 
@@ -129,6 +132,20 @@ function AdminPageContent() {
     if (authStatus) {
       setIsAuthenticated(true);
       setUserRole(role);
+      
+      const uploaderId = sessionStorage.getItem('uploaderId');
+      if (role === 'superadmin') {
+          setUserName('Administrator');
+      } else if (role === 'manager' && uploaderId) {
+          try {
+              const managers = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
+              const manager = managers.find(m => m.id === uploaderId);
+              setUserName(manager ? manager.name : 'Manager');
+          } catch {
+              setUserName('Manager');
+          }
+      }
+
       fetchPins();
     } else {
       setInitialLoading(false);
@@ -172,6 +189,7 @@ function AdminPageContent() {
     sessionStorage.removeItem('adminRole');
     sessionStorage.removeItem('uploaderId');
     setUserRole(null);
+    setUserName(null);
     setIsAuthenticated(false);
   }
 
@@ -341,7 +359,23 @@ function AdminPageContent() {
             <MoreVertical className="h-5 w-5" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent align="end" className="w-64">
+           {userName && (
+              <>
+                <DropdownMenuLabel className="p-3">
+                  <div className="flex items-center gap-3">
+                    <UserCircle className="w-10 h-10 text-gray-400" />
+                    <div className="flex flex-col">
+                      <span className="font-semibold text-base text-gray-800">{userName}</span>
+                      <span className="text-sm font-normal text-gray-500">
+                        {userRole === 'superadmin' ? 'Administrator' : 'Manager'}
+                      </span>
+                    </div>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+              </>
+            )}
           <DropdownMenuGroup>
             <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)}>
               <BarChart className="mr-2 h-4 w-4" />
@@ -357,18 +391,20 @@ function AdminPageContent() {
             <FileSearch className="mr-2 h-4 w-4" />
             <span>Searches</span>
           </DropdownMenuItem>
-          <DropdownMenuSeparator />
           {userRole === 'superadmin' && (
-            <DropdownMenuGroup>
-              <DropdownMenuItem onSelect={() => setManagerModalOpen(true)}>
-                <Users className="mr-2 h-4 w-4" />
-                <span>Manager</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)}>
-                <Settings className="mr-2 h-4 w-4" />
-                <span>Settings</span>
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuItem onSelect={() => setManagerModalOpen(true)}>
+                  <Users className="mr-2 h-4 w-4" />
+                  <span>Manager</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)}>
+                  <Settings className="mr-2 h-4 w-4" />
+                  <span>Settings</span>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </>
           )}
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={handleSignOut}>
@@ -386,6 +422,20 @@ function AdminPageContent() {
         setIsAuthenticated(true)
         const role = sessionStorage.getItem('adminRole');
         setUserRole(role);
+        
+        const uploaderId = sessionStorage.getItem('uploaderId');
+        if (role === 'superadmin') {
+            setUserName('Administrator');
+        } else if (role === 'manager' && uploaderId) {
+            try {
+                const managers = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
+                const manager = managers.find(m => m.id === uploaderId);
+                setUserName(manager ? manager.name : 'Manager');
+            } catch {
+                setUserName('Manager');
+            }
+        }
+        
         fetchPins();
     }} />;
   }
@@ -580,3 +630,5 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
+
+    
