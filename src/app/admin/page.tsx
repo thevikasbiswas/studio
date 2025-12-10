@@ -359,7 +359,7 @@ function AdminPageContent() {
             <MoreVertical className="h-5 w-5" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-64">
+        <DropdownMenuContent align="end" className="w-56">
            {userName && (
               <>
                 <DropdownMenuLabel className="p-3">
@@ -630,6 +630,5 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
-
     
     
