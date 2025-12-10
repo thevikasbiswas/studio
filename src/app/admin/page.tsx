@@ -322,6 +322,11 @@ function AdminPageContent() {
   const onSettingsSaved = (settings) => {
     setSiteSettings(settings);
   };
+  
+  const handleClearFilterAndOpenManager = () => {
+    router.push('/admin');
+    setManagerModalOpen(true);
+  };
 
   const renderAuthButtons = () => {
     return (
@@ -518,7 +523,7 @@ function AdminPageContent() {
                 <div className="text-center mb-6 bg-gray-100 p-3 rounded-lg max-w-2xl mx-auto">
                     <p className="text-sm text-gray-700">
                         Showing all uploads by <span className="font-semibold">{uploaderName}</span>. 
-                        <Button variant="link" className="text-sm p-0 h-auto ml-2" onClick={() => router.push('/admin')}>Clear Filter</Button>
+                        <Button variant="link" className="text-sm p-0 h-auto ml-2" onClick={handleClearFilterAndOpenManager}>Clear Filter</Button>
                     </p>
                 </div>
             )}
@@ -570,5 +575,3 @@ export default function AdminPage() {
     </React.Suspense>
   );
 }
-
-    
