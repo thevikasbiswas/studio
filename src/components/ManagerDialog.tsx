@@ -298,8 +298,8 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
               </Button>
             </div>
             
-            <div className="pt-6 space-y-4 flex flex-col h-full overflow-hidden">
-              <h3 className="font-semibold text-lg">Manager List</h3>
+            <div className="space-y-4 flex flex-col h-full overflow-hidden">
+              <h3 className="font-semibold text-lg mt-6">Manager List</h3>
               <ScrollArea className="flex-grow pr-4 -mr-4 overflow-x-hidden">
                 <div className="space-y-3">
                 {managers.length > 0 ? (
