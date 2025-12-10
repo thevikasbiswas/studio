@@ -28,9 +28,13 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
   useEffect(() => {
     if (isOpen) {
       const settings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
-      if (settings.logo) setSiteLogo(settings.logo);
-      if (settings.name) setSiteName(settings.name);
-      if (settings.description) setSiteDescription(settings.description);
+      setSiteLogo(settings.logo);
+      setSiteName(settings.name);
+      setSiteDescription(settings.description);
+
+      if (settings.themeColorHsl) {
+        document.documentElement.style.setProperty('--primary', settings.themeColorHsl);
+      }
     }
   }, [isOpen]);
 
@@ -80,3 +84,4 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
 export default LoginModal;
 
     
+
