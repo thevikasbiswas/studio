@@ -28,7 +28,7 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
 
-    let managerPasswords: { id: string, password: string }[] = [];
+    let managerPasswords: { id: string, name: string, password: string }[] = [];
     try {
         managerPasswords = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
     } catch(e) {
@@ -37,23 +37,26 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
     
     let role = null;
     let uploaderId = null;
+    let name = null;
     
     if (password === ADMIN_PASSWORD) {
         role = 'superadmin';
         uploaderId = 'superadmin';
+        name = 'Vikas';
     } else {
         const foundManager = managerPasswords.find(m => m.password === password);
         if (foundManager) {
             role = 'manager';
             uploaderId = foundManager.id;
+            name = foundManager.name ? foundManager.name.split(' ')[0] : 'Manager';
         }
     }
 
-    if (role && uploaderId) {
-      const roleName = role === 'superadmin' ? 'an admin' : 'a manager';
+    if (role && uploaderId && name) {
+      const roleName = role === 'superadmin' ? 'admin' : 'manager';
       toast({
-        title: 'Success!',
-        description: `You are now logged in as ${roleName}.`,
+        title: `Welcome, ${name}!`,
+        description: `You are now logged in as a ${roleName}.`,
       });
       sessionStorage.setItem('isAdminAuthenticated', 'true');
       sessionStorage.setItem('adminRole', role);
