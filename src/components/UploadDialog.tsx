@@ -482,10 +482,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
             </ScrollArea>
           </form>
           <DialogFooter className="p-6 pt-4 border-t mt-auto">
-             <div className="flex justify-between items-center w-full">
-                <div className="text-sm text-gray-500">
-                    <p><span className="font-bold">{uploadStats.total}</span> total uploads ({uploadStats.images} images, {uploadStats.videos} videos)</p>
-                </div>
+             <div className="flex justify-end items-center w-full">
                 <Button 
                     type="submit" 
                     form="upload-dialog-form"
@@ -502,5 +499,3 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 };
 
 export default UploadDialog;
-
-    
