@@ -363,14 +363,14 @@ function AdminPageContent() {
             <MoreVertical className="h-5 w-5" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuContent align="end" className="w-52">
            {userName && (
               <>
                 <DropdownMenuLabel className="p-3">
                   <div className="flex items-center gap-3">
                     <UserCircle className="w-10 h-10 text-gray-400" />
                     <div className="flex flex-col">
-                      <span className="font-semibold text-base text-gray-800 truncate" style={{maxWidth: '7rem'}}>{userName}</span>
+                      <span className="font-semibold text-lg text-gray-800 truncate" style={{maxWidth: '6rem'}}>{userName}</span>
                       <span className="text-sm font-normal text-gray-500">
                         {userRole === 'superadmin' ? 'Admin' : 'Manager'}
                       </span>
@@ -381,17 +381,17 @@ function AdminPageContent() {
               </>
             )}
             <DropdownMenuGroup>
-                <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)} className="text-base py-2">
+                <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)} className="text-lg py-2">
                   <BarChart className="mr-3 h-5 w-5" />
                   <span>Overview</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={toggleFilterView} className="text-base py-2">
+                <DropdownMenuItem onSelect={toggleFilterView} className="text-lg py-2">
                   <FilterIcon className="mr-3 h-5 w-5" />
                   <span>Filter</span>
                 </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)} className="text-base py-2">
+            <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)} className="text-lg py-2">
                 <FileSearch className="mr-3 h-5 w-5" />
                 <span>Searches</span>
             </DropdownMenuItem>
@@ -399,11 +399,11 @@ function AdminPageContent() {
                 <>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                    <DropdownMenuItem onSelect={() => setManagerModalOpen(true)} className="text-base py-2">
+                    <DropdownMenuItem onSelect={() => setManagerModalOpen(true)} className="text-lg py-2">
                       <Users className="mr-3 h-5 w-5" />
                       <span>Manager</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)} className="text-base py-2">
+                    <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)} className="text-lg py-2">
                       <Settings className="mr-3 h-5 w-5" />
                       <span>Settings</span>
                     </DropdownMenuItem>
@@ -411,7 +411,7 @@ function AdminPageContent() {
                 </>
             )}
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={handleSignOut} className="text-base py-2">
+            <DropdownMenuItem onSelect={handleSignOut} className="text-lg py-2">
                 <LogOut className="mr-3 h-5 w-5" />
                 <span>Sign Out</span>
             </DropdownMenuItem>
@@ -422,24 +422,10 @@ function AdminPageContent() {
   }
 
   if (!isAuthenticated) {
-    return <AdminAuth onAuthenticated={() => {
+    return <AdminAuth onAuthenticated={(name, role) => {
         setIsAuthenticated(true)
-        const role = sessionStorage.getItem('adminRole');
         setUserRole(role);
-        
-        const uploaderId = sessionStorage.getItem('uploaderId');
-        if (role === 'superadmin') {
-            setUserName('Vikas');
-        } else if (role === 'manager' && uploaderId) {
-            try {
-                const managers = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
-                const manager = managers.find(m => m.id === uploaderId);
-                setUserName(manager ? manager.name.split(' ')[0] : 'Manager');
-            } catch {
-                setUserName('Manager');
-            }
-        }
-        
+        setUserName(name);
         fetchPins();
     }} />;
   }
@@ -638,3 +624,4 @@ export default function AdminPage() {
     
 
     
+

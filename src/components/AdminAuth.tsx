@@ -8,7 +8,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { Eye, EyeOff } from 'lucide-react';
 
 interface AdminAuthProps {
-  onAuthenticated: () => void;
+  onAuthenticated: (name: string, role: string) => void;
 }
 
 const ADMIN_PASSWORD = 'Vkb@2580456'; // This is the hardcoded password
@@ -21,7 +21,9 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
 
   useEffect(() => {
     if (sessionStorage.getItem('isAdminAuthenticated') === 'true') {
-      onAuthenticated();
+        const name = sessionStorage.getItem('userName') || '';
+        const role = sessionStorage.getItem('adminRole') || '';
+        onAuthenticated(name, role);
     }
   }, [onAuthenticated]);
 
@@ -53,15 +55,17 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
     }
 
     if (role && uploaderId && name) {
-      const roleName = role === 'superadmin' ? 'admin' : 'manager';
+      const truncatedName = name.length > 7 ? name.substring(0, 7) + '...' : name;
+      const roleName = role === 'superadmin' ? 'an Admin' : 'a Manager';
       toast({
-        title: `Welcome, ${name}!`,
-        description: `You are now logged in as a ${roleName}.`,
+        title: `Welcome, ${truncatedName}!`,
+        description: `You are now logged in as ${roleName}.`,
       });
       sessionStorage.setItem('isAdminAuthenticated', 'true');
       sessionStorage.setItem('adminRole', role);
       sessionStorage.setItem('uploaderId', uploaderId);
-      onAuthenticated();
+      sessionStorage.setItem('userName', truncatedName);
+      onAuthenticated(truncatedName, role);
     } else {
       setError('Invalid password. Please try again.');
     }
@@ -115,3 +119,4 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
 export default AdminAuth;
 
     
+
