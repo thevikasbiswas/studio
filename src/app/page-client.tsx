@@ -11,7 +11,14 @@ import {
   TrendingUp,
   Image,
   Video,
-  X
+  X,
+  MoreVertical,
+  FileText,
+  Info,
+  Shield,
+  BookText,
+  HelpCircle,
+  UserPlus
 } from 'lucide-react';
 import { PinCard } from '@/components/PinCard';
 import { Button } from '@/components/ui/button';
@@ -20,6 +27,14 @@ import LoginModal from '@/components/LoginModal';
 import { slugify } from '@/lib/utils';
 import { saveSearchQuery } from '@/lib/search-history';
 import { saveMissedSearchQuery } from '@/lib/missed-search-history';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuGroup,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 
 // Define the structure of a Pin
@@ -147,12 +162,50 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
 
     if (!user) {
       return (
-        <a href="https://github.com/sponsors/google" target="_blank" rel="noopener noreferrer" className="group">
-          <Button variant="outline" className="bg-white text-black rounded-full px-4 py-3 text-base font-bold hover:bg-gray-100 transition-colors flex items-center gap-2 border-gray-300">
-              <Heart className="w-5 h-5 text-black fill-black group-hover:text-primary group-hover:fill-primary transition-colors" />
-              <span>Donate</span>
-          </Button>
-        </a>
+        <div className="flex items-center gap-2">
+            <a href="https://github.com/sponsors/google" target="_blank" rel="noopener noreferrer" className="group">
+              <Button variant="outline" className="bg-white text-black rounded-full px-4 py-3 text-base font-bold hover:bg-gray-100 transition-colors flex items-center gap-2 border-gray-300">
+                  <Heart className="w-5 h-5 text-black fill-black group-hover:text-primary group-hover:fill-primary transition-colors" />
+                  <span>Donate</span>
+              </Button>
+            </a>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="rounded-full focus-visible:ring-0 focus-visible:ring-offset-0">
+                  <MoreVertical className="h-5 w-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-[200px]">
+                <DropdownMenuGroup>
+                  <DropdownMenuItem onSelect={() => alert("Redirect to License page")} className="text-sm py-1.5 cursor-pointer">
+                    <FileText className="mr-3 h-4 w-4" />
+                    <span>Licence</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => alert("Redirect to About Us page")} className="text-sm py-1.5 cursor-pointer">
+                    <Info className="mr-3 h-4 w-4" />
+                    <span>About Us</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => alert("Redirect to Privacy Policy page")} className="text-sm py-1.5 cursor-pointer">
+                    <Shield className="mr-3 h-4 w-4" />
+                    <span>Privacy Policy</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => alert("Redirect to Terms of Service page")} className="text-sm py-1.5 cursor-pointer">
+                    <BookText className="mr-3 h-4 w-4" />
+                    <span>Terms of Service</span>
+                  </DropdownMenuItem>
+                   <DropdownMenuItem onSelect={() => alert("Redirect to Help/FAQ page")} className="text-sm py-1.5 cursor-pointer">
+                    <HelpCircle className="mr-3 h-4 w-4" />
+                    <span>Help/FAQ</span>
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => alert("Redirect to Join as creator page")} className="text-sm py-1.5 cursor-pointer">
+                  <UserPlus className="mr-3 h-4 w-4" />
+                  <span>Join as creator</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+        </div>
       );
     }
     
@@ -169,12 +222,16 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
       <header className="sticky top-0 z-40 bg-white p-4 border-b">
         <div className="flex items-center gap-4 w-full">
           <div onClick={handleLogoClick} className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
-            {isClient && siteSettings.logo ? (
-              <img 
-                src={siteSettings.logo}
-                alt={siteSettings.name || 'Site Logo'}
-                className="h-12 w-auto object-contain"
-              />
+            {isClient ? (
+                siteSettings.logo ? (
+                  <img 
+                    src={siteSettings.logo}
+                    alt={siteSettings.name || 'Site Logo'}
+                    className="h-12 w-auto object-contain"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gray-200 rounded-md"></div>
+                )
             ) : (
               <div className="w-full h-full bg-gray-200 rounded-md animate-pulse"></div>
             )}
@@ -209,7 +266,7 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
             )}
           </form>
           
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
             {renderAuthButtons()}
           </div>
         </div>
