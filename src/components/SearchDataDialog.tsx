@@ -156,24 +156,11 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-6xl grid-rows-[auto,1fr] p-0 max-h-[90vh]">
-        <DialogHeader className="p-6 pb-4 relative">
+        <DialogHeader className="p-6 pb-4">
           <DialogTitle className="text-2xl font-bold">Search Data</DialogTitle>
           <DialogDescription>
             See what users are searching for on your site. Data resets daily.
           </DialogDescription>
-          <div className="absolute top-8 right-12">
-            <Button 
-              onClick={() => setSelectedDate(getTodayInIST())} 
-              variant={selectedDate === getTodayInIST() ? "default" : "secondary"}
-              size="sm"
-            >
-              <span className="relative flex h-2 w-2 mr-2">
-                <span className={cn("animate-ping absolute inline-flex h-full w-full rounded-full opacity-75", selectedDate === getTodayInIST() ? 'bg-red-400' : 'bg-gray-400')}></span>
-                <span className={cn("relative inline-flex rounded-full h-2 w-2", selectedDate === getTodayInIST() ? 'bg-red-500' : 'bg-gray-500')}></span>
-              </span>
-              Live
-            </Button>
-          </div>
         </DialogHeader>
 
         <ScrollArea className="h-full">
