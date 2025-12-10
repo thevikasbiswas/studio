@@ -437,7 +437,7 @@ function AdminPageContent() {
             <DropdownMenuSeparator />
             <DropdownMenuItem 
               onSelect={handleSignOut} 
-              className="text-sm py-1.5 text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer"
+              className="text-sm py-1.5 text-red-600 focus:bg-red-50 focus:text-red-600 cursor-pointer"
             >
                 <LogOut className="mr-3 h-4 w-4" />
                 <span>Sign Out</span>
@@ -614,7 +614,7 @@ function AdminPageContent() {
           {renderFilterBar()}
 
           <main className="flex-1 overflow-y-auto">
-          <div className="px-4 pt-8 pb-12">
+          <div className="px-4 py-4">
             
             {!initialLoading && pinsToDisplay.length > 0 &&
               <>

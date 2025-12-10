@@ -67,12 +67,15 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
 
   useEffect(() => {
     setIsClient(true);
-    const handleStorageChange = () => {
-        const savedSettings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
-        setSiteSettings(savedSettings);
+    const handleStorageChange = (e: StorageEvent) => {
+        if (e.key === 'siteSettings') {
+            const newSettings = JSON.parse(e.newValue || '{}');
+            setSiteSettings(newSettings);
+        }
     };
 
-    handleStorageChange(); // Initial load
+    const savedSettings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
+    setSiteSettings(savedSettings);
     window.addEventListener('storage', handleStorageChange);
 
     const pinsData = getAllPins();
@@ -135,8 +138,11 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
   };
 
   const renderAuthButtons = () => {
+    // This stable placeholder prevents layout shift during hydration
+    const placeholder = <div className="w-28 h-12 bg-gray-200 rounded-full animate-pulse"></div>;
+
     if (!isClient || isUserLoading) {
-      return <div className="w-28 h-12 bg-gray-200 rounded-full animate-pulse"></div>;
+      return placeholder;
     }
 
     if (!user) {
@@ -338,7 +344,7 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
     <div className="flex flex-col flex-1 overflow-hidden">
       {renderFilterBar()}
       <main className="flex-1 overflow-y-auto">
-        <div className="px-4 pt-8 pb-12">
+        <div className="px-4 py-4">
           {!initialLoading && pinsToDisplay.length > 0 ? (
             <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 2xl:columns-6 gap-4">
               {pinsToDisplay.map((pin) => (
@@ -369,5 +375,3 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
     </div>
   );
 }
-
-    
