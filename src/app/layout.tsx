@@ -27,39 +27,51 @@ export default function RootLayout({
 }>) {
   const [settings, setSettings] = useState<SiteSettings>({});
 
-  useEffect(() => {
-    // This effect runs on the client to apply settings from localStorage
-    if (typeof window !== 'undefined') {
-      const savedSettings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
-      setSettings(savedSettings);
+  const applySettings = (newSettings: SiteSettings) => {
+    setSettings(newSettings);
 
-      if (savedSettings.name) {
-        document.title = savedSettings.name;
-      }
-
-      // Update meta description
-      let metaDesc = document.querySelector('meta[name="description"]');
-      if (!metaDesc) {
-        metaDesc = document.createElement('meta');
-        metaDesc.setAttribute('name', 'description');
-        document.head.appendChild(metaDesc);
-      }
-      metaDesc.setAttribute('content', savedSettings.description || '');
-
-      // Update favicon
-      let faviconLink = document.querySelector('link[rel="icon"]');
-      if (!faviconLink) {
-        faviconLink = document.createElement('link');
-        faviconLink.setAttribute('rel', 'icon');
-        document.head.appendChild(faviconLink);
-      }
-      faviconLink.setAttribute('href', savedSettings.favicon || '/favicon.ico');
-
-      // Update theme color
-      if (savedSettings.themeColorHsl) {
-        document.documentElement.style.setProperty('--primary', savedSettings.themeColorHsl);
-      }
+    if (newSettings.name) {
+      document.title = newSettings.name;
     }
+
+    let metaDesc = document.querySelector('meta[name="description"]');
+    if (!metaDesc) {
+      metaDesc = document.createElement('meta');
+      metaDesc.setAttribute('name', 'description');
+      document.head.appendChild(metaDesc);
+    }
+    metaDesc.setAttribute('content', newSettings.description || '');
+
+    let faviconLink = document.querySelector('link[rel="icon"]');
+    if (!faviconLink) {
+      faviconLink = document.createElement('link');
+      faviconLink.setAttribute('rel', 'icon');
+      document.head.appendChild(faviconLink);
+    }
+    faviconLink.setAttribute('href', newSettings.favicon || '/favicon.ico');
+
+    if (newSettings.themeColorHsl) {
+      document.documentElement.style.setProperty('--primary', newSettings.themeColorHsl);
+    }
+  }
+
+  useEffect(() => {
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'siteSettings') {
+        const newSettings = JSON.parse(event.newValue || '{}');
+        applySettings(newSettings);
+      }
+    };
+    
+    // Initial load
+    const savedSettings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
+    applySettings(savedSettings);
+
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
   }, []);
 
   useEffect(() => {
