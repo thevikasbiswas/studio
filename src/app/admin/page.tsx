@@ -360,8 +360,8 @@ function AdminPageContent() {
            {userName && (
               <>
                 <DropdownMenuLabel className="p-2">
-                  <div className="flex items-center gap-1.5">
-                    <UserCircle className="w-8 h-8 text-gray-400" />
+                  <div className="flex items-center gap-1">
+                    <UserCircle className="w-7 h-7 text-gray-400" />
                     <div className="flex flex-col">
                       <span className="font-semibold text-[0.8rem] leading-tight text-gray-800 truncate" style={{maxWidth: '10rem'}}>{userName}</span>
                       <span className="text-[0.7rem] font-normal text-gray-500">
@@ -617,6 +617,7 @@ export default function AdminPage() {
     
 
     
+
 
 
 
