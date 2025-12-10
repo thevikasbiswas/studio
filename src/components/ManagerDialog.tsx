@@ -334,7 +334,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                               </p>
                           </div>
                       </div>
-                       <div className="flex items-center justify-end gap-2 text-xs text-gray-600 pr-3">
+                      <div className="flex items-center justify-end gap-2 text-xs text-gray-600">
                           <div className="flex items-center gap-1" title="Total Uploads">
                               <UploadCloud size={14} />
                               <span className="font-semibold">{adminStats.totalUploads}</span>
@@ -347,6 +347,11 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                               <Video size={14} />
                               <span className="font-semibold">{adminStats.videoUploads}</span>
                           </div>
+                      </div>
+                      <div className="pr-1">
+                         <Button variant="ghost" size="icon" className="text-blue-600 hover:text-blue-700 h-9 w-9 flex-shrink-0" onClick={() => handleManagerClick('superadmin')}>
+                              <Eye size={20} />
+                          </Button>
                       </div>
                   </div>
               </div>
@@ -420,6 +425,8 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
 
 export default ManagerDialog;
     
+    
+
     
 
     
