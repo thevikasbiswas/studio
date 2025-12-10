@@ -262,126 +262,126 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
               Create, edit, or remove access for content managers.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid md:grid-cols-2 gap-x-10 px-10 pb-10 overflow-hidden h-full">
-            
-            <div className="space-y-6 pt-2 md:border-r md:border-gray-200 md:pr-10">
-              <h3 className="font-semibold text-lg">Create New Manager</h3>
-              <div className="space-y-4">
+          <ScrollArea className="h-full">
+            <div className="grid md:grid-cols-2 gap-x-10 px-10 pb-10">
+              
+              <div className="space-y-6 pt-2">
+                <h3 className="font-semibold text-lg">Create New Manager</h3>
+                <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="new-name">Full Name</Label>
+                      <Input
+                          id="new-name"
+                          placeholder="Enter manager's full name"
+                          value={newManagerName}
+                          onChange={(e) => setNewManagerName(e.target.value)}
+                      />
+                    </div>
                   <div className="space-y-2">
-                    <Label htmlFor="new-name">Full Name</Label>
-                    <Input
-                        id="new-name"
-                        placeholder="Enter manager's full name"
-                        value={newManagerName}
-                        onChange={(e) => setNewManagerName(e.target.value)}
-                    />
+                      <Label htmlFor="new-password">Password</Label>
+                      <div className="relative">
+                          <Input
+                              id="new-password"
+                              type={showPassword ? 'text' : 'password'}
+                              placeholder="Enter new password"
+                              value={newPassword}
+                              onChange={(e) => setNewPassword(e.target.value)}
+                          />
+                          <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                              onClick={() => setShowPassword(!showPassword)}
+                          >
+                              {showPassword ? <EyeOff size={16} className="text-gray-500" /> : <Eye size={16} className="text-gray-500" />}
+                          </Button>
+                      </div>
                   </div>
-                <div className="space-y-2">
-                    <Label htmlFor="new-password">Password</Label>
-                    <div className="relative">
-                        <Input
-                            id="new-password"
-                            type={showPassword ? 'text' : 'password'}
-                            placeholder="Enter new password"
-                            value={newPassword}
-                            onChange={(e) => setNewPassword(e.target.value)}
-                        />
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
-                            onClick={() => setShowPassword(!showPassword)}
-                        >
-                            {showPassword ? <EyeOff size={16} className="text-gray-500" /> : <Eye size={16} className="text-gray-500" />}
-                        </Button>
+                    <div className="space-y-2">
+                      <Label htmlFor="confirm-password">Confirm Password</Label>
+                      <Input
+                          id="confirm-password"
+                          type="password"
+                          placeholder="Confirm new password"
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                      />
                     </div>
                 </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="confirm-password">Confirm Password</Label>
-                    <Input
-                        id="confirm-password"
-                        type="password"
-                        placeholder="Confirm new password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                    />
-                  </div>
+                <Button 
+                  onClick={handleAddManager} 
+                  disabled={!isCreateReady}
+                  className={cn(
+                      "w-full transition-colors",
+                      isCreateReady && "bg-primary hover:bg-primary/90 text-white"
+                  )}
+                  >
+                  Create Password
+                </Button>
               </div>
-              <Button 
-                onClick={handleAddManager} 
-                disabled={!isCreateReady}
-                className={cn(
-                    "w-full transition-colors",
-                    isCreateReady && "bg-primary hover:bg-primary/90 text-white"
-                )}
-                >
-                Create Password
-              </Button>
-            </div>
-            
-            <div className="space-y-4 flex flex-col h-full overflow-hidden mt-8 md:mt-0">
-               <Separator className="md:hidden" />
-              <h3 className="font-semibold text-lg pt-4 md:pt-0">Manager List</h3>
-              <ScrollArea className="flex-grow md:pl-4 -ml-4">
-                <div className="space-y-2 pl-4 md:pl-0">
-                {managers.length > 0 ? (
-                    managers.map((manager) => (
-                    <div key={manager.id} className="bg-gray-100 rounded-lg p-3">
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                                 <UserCircle size={32} className="text-gray-500"/>
-                                <div className="flex flex-col py-2">
-                                    <p className="font-semibold text-sm text-gray-800 break-all">
-                                        {manager.name.length > 10 ? `${manager.name.substring(0, 10)}..` : manager.name}
-                                    </p>
-                                    <p className="font-mono text-gray-500 break-all text-xs">
-                                        {manager.password}
-                                    </p>
-                                </div>
-                            </div>
-                            <div className="flex items-center gap-0">
-                                <Button variant="ghost" size="icon" className="text-blue-600 hover:text-blue-700 h-9 w-9 flex-shrink-0" onClick={() => handleManagerClick(manager.id)}>
-                                    <Eye size={20} />
-                                </Button>
-                                <Button variant="ghost" size="icon" className="text-gray-600 hover:text-gray-700 h-9 w-9 flex-shrink-0" onClick={() => handleOpenEditDialog(manager)}>
-                                    <Pencil size={16} />
-                                </Button>
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="text-primary hover:text-primary/80 h-9 w-9 flex-shrink-0"
-                                    onClick={() => setIsConfirmingDelete(manager.id)}
-                                >
-                                    <Trash2 size={16} />
-                                </Button>
-                            </div>
-                        </div>
-                         <div className="flex items-center justify-end gap-3 text-xs text-gray-600 pt-1.5 mt-1.5 border-t border-gray-200">
-                            <div className="flex items-center gap-1" title="Total Uploads">
-                                <UploadCloud size={12} />
-                                <span>{manager.totalUploads}</span>
-                            </div>
-                            <div className="flex items-center gap-1" title="Image Uploads">
-                                <Image size={12} />
-                                <span>{manager.imageUploads}</span>
-                            </div>
-                            <div className="flex items-center gap-1" title="Video Uploads">
-                                <Video size={12} />
-                                <span>{manager.videoUploads}</span>
-                            </div>
-                        </div>
-                    </div>
-                    ))
-                ) : (
-                    <div className="h-full flex items-center justify-center">
-                        <p className="text-sm text-gray-500 text-center py-8">No additional managers created.</p>
-                    </div>
-                )}
+              
+              <div className="space-y-4 mt-8 md:mt-0 md:border-l md:border-gray-200 md:pl-10">
+                <Separator className="md:hidden" />
+                <h3 className="font-semibold text-lg pt-4 md:pt-2">Manager List</h3>
+                <div className="space-y-2">
+                  {managers.length > 0 ? (
+                      managers.map((manager) => (
+                      <div key={manager.id} className="bg-gray-100 rounded-lg p-3">
+                          <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-3">
+                                  <UserCircle size={32} className="text-gray-500"/>
+                                  <div className="flex flex-col py-2">
+                                      <p className="font-semibold text-sm text-gray-800 break-all">
+                                          {manager.name.length > 10 ? `${manager.name.substring(0, 10)}..` : manager.name}
+                                      </p>
+                                      <p className="font-mono text-gray-500 break-all text-xs">
+                                          {manager.password}
+                                      </p>
+                                  </div>
+                              </div>
+                              <div className="flex items-center gap-0">
+                                  <Button variant="ghost" size="icon" className="text-blue-600 hover:text-blue-700 h-9 w-9 flex-shrink-0" onClick={() => handleManagerClick(manager.id)}>
+                                      <Eye size={20} />
+                                  </Button>
+                                  <Button variant="ghost" size="icon" className="text-gray-600 hover:text-gray-700 h-9 w-9 flex-shrink-0" onClick={() => handleOpenEditDialog(manager)}>
+                                      <Pencil size={16} />
+                                  </Button>
+                                  <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      className="text-primary hover:text-primary/80 h-9 w-9 flex-shrink-0"
+                                      onClick={() => setIsConfirmingDelete(manager.id)}
+                                  >
+                                      <Trash2 size={16} />
+                                  </Button>
+                              </div>
+                          </div>
+                           <div className="flex items-center justify-end gap-3 text-xs text-gray-600 pt-1.5 mt-1.5 border-t border-gray-200">
+                              <div className="flex items-center gap-1" title="Total Uploads">
+                                  <UploadCloud size={12} />
+                                  <span>{manager.totalUploads}</span>
+                              </div>
+                              <div className="flex items-center gap-1" title="Image Uploads">
+                                  <Image size={12} />
+                                  <span>{manager.imageUploads}</span>
+                              </div>
+                              <div className="flex items-center gap-1" title="Video Uploads">
+                                  <Video size={12} />
+                                  <span>{manager.videoUploads}</span>
+                              </div>
+                          </div>
+                      </div>
+                      ))
+                  ) : (
+                      <div className="h-full flex items-center justify-center">
+                          <p className="text-sm text-gray-500 text-center py-8">No additional managers created.</p>
+                      </div>
+                  )}
                 </div>
-              </ScrollArea>
+              </div>
             </div>
-          </div>
+          </ScrollArea>
         </DialogContent>
       </Dialog>
     </>
@@ -395,6 +395,7 @@ export default ManagerDialog;
     
 
     
+
 
 
 
