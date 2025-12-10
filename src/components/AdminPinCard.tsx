@@ -127,41 +127,46 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
         )}
         
         {hovered && (
-          <div className="absolute inset-0 bg-black/30 transition-opacity duration-200 p-3 flex flex-col justify-between items-center">
-             <div className="w-full flex justify-between">
-                <button
-                onClick={handleEditClick}
-                className="p-2 bg-black/50 hover:bg-blue-600 rounded-full text-white transition-colors"
-                aria-label="Edit media"
-                >
-                <Pencil size={16} />
-                </button>
-                <button
-                onClick={handleDeleteClick}
-                className="p-2 bg-black/50 hover:bg-red-600 rounded-full text-white transition-colors"
-                aria-label="Delete media"
-                >
-                <Trash2 size={16} />
-                </button>
-             </div>
-             <div className="flex items-center justify-center text-white font-semibold">
-                <Eye size={18} className="mr-2" />
-                <span>{formatNumber(pin.viewCount || 0)}</span>
-             </div>
-             <div className="flex items-center justify-center gap-4 text-white text-xs font-semibold">
-                <div className="flex items-center gap-1">
-                    <Heart size={14} />
-                    <span>{formatNumber(pin.likes || 0)}</span>
-                </div>
-                <div className="flex items-center gap-1">
-                    <Send size={14} />
-                    <span>{formatNumber(pin.shares || 0)}</span>
-                </div>
-                <div className="flex items-center gap-1">
-                    <ArrowDownToLine size={14} />
-                    <span>{formatNumber(pin.downloads || 0)}</span>
+          <div className="absolute inset-0 bg-black/30 transition-opacity duration-200 p-3 flex flex-col justify-between">
+             <div className="w-full flex justify-end">
+                <div className="flex items-center gap-2">
+                    <button
+                        onClick={handleEditClick}
+                        className="p-2 bg-black/50 hover:bg-blue-600 rounded-full text-white transition-colors"
+                        aria-label="Edit media"
+                        >
+                        <Pencil size={16} />
+                    </button>
+                    <button
+                        onClick={handleDeleteClick}
+                        className="p-2 bg-black/50 hover:bg-red-600 rounded-full text-white transition-colors"
+                        aria-label="Delete media"
+                        >
+                        <Trash2 size={16} />
+                    </button>
                 </div>
              </div>
+             
+             <div className="absolute bottom-3 left-3 right-3 flex justify-center">
+                 <div className="flex items-center justify-evenly gap-4 text-white text-xs font-semibold bg-black/50 rounded-full px-4 py-1.5">
+                    <div className="flex items-center gap-1.5">
+                        <Eye size={14} />
+                        <span>{formatNumber(pin.viewCount || 0)}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                        <Heart size={14} />
+                        <span>{formatNumber(pin.likes || 0)}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                        <Send size={14} />
+                        <span>{formatNumber(pin.shares || 0)}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                        <ArrowDownToLine size={14} />
+                        <span>{formatNumber(pin.downloads || 0)}</span>
+                    </div>
+                 </div>
+            </div>
           </div>
         )}
     </div>
