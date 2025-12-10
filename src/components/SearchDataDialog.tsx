@@ -122,9 +122,9 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
             <Copy size={16} />
         </Button>
       </div>
-      <ScrollArea className="flex-grow rounded-md border p-3 bg-gray-50 h-72">
+      <ScrollArea className="flex-grow rounded-md border bg-white h-72">
         {items.length > 0 ? (
-          <div className="space-y-2">
+          <div className="p-1">
             {items.map((item, index) => renderItem(item, index))}
           </div>
         ) : (
@@ -137,7 +137,7 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
   );
 
   const renderItem = (record, index) => (
-      <div key={index} className="flex justify-between items-center text-sm p-2 rounded bg-white">
+      <div key={index} className="flex justify-between items-center text-sm p-2 border-b border-gray-100">
           <span className="truncate pr-4">{record.term}</span>
           {'timestamp' in record && (
               <span className="text-gray-500 flex-shrink-0">
@@ -221,3 +221,5 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
 };
 
 export default SearchDataDialog;
+
+    
