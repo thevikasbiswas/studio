@@ -94,7 +94,7 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
     }
   }, [selectedDate, isOpen, processSearchData]);
 
-  const copyToClipboard = (data: any[], type: string) => {
+  const copyListToClipboard = (data: any[], type: string) => {
     if (data.length === 0) return;
 
     let textToCopy: string;
@@ -112,13 +112,22 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
     });
   };
 
+  const copyTermToClipboard = (term: string) => {
+    navigator.clipboard.writeText(term).then(() => {
+      toast({
+        title: 'Copied!',
+        description: `"${term}" has been copied to your clipboard.`,
+      });
+    });
+  };
+
   const SearchList = ({ title, items, copyType, renderItem }) => (
     <div className="space-y-3 flex flex-col h-full">
       <div className="flex justify-between items-center">
         <div className="flex items-center gap-2">
             <h3 className="font-semibold text-lg text-gray-800">{title}</h3>
         </div>
-        <Button variant="ghost" size="icon" onClick={() => copyToClipboard(items, copyType)} disabled={items.length === 0}>
+        <Button variant="ghost" size="icon" onClick={() => copyListToClipboard(items, copyType)} disabled={items.length === 0}>
             <Copy size={16} />
         </Button>
       </div>
@@ -137,7 +146,11 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
   );
 
   const renderItem = (record, index) => (
-      <div key={index} className="flex justify-between items-center text-sm p-2 border-b border-gray-100">
+      <div 
+        key={index}
+        onClick={() => copyTermToClipboard(record.term)}
+        className="flex justify-between items-center text-sm p-2 border-b border-gray-100 cursor-pointer hover:bg-gray-50"
+      >
           <span className="truncate pr-4">{record.term}</span>
           {'timestamp' in record && (
               <span className="text-gray-500 flex-shrink-0">
