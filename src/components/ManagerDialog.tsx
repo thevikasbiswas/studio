@@ -19,6 +19,7 @@ import ConfirmationDialog from './ConfirmationDialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Label } from './ui/label';
 import { cn } from '@/lib/utils';
+import { Separator } from './ui/separator';
 
 interface ManagerDialogProps {
   isOpen: boolean;
@@ -232,16 +233,16 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
 
 
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-4xl p-0 grid grid-rows-[auto,1fr] max-h-[90vh]">
-          <DialogHeader className="p-10 pb-4">
+        <DialogContent className="sm:max-w-4xl grid-rows-[auto,1fr] p-0 max-h-[90vh]">
+          <DialogHeader className="p-6 pb-4 px-10">
             <DialogTitle className="text-2xl font-bold">Manage Access</DialogTitle>
             <DialogDescription>
               Create, edit, or remove access for content managers.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid md:grid-cols-2 gap-x-8 px-10 pb-10 overflow-y-hidden h-full">
+          <div className="grid md:grid-cols-2 gap-x-10 px-10 pb-10 overflow-y-hidden h-full">
               
-            <div className="space-y-6 py-4 pr-8 border-r border-gray-200">
+            <div className="space-y-6 py-6 pr-10 border-r border-gray-200">
               <h3 className="font-semibold text-lg">Create New Manager</h3>
               <div className="space-y-4">
                   <div className="space-y-2">
@@ -297,10 +298,10 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
               </Button>
             </div>
             
-            <div className="py-4 space-y-4 flex flex-col h-full overflow-y-hidden">
+            <div className="py-6 space-y-4 flex flex-col h-full overflow-y-hidden">
               <h3 className="font-semibold text-lg">Manager List</h3>
               <ScrollArea className="flex-grow pr-4 -mr-4">
-                <div className="space-y-3 h-full overflow-x-hidden">
+                <div className="space-y-3 h-full">
                 {managers.length > 0 ? (
                     managers.map((manager) => (
                     <div key={manager.id} className="p-3 bg-gray-100 rounded-lg">
@@ -332,7 +333,8 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                                 </Button>
                             </div>
                         </div>
-                        <div className="mt-2 pt-2 flex items-center justify-end gap-4 text-xs text-gray-600 border-t border-gray-200">
+                         <Separator className="my-2" />
+                         <div className="flex items-center justify-end gap-4 text-xs text-gray-600">
                             <div className="flex items-center gap-1.5" title="Total Uploads">
                                 <UploadCloud size={14} />
                                 <span>{manager.totalUploads}</span>
@@ -365,5 +367,3 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
 };
 
 export default ManagerDialog;
-
-    
