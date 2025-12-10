@@ -382,7 +382,7 @@ function AdminPageContent() {
            {userName && (
               <>
                 <DropdownMenuItem onSelect={handleProfileClick} className="focus:bg-accent focus:text-accent-foreground cursor-pointer">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2">
                     <UserCircle className="w-9 h-9 text-gray-400" />
                     <div className="flex flex-col">
                       <span className="font-semibold text-lg leading-tight text-gray-800 truncate" style={{maxWidth: '10rem'}}>{userName}</span>
@@ -428,7 +428,7 @@ function AdminPageContent() {
             <DropdownMenuSeparator />
             <DropdownMenuItem 
               onSelect={handleSignOut} 
-              className="text-base py-2.5 text-destructive focus:text-destructive focus:bg-red-50 cursor-pointer"
+              className="text-base py-2.5 text-destructive focus:text-destructive focus:bg-accent cursor-pointer"
             >
                 <LogOut className="mr-3 h-5 w-5" />
                 <span>Sign Out</span>
