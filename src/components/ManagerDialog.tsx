@@ -2,6 +2,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Dialog,
   DialogContent,
@@ -12,7 +13,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
-import { Trash2, Eye, EyeOff, Image, Video, UploadCloud } from 'lucide-react';
+import { Trash2, Eye, EyeOff, Image, Video, UploadCloud, UserCircle } from 'lucide-react';
 import ConfirmationDialog from './ConfirmationDialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -41,6 +42,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
   const [isConfirmingDelete, setIsConfirmingDelete] = useState<string | null>(null);
   
   const { toast } = useToast();
+  const router = useRouter();
 
   useEffect(() => {
     if (isOpen) {
@@ -122,6 +124,11 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
     });
   };
 
+  const handleManagerClick = (managerId: string) => {
+    router.push(`/admin?uploaderId=${managerId}`);
+    onOpenChange(false);
+  }
+
   return (
     <>
       <ConfirmationDialog
@@ -186,9 +193,14 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                     managers.map((manager) => (
                     <div key={manager.id} className="p-3 bg-gray-100 rounded-lg">
                         <div className="flex items-center justify-between">
-                            <p className="font-mono text-sm break-all pr-2">
-                                {manager.password}
-                            </p>
+                            <div className="flex items-center gap-3">
+                                <Button variant="ghost" size="icon" className="rounded-full h-8 w-8 text-gray-500 hover:bg-gray-200" onClick={() => handleManagerClick(manager.id)}>
+                                    <UserCircle size={20}/>
+                                </Button>
+                                <p className="font-mono text-sm break-all pr-2">
+                                    {manager.password}
+                                </p>
+                            </div>
                             <Button
                                 variant="ghost"
                                 size="icon"

@@ -73,6 +73,8 @@ function AdminPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const initialQuery = searchParams.get('q') || '';
+  const uploaderFilter = searchParams.get('uploaderId');
+
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isUploadModalOpen, setUploadModalOpen] = useState(false);
   const [isManagerModalOpen, setManagerModalOpen] = useState(false);
@@ -141,6 +143,16 @@ function AdminPageContent() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [fetchPins]);
 
+   useEffect(() => {
+    // When the uploaderId filter changes, reset other filters
+    if (uploaderFilter) {
+      setSearchQuery('');
+      setSubmittedQuery('');
+      setIsFilterView(false);
+    }
+  }, [uploaderFilter]);
+
+
   const handleSignOut = () => {
     sessionStorage.removeItem('isAdminAuthenticated');
     sessionStorage.removeItem('adminRole');
@@ -163,6 +175,7 @@ function AdminPageContent() {
     if (enteringFilterView) {
         setSearchQuery(''); // Clear search when entering filter view
         setSubmittedQuery('');
+        router.push('/admin', { scroll: false });
     }
   };
 
@@ -171,7 +184,9 @@ function AdminPageContent() {
 
     let processedPins = [...allPins];
 
-    if (isFilterView) {
+    if (uploaderFilter) {
+        processedPins = processedPins.filter(p => p.uploaderId === uploaderFilter);
+    } else if (isFilterView) {
         // Filter by type first
         if (activeFilterType !== 'all') {
             processedPins = processedPins.filter(p => p.mediaType === activeFilterType);
@@ -222,7 +237,7 @@ function AdminPageContent() {
 
     setPinsToDisplay(processedPins);
 
-  }, [submittedQuery, allPins, initialLoading, isAuthenticated, activeSearchFilters, isFilterView, activeFilterSort, activeFilterType]);
+  }, [submittedQuery, allPins, initialLoading, isAuthenticated, activeSearchFilters, isFilterView, activeFilterSort, activeFilterType, uploaderFilter]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -231,7 +246,7 @@ function AdminPageContent() {
         saveSearchQuery(trimmedQuery);
     }
     setSubmittedQuery(trimmedQuery);
-    if (trimmedQuery !== '' && isFilterView) {
+    if (isFilterView || uploaderFilter) {
         setIsFilterView(false);
     }
     setShowSuggestions(false);
@@ -264,8 +279,11 @@ function AdminPageContent() {
       setShowSuggestions(newSuggestions.length > 0);
     } else {
       setShowSuggestions(false);
-      setSubmittedQuery('');
-      router.push(`/admin`, { scroll: false });
+      // If user clears search, go back to default view (unless filtering by uploader)
+      if (!uploaderFilter) {
+          setSubmittedQuery('');
+          router.push(`/admin`, { scroll: false });
+      }
     }
   }
 
@@ -274,6 +292,9 @@ function AdminPageContent() {
     setSubmittedQuery(suggestion);
     saveSearchQuery(suggestion);
     setShowSuggestions(false);
+    if (isFilterView || uploaderFilter) {
+        setIsFilterView(false);
+    }
     router.push(`/admin?q=${encodeURIComponent(suggestion)}`, { scroll: false });
   };
 
@@ -379,7 +400,7 @@ function AdminPageContent() {
           <header className="sticky top-0 z-40 bg-white p-4 border-b">
             
             <div className="flex items-center gap-4 w-full">
-              <Link href="/" passHref>
+              <Link href="/admin" passHref>
                 <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
                   {siteSettings.logo && (
                     <img 
@@ -425,7 +446,7 @@ function AdminPageContent() {
               </div>
             </div>
             
-            {submittedQuery && !isFilterView && (
+            {submittedQuery && !isFilterView && !uploaderFilter && (
               <div className="flex items-center justify-center gap-4 mt-4">
                 <Button 
                     variant={activeSearchFilters.sort === 'new' ? 'default' : 'secondary'} 
@@ -462,7 +483,7 @@ function AdminPageContent() {
               </div>
             )}
             
-            {isFilterView && (
+            {isFilterView && !uploaderFilter && (
               <div className="flex items-center justify-center flex-wrap gap-4 mt-4">
                 <Button variant={activeFilterSort === 'views' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('views')} className="rounded-md h-9 px-4 flex items-center gap-2"><Eye size={16}/>Top Viewed</Button>
                 <Button variant={activeFilterSort === 'likes' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('likes')} className="rounded-md h-9 px-4 flex items-center gap-2"><Heart size={16}/>Top Liked</Button>
@@ -479,6 +500,16 @@ function AdminPageContent() {
           </header>
 
           <div className="px-4 pt-8 pb-12">
+            
+            {uploaderFilter && (
+                <div className="text-center mb-6 bg-gray-100 p-3 rounded-lg max-w-2xl mx-auto">
+                    <p className="text-sm text-gray-700">
+                        Showing all uploads by <span className="font-semibold">{uploaderFilter}</span>. 
+                        <Button variant="link" className="text-sm p-0 h-auto ml-2" onClick={() => router.push('/admin')}>Clear Filter</Button>
+                    </p>
+                </div>
+            )}
+
             {!initialLoading && pinsToDisplay.length > 0 &&
               <>
                 <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 2xl:columns-6 gap-4">
@@ -497,6 +528,11 @@ function AdminPageContent() {
                     <>
                         <h2 className="text-2xl font-semibold mb-2">No results found for &quot;{submittedQuery}&quot;.</h2>
                         <p>Try a different keyword or adjust your filters.</p>
+                    </>
+                ) : uploaderFilter ? (
+                    <>
+                        <h2 className="text-2xl font-semibold mb-2">No Uploads Found</h2>
+                        <p>This manager has not uploaded any content yet.</p>
                     </>
                 ) : (
                     <>
