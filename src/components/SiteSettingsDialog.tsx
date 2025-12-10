@@ -149,26 +149,6 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
                       <p className="text-sm text-gray-500">Update your site's logo and favicon.</p>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-x-12 gap-y-8 items-start">
-                      {/* Logo Upload */}
-                      <div className="space-y-2">
-                          <Label htmlFor="logo" className="font-medium">Logo</Label>
-                           <div
-                              {...getLogoRootProps()}
-                              className="mt-1 flex justify-center items-center p-6 border-2 border-gray-300 border-dashed rounded-xl cursor-pointer hover:border-red-400 transition bg-gray-50 aspect-[2/1]"
-                              >
-                              <input {...getLogoInputProps()} />
-                              {logo ? (
-                                  <img src={logo} alt="Logo preview" className="max-h-full max-w-full object-contain" />
-                              ) : (
-                                  <div className="space-y-1 text-center">
-                                  <ImageIcon className="mx-auto h-10 w-10 text-gray-400" />
-                                  <p className="text-base text-gray-600">Click or drag to upload logo</p>
-                                  <p className="text-xs text-gray-500">Recommended: PNG or SVG with transparent background</p>
-                                  </div>
-                              )}
-                          </div>
-                      </div>
-                      
                       {/* Favicon Upload */}
                       <div className="space-y-2">
                           <Label htmlFor="favicon" className="font-medium">Favicon</Label>
@@ -190,6 +170,25 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
                                   <p className="font-semibold">Drop a file or click.</p>
                                   <p>Recommended: a 32x32 .ico, .png, or .svg file.</p>
                               </div>
+                          </div>
+                      </div>
+                      {/* Logo Upload */}
+                      <div className="space-y-2">
+                          <Label htmlFor="logo" className="font-medium">Logo</Label>
+                           <div
+                              {...getLogoRootProps()}
+                              className="mt-1 flex justify-center items-center p-6 border-2 border-gray-300 border-dashed rounded-xl cursor-pointer hover:border-red-400 transition bg-gray-50 aspect-[2/1]"
+                              >
+                              <input {...getLogoInputProps()} />
+                              {logo ? (
+                                  <img src={logo} alt="Logo preview" className="max-h-full max-w-full object-contain" />
+                              ) : (
+                                  <div className="space-y-1 text-center">
+                                  <ImageIcon className="mx-auto h-10 w-10 text-gray-400" />
+                                  <p className="text-base text-gray-600">Click or drag to upload logo</p>
+                                  <p className="text-xs text-gray-500">Recommended: PNG or SVG with transparent background</p>
+                                  </div>
+                              )}
                           </div>
                       </div>
                   </div>
