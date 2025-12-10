@@ -135,7 +135,7 @@ function AdminPageContent() {
       
       const uploaderId = sessionStorage.getItem('uploaderId');
       if (role === 'superadmin') {
-          setUserName('Vikas Biswas');
+          setUserName('Vikas');
       } else if (role === 'manager' && uploaderId) {
           try {
               const managers = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
@@ -425,7 +425,7 @@ function AdminPageContent() {
         
         const uploaderId = sessionStorage.getItem('uploaderId');
         if (role === 'superadmin') {
-            setUserName('Vikas Biswas');
+            setUserName('Vikas');
         } else if (role === 'manager' && uploaderId) {
             try {
                 const managers = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
