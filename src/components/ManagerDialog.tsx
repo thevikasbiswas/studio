@@ -360,10 +360,10 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                             <div className="flex items-center gap-3 pl-3">
                                  <UserCircle size={32} className="text-gray-500"/>
                                 <div className="flex flex-col">
-                                    <p className="font-semibold text-lg text-gray-800 break-all">
+                                    <p className="font-semibold text-base text-gray-800 break-all">
                                         {manager.name}
                                     </p>
-                                    <p className="font-mono text-gray-500 break-all text-base">
+                                    <p className="font-mono text-gray-500 break-all text-sm">
                                         {manager.password}
                                     </p>
                                 </div>
@@ -419,5 +419,4 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
 
 export default ManagerDialog;
     
-
     
