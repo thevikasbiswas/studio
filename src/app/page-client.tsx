@@ -287,7 +287,7 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
     if (!submittedQuery) return null;
 
     return (
-      <div className="bg-white border-b">
+      <div className="bg-white">
         <div className="container mx-auto px-4 h-14 flex items-center justify-center">
           <div className="flex items-center justify-center gap-4">
             <Button 

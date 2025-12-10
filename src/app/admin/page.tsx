@@ -387,7 +387,7 @@ function AdminPageContent() {
             <MoreVertical className="h-5 w-5" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-[220px]">
+        <DropdownMenuContent align="end" className="w-[200px]">
            {userName && (
               <>
                 <DropdownMenuItem onSelect={handleProfileClick} className="focus:bg-accent focus:text-accent-foreground cursor-pointer">
@@ -453,7 +453,7 @@ function AdminPageContent() {
     if (!showFilterBar) return null;
 
     return (
-      <div className="bg-white border-b">
+      <div className="bg-white">
         <div className="container mx-auto px-4 h-14 flex items-center justify-center">
             {uploaderFilter && (
                 <div className="flex items-center gap-2">
