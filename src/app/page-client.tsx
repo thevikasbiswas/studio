@@ -73,6 +73,14 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const handleStorageChange = () => {
+        const savedSettings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
+        setSiteSettings(savedSettings);
+    };
+
+    handleStorageChange(); // Initial load
+    window.addEventListener('storage', handleStorageChange);
+
     const pinsData = getAllPins();
     setAllPins(pinsData);
 
@@ -83,9 +91,6 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
     });
     setSearchableTerms(Array.from(terms));
 
-    const savedSettings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
-    setSiteSettings(savedSettings);
-
     setInitialLoading(false);
 
      const handleClickOutside = (event: MouseEvent) => {
@@ -94,7 +99,11 @@ export default function HomePageContent({ initialQuery }: { initialQuery: string
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    
+    return () => {
+        window.removeEventListener('storage', handleStorageChange);
+        document.removeEventListener('mousedown', handleClickOutside);
+    };
   }, []);
 
   useEffect(() => {

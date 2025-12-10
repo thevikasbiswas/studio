@@ -164,15 +164,27 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
         favicon: finalFavicon,
         themeColorHsl: themeColorHsl,
       };
+      const oldSettings = localStorage.getItem('siteSettings');
       localStorage.setItem('siteSettings', JSON.stringify(settings));
-      onSettingsSaved(settings);
+
+      // Dispatch a storage event to notify other tabs/windows of the change
+      window.dispatchEvent(new StorageEvent('storage', {
+          key: 'siteSettings',
+          oldValue: oldSettings,
+          newValue: JSON.stringify(settings),
+          url: window.location.href,
+          storageArea: localStorage,
+      }));
+      
+      onSettingsSaved(settings); // Update the admin page UI
+      
       toast({
         title: 'Success!',
         description: 'Site settings have been updated.',
       });
       onOpenChange(false);
-      // Force a page reload to apply all settings globally
-      window.location.reload();
+      // No longer need to reload the page
+      // window.location.reload();
     } catch (error) {
       console.error("Failed to save settings:", error);
       toast({
@@ -308,9 +320,3 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
 };
 
 export default SiteSettingsDialog;
-
-
-    
-    
-
-    

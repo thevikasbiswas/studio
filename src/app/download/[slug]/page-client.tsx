@@ -79,8 +79,13 @@ export default function DownloadPageContent({ slug }: { slug: string }) {
 
 
   useEffect(() => {
-     const settings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
-     setSiteSettings(settings);
+     const handleStorageChange = () => {
+        const settings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
+        setSiteSettings(settings);
+     };
+
+     handleStorageChange(); // Initial load
+     window.addEventListener('storage', handleStorageChange);
 
     if (slug && !hasIncrementedView.current) {
         const allPins = getAllPins();
@@ -101,7 +106,8 @@ export default function DownloadPageContent({ slug }: { slug: string }) {
 
             if (updatedPin) {
                 setPin(updatedPin);
-                document.title = `${updatedPin.title} | ${settings.name || ''}`;
+                const currentSettings = JSON.parse(localStorage.getItem('siteSettings') || '{}');
+                document.title = `${updatedPin.title} | ${currentSettings.name || ''}`;
 
                 const likedPins = JSON.parse(localStorage.getItem('likedPins') || '{}');
                 if (likedPins[updatedPin.id]) {
@@ -126,7 +132,11 @@ export default function DownloadPageContent({ slug }: { slug: string }) {
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    
+    return () => {
+        window.removeEventListener('storage', handleStorageChange);
+        document.removeEventListener('mousedown', handleClickOutside);
+    };
 
   }, [slug]);
 
@@ -416,5 +426,3 @@ export default function DownloadPageContent({ slug }: { slug: string }) {
     </>
   );
 }
-
-    
