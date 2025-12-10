@@ -264,7 +264,7 @@ function AdminPageContent() {
             }
         }
     } else {
-         processedPins.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
+         processedPins.sort((a, b) => parseInt(b.id.split-'-'[1]) - parseInt(a.id.split('-')[1]));
     }
 
     setPinsToDisplay(processedPins);
