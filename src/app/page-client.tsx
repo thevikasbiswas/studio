@@ -226,7 +226,7 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
                   className="h-12 w-auto object-contain"
                 />
               ) : (
-                <div className="w-full h-full bg-gray-200 rounded-md animate-pulse"></div>
+                <div className="w-full h-full bg-gray-200 rounded-md"></div>
               )}
             </div>
           </div>
@@ -351,7 +351,7 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
         <div className="container mx-auto px-4 flex items-center justify-center">
           <div className="flex flex-wrap items-center justify-center gap-2">
             <Button 
-                variant={activeFilters.sort === 'new' ? 'default' : 'secondary'} 
+                variant={activeFilters.sort === 'new' ? 'primary-black' : 'secondary'} 
                 onClick={() => handleFilterClick('new', 'sort')}
                 className="rounded-md h-9 px-4 flex items-center gap-2"
             >
@@ -359,7 +359,7 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
                 <span>New</span>
             </Button>
             <Button 
-                variant={activeFilters.sort === 'top' ? 'default' : 'secondary'} 
+                variant={activeFilters.sort === 'top' ? 'primary-black' : 'secondary'} 
                 onClick={() => handleFilterClick('top', 'sort')}
                 className="rounded-md h-9 px-4 flex items-center gap-2"
             >
@@ -367,7 +367,7 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
                 <span>Top</span>
             </Button>
             <Button 
-                variant={activeFilters.type === 'image' ? 'default' : 'secondary'} 
+                variant={activeFilters.type === 'image' ? 'primary-black' : 'secondary'} 
                 onClick={() => handleFilterClick('image', 'type')}
                 className="rounded-md h-9 px-4 flex items-center gap-2"
             >
@@ -375,7 +375,7 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
                 <span>Image</span>
             </Button>
             <Button 
-                variant={activeFilters.type === 'video' ? 'default' : 'secondary'} 
+                variant={activeFilters.type === 'video' ? 'primary-black' : 'secondary'} 
                 onClick={() => handleFilterClick('video', 'type')}
                 className="rounded-md h-9 px-4 flex items-center gap-2"
             >

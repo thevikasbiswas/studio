@@ -466,7 +466,7 @@ function AdminPageContent() {
             {submittedQuery && !isFilterView && !uploaderFilter && (
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <Button 
-                    variant={activeSearchFilters.sort === 'new' ? 'default' : 'secondary'} 
+                    variant={activeSearchFilters.sort === 'new' ? 'primary-black' : 'secondary'} 
                     onClick={() => handleSearchFilterClick('new', 'sort')}
                     className="rounded-md h-9 px-4 flex items-center gap-2"
                 >
@@ -474,7 +474,7 @@ function AdminPageContent() {
                     <span>New</span>
                 </Button>
                 <Button 
-                    variant={activeSearchFilters.sort === 'top' ? 'default' : 'secondary'} 
+                    variant={activeSearchFilters.sort === 'top' ? 'primary-black' : 'secondary'} 
                     onClick={() => handleSearchFilterClick('top', 'sort')}
                     className="rounded-md h-9 px-4 flex items-center gap-2"
                 >
@@ -482,7 +482,7 @@ function AdminPageContent() {
                     <span>Top</span>
                 </Button>
                 <Button 
-                    variant={activeSearchFilters.type === 'image' ? 'default' : 'secondary'} 
+                    variant={activeSearchFilters.type === 'image' ? 'primary-black' : 'secondary'} 
                     onClick={() => handleSearchFilterClick('image', 'type')}
                     className="rounded-md h-9 px-4 flex items-center gap-2"
                 >
@@ -490,7 +490,7 @@ function AdminPageContent() {
                     <span>Image</span>
                 </Button>
                 <Button 
-                    variant={activeSearchFilters.type === 'video' ? 'default' : 'secondary'} 
+                    variant={activeSearchFilters.type === 'video' ? 'primary-black' : 'secondary'} 
                     onClick={() => handleSearchFilterClick('video', 'type')}
                     className="rounded-md h-9 px-4 flex items-center gap-2"
                 >
@@ -504,13 +504,13 @@ function AdminPageContent() {
             )}
             {isFilterView && !uploaderFilter && (
               <div className="flex flex-wrap items-center justify-center gap-2">
-                <Button variant={activeFilterSort === 'views' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('views')} className="rounded-md h-9 px-4 flex items-center gap-2"><Eye size={16}/>Top Viewed</Button>
-                <Button variant={activeFilterSort === 'likes' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('likes')} className="rounded-md h-9 px-4 flex items-center gap-2"><Heart size={16}/>Top Liked</Button>
-                <Button variant={activeFilterSort === 'shares' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('shares')} className="rounded-md h-9 px-4 flex items-center gap-2"><Send size={16}/>Top Shared</Button>
-                <Button variant={activeFilterSort === 'downloads' ? 'default' : 'secondary'} onClick={() => handleFilterSortClick('downloads')} className="rounded-md h-9 px-4 flex items-center gap-2"><ArrowDownToLine size={16}/>Top Downloads</Button>
+                <Button variant={activeFilterSort === 'views' ? 'primary-black' : 'secondary'} onClick={() => handleFilterSortClick('views')} className="rounded-md h-9 px-4 flex items-center gap-2"><Eye size={16}/>Top Viewed</Button>
+                <Button variant={activeFilterSort === 'likes' ? 'primary-black' : 'secondary'} onClick={() => handleFilterSortClick('likes')} className="rounded-md h-9 px-4 flex items-center gap-2"><Heart size={16}/>Top Liked</Button>
+                <Button variant={activeFilterSort === 'shares' ? 'primary-black' : 'secondary'} onClick={() => handleFilterSortClick('shares')} className="rounded-md h-9 px-4 flex items-center gap-2"><Send size={16}/>Top Shared</Button>
+                <Button variant={activeFilterSort === 'downloads' ? 'primary-black' : 'secondary'} onClick={() => handleFilterSortClick('downloads')} className="rounded-md h-9 px-4 flex items-center gap-2"><ArrowDownToLine size={16}/>Top Downloads</Button>
                 <div className="h-6 w-px bg-gray-300"></div>
-                <Button variant={activeFilterType === 'image' ? 'default' : 'secondary'} onClick={() => handleFilterTypeClick('image')} className="rounded-md h-9 px-4 flex items-center gap-2"><Image size={16}/>Image</Button>
-                <Button variant={activeFilterType === 'video' ? 'default' : 'secondary'} onClick={() => handleFilterTypeClick('video')} className="rounded-md h-9 px-4 flex items-center gap-2"><Video size={16}/>Video</Button>
+                <Button variant={activeFilterType === 'image' ? 'primary-black' : 'secondary'} onClick={() => handleFilterTypeClick('image')} className="rounded-md h-9 px-4 flex items-center gap-2"><Image size={16}/>Image</Button>
+                <Button variant={activeFilterType === 'video' ? 'primary-black' : 'secondary'} onClick={() => handleFilterTypeClick('video')} className="rounded-md h-9 px-4 flex items-center gap-2"><Video size={16}/>Video</Button>
                 <Button variant="ghost" size="icon" onClick={toggleFilterView}>
                     <X size={20} />
                 </Button>
@@ -565,15 +565,17 @@ function AdminPageContent() {
           <header className="sticky top-0 z-40 bg-white p-4">
             <div className="flex items-center gap-4 w-full">
               <div onClick={handleLogoClick} className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
-                {siteSettings.logo ? (
-                  <img 
-                    src={siteSettings.logo}
-                    alt={siteSettings.name || "Site Logo"}
-                    className="h-12 w-auto object-contain"
-                  />
-                ) : (
-                  <div className="w-full h-full bg-gray-200 rounded-md"></div>
-                )}
+                 <div className="w-full h-full flex items-center justify-center">
+                  {siteSettings.logo ? (
+                    <img 
+                      src={siteSettings.logo}
+                      alt={siteSettings.name || "Site Logo"}
+                      className="h-12 w-auto object-contain"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gray-200 rounded-md"></div>
+                  )}
+                </div>
               </div>
 
               <form onSubmit={handleSearchSubmit} className="flex-1" ref={searchContainerRef}>
