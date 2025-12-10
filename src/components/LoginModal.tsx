@@ -46,31 +46,31 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
-        <div className="flex flex-col items-center justify-center pt-6">
+      <DialogContent className="sm:max-w-md p-0">
+        <div className="flex flex-col items-center justify-center text-center p-10">
           {siteLogo && (
             <img 
               src={siteLogo}
               alt={siteName + " Logo"}
-              className="h-14 w-auto object-contain mb-4"
+              className="h-14 w-auto object-contain mb-6"
             />
           )}
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold text-center">
+            <DialogTitle className="text-2xl font-bold">
               Welcome to {siteName}
             </DialogTitle>
-            <DialogDescription className="text-center px-4 text-sm">
+            <DialogDescription className="px-4 text-sm pt-1">
               {siteDescription}
             </DialogDescription>
           </DialogHeader>
-        </div>
-        <div className="py-4 px-6 pb-8">
-          <Button
-            onClick={handleGoogleSignIn}
-            className="w-full bg-red-600 text-white hover:bg-red-700"
-          >
-            Continue with Google
-          </Button>
+          <div className="pt-8 w-full">
+            <Button
+              onClick={handleGoogleSignIn}
+              className="w-full bg-red-600 text-white hover:bg-red-700"
+            >
+              Continue with Google
+            </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
@@ -78,3 +78,5 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
 };
 
 export default LoginModal;
+
+    

@@ -136,7 +136,7 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
           </DialogDescription>
         </DialogHeader>
         <ScrollArea className="h-full">
-            <div className="space-y-6 px-6 pb-6">
+            <div className="space-y-6 p-6">
                 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <BigStatCard 
@@ -186,3 +186,5 @@ const QuickViewDialog: React.FC<QuickViewDialogProps> = ({ isOpen, onOpenChange 
 };
 
 export default QuickViewDialog;
+
+    

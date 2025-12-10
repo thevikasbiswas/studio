@@ -395,7 +395,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
         </DialogHeader>
           <form id="upload-dialog-form" onSubmit={handleSubmit} className="overflow-hidden">
             <ScrollArea className="h-full">
-              <div className="grid md:grid-cols-2 gap-8 px-6 pb-6">
+              <div className="grid md:grid-cols-2 gap-8 p-6">
                 <div className="flex flex-col space-y-4">
                   <div
                     {...getRootProps()}
@@ -502,3 +502,5 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
 };
 
 export default UploadDialog;
+
+    
