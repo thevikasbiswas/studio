@@ -145,7 +145,7 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
     </div>
   );
 
-  const renderItem = (record, index) => (
+  const renderItem = (record: SearchRecord | {term: string, count: number}, index: number) => (
       <div 
         key={index}
         className="flex justify-between items-center text-sm p-2 border-b border-gray-100"
