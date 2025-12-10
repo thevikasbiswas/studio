@@ -363,11 +363,6 @@ function AdminPageContent() {
        <Button onClick={() => handleOpenUploadModal()} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
           Upload
       </Button>
-      <Link href="/" passHref>
-        <Button variant="ghost" size="icon" className="rounded-full">
-            <Eye className="h-6 w-6" />
-        </Button>
-      </Link>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" className="rounded-full focus-visible:ring-0 focus-visible:ring-offset-0">
@@ -399,6 +394,10 @@ function AdminPageContent() {
                 <DropdownMenuItem onSelect={toggleFilterView} className="text-lg py-2.5">
                   <FilterIcon className="mr-3 h-6 w-6" />
                   <span>Filter</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => router.push('/')} className="text-lg py-2.5">
+                    <Eye className="mr-3 h-6 w-6" />
+                    <span>Public View</span>
                 </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
@@ -639,6 +638,7 @@ export default function AdminPage() {
     
 
     
+
 
 
 
