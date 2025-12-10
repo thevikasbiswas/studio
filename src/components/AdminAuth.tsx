@@ -57,7 +57,7 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
     if (role && uploaderId && name) {
       let displayName = name;
       if (displayName.length > 10) {
-        displayName = displayName.substring(0, 10);
+        displayName = displayName.substring(0, 10) + '..';
       }
 
       const roleName = role === 'superadmin' ? 'an Admin' : 'a Manager';
@@ -123,6 +123,7 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
 export default AdminAuth;
 
     
+
 
 
 
