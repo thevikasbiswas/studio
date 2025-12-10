@@ -216,7 +216,7 @@ export function DownloadPageHeader({ slug }: { slug: string }){
                   className="h-12 w-auto object-contain"
                 />
               ) : (
-                <div className="w-full h-full bg-gray-200 rounded-md animate-pulse"></div>
+                <div className="w-full h-full bg-gray-200 rounded-md"></div>
               )}
             </div>
           </div>
