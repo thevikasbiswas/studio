@@ -179,42 +179,42 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-6xl grid-rows-[auto,1fr] p-0 max-h-[90vh]">
-        <DialogHeader className="p-10 pb-4">
+        <DialogHeader className="p-10 pb-6">
           <DialogTitle className="text-2xl font-bold">Search Data</DialogTitle>
           <DialogDescription>
             See what users are searching for on your site. Data resets daily.
           </DialogDescription>
         </DialogHeader>
 
-        <ScrollArea className="h-full">
-            <div className="px-10 pb-10 space-y-8">
-                <div>
-                    <div className="grid grid-cols-7 gap-4">
-                        {last7Days.map(({ date, day, month, isToday }, index) => (
-                        <div 
-                            key={date} 
-                            onClick={() => setSelectedDate(date)}
-                            style={{ animationDelay: `${index * 50}ms` }}
-                            className={cn(
-                                "rounded-lg shadow-md cursor-pointer transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg animate-in fade-in-0 slide-in-from-top-4 fill-mode-forwards",
-                                selectedDate === date && "ring-2 ring-offset-2 ring-red-500"
-                            )}
-                        >
-                            <div className={cn(
-                                "text-white text-center py-1 rounded-t-lg", 
-                                isToday ? "bg-red-600" : "bg-gray-400"
-                            )}>
-                                <span className="text-xs font-bold uppercase tracking-wider">{isToday ? "Today" : month}</span>
-                            </div>
-                            <div className="bg-white text-center py-2 rounded-b-lg">
-                                <span className="text-3xl font-bold text-gray-800">{day}</span>
-                            </div>
-                        </div>
-                        ))}
+        <div className="px-10 pb-4">
+            <div className="grid grid-cols-7 gap-4">
+                {last7Days.map(({ date, day, month, isToday }, index) => (
+                <div 
+                    key={date} 
+                    onClick={() => setSelectedDate(date)}
+                    style={{ animationDelay: `${index * 50}ms` }}
+                    className={cn(
+                        "rounded-lg shadow-md cursor-pointer transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg animate-in fade-in-0 slide-in-from-top-4 fill-mode-forwards",
+                        selectedDate === date && "ring-2 ring-offset-2 ring-red-500"
+                    )}
+                >
+                    <div className={cn(
+                        "text-white text-center py-1 rounded-t-lg", 
+                        isToday ? "bg-red-600" : "bg-gray-400"
+                    )}>
+                        <span className="text-xs font-bold uppercase tracking-wider">{isToday ? "Today" : month}</span>
+                    </div>
+                    <div className="bg-white text-center py-2 rounded-b-lg">
+                        <span className="text-3xl font-bold text-gray-800">{day}</span>
                     </div>
                 </div>
+                ))}
+            </div>
+        </div>
 
-                <Separator />
+        <ScrollArea className="h-full">
+            <div className="px-10 pb-10">
+                <Separator className="my-6" />
                 
                 <div className="grid md:grid-cols-3 gap-8 h-[24rem]">
                     <SearchList
