@@ -165,23 +165,25 @@ export function DownloadPageHeader({ slug }: { slug: string }){
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-[200px]">
-                 <DropdownMenuGroup>
-                    <DropdownMenuItem onSelect={() => router.push('/admin')} className="text-sm py-1.5 cursor-pointer">
-                      <UserPlus className="mr-3 h-4 w-4" />
-                      <span>Join as creator</span>
-                    </DropdownMenuItem>
-                 </DropdownMenuGroup>
-                 <DropdownMenuSeparator />
-                <DropdownMenuGroup>
-                    <DropdownMenuItem onSelect={() => window.open('https://creativecommons.org/publicdomain/zero/1.0/', '_blank')} className="text-sm py-1.5 cursor-pointer">
-                      <BookText className="mr-3 h-4 w-4" />
-                      <span>License</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => window.location.href='mailto:support@example.com'} className="text-sm py-1.5 cursor-pointer">
-                      <HelpCircle className="mr-3 h-4 w-4" />
-                      <span>Help</span>
-                    </DropdownMenuItem>
-                </DropdownMenuGroup>
+                  <DropdownMenuItem onSelect={() => router.push('/admin')} className="text-sm py-1.5 cursor-pointer">
+                    <span>Join as creator</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => window.open('https://creativecommons.org/publicdomain/zero/1.0/', '_blank')} className="text-sm py-1.5 cursor-pointer">
+                    <span>License</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => {}} className="text-sm py-1.5 cursor-pointer">
+                    <span>About us</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => {}} className="text-sm py-1.5 cursor-pointer">
+                    <span>Privacy Policy</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => {}} className="text-sm py-1.5 cursor-pointer">
+                    <span>Terms of Service</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => window.location.href='mailto:support@example.com'} className="text-sm py-1.5 cursor-pointer">
+                    <span>Help / FAQ</span>
+                  </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
         </div>
@@ -270,7 +272,7 @@ export function DownloadPageMain({ slug }: { slug: string }) {
         const pinIndex = allPins.findIndex(p => p.slug === slug);
 
         if (pinIndex !== -1) {
-            const foundPin = { ...allPins[pinIndex] }; // Create a shallow copy
+            const foundPin = { ...allPins[pinIndex] };
             foundPin.viewCount = (foundPin.viewCount || 0) + 1;
             allPins[pinIndex] = foundPin;
             
