@@ -29,7 +29,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger,
   DropdownMenuSeparator,
   DropdownMenuGroup,
   DropdownMenuLabel,
@@ -101,6 +100,7 @@ function AdminPageContent() {
   
   const [userRole, setUserRole] = useState<string | null>(null);
   const [userName, setUserName] = useState<string | null>(null);
+  const [uploaderId, setUploaderId] = useState<string | null>(null);
 
   const [siteSettings, setSiteSettings] = useState<{logo?: string, name?: string}>({});
 
@@ -132,6 +132,7 @@ function AdminPageContent() {
     if (authStatus) {
       setIsAuthenticated(true);
       setUserRole(role);
+      setUploaderId(sessionStorage.getItem('uploaderId'));
       
       const storedName = sessionStorage.getItem('userName') || (role === 'superadmin' ? 'Vikas' : 'Manager');
       setUserName(storedName);
@@ -187,6 +188,7 @@ function AdminPageContent() {
     sessionStorage.removeItem('userName');
     setUserRole(null);
     setUserName(null);
+    setUploaderId(null);
     setIsAuthenticated(false);
   }
 
@@ -344,6 +346,12 @@ function AdminPageContent() {
     setManagerModalOpen(true);
   };
 
+  const handleProfileClick = () => {
+    if (uploaderId) {
+      router.push(`/admin?uploaderId=${uploaderId}`);
+    }
+  }
+
   const renderAuthButtons = () => {
     return (
       <>
@@ -359,17 +367,17 @@ function AdminPageContent() {
         <DropdownMenuContent align="end" className="w-48">
            {userName && (
               <>
-                <DropdownMenuLabel className="p-2">
-                  <div className="flex items-center gap-1.5">
-                    <UserCircle className="w-5 h-5 text-gray-400" />
-                    <div className="flex flex-col -space-y-0.5">
-                      <span className="font-semibold text-[0.65rem] leading-tight text-gray-800 truncate" style={{maxWidth: '10rem'}}>{userName}</span>
-                      <span className="text-[0.57rem] font-normal text-gray-500">
+                <DropdownMenuItem onSelect={handleProfileClick} className="focus:bg-accent focus:text-accent-foreground">
+                  <div className="flex items-center gap-2">
+                    <UserCircle className="w-4 h-4 text-gray-400" />
+                    <div className="flex flex-col -space-y-1">
+                      <span className="font-semibold text-xs leading-tight text-gray-800 truncate" style={{maxWidth: '10rem'}}>{userName}</span>
+                      <span className="text-[0.6rem] font-normal text-gray-500">
                         {userRole === 'superadmin' ? 'Admin' : 'Manager'}
                       </span>
                     </div>
                   </div>
-                </DropdownMenuLabel>
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
               </>
             )}
@@ -422,6 +430,7 @@ function AdminPageContent() {
         setIsAuthenticated(true)
         setUserRole(role);
         setUserName(name);
+        setUploaderId(sessionStorage.getItem('uploaderId'));
         fetchPins();
     }} />;
   }
@@ -645,3 +654,6 @@ export default function AdminPage() {
 
 
 
+
+
+    
