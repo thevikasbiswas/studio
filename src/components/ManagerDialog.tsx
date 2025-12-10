@@ -367,9 +367,9 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                                  <UserCircle size={32} className="text-gray-500"/>
                                 <div className="flex flex-col">
                                     <p className="font-semibold text-sm text-gray-800 break-all">
-                                        {manager.name}
+                                        {manager.name.split(' ')[0]}
                                     </p>
-                                    <p className="font-mono text-gray-500 break-all text-sm">
+                                    <p className="font-mono text-gray-500 break-all text-xs">
                                         {manager.password}
                                     </p>
                                 </div>
@@ -430,3 +430,4 @@ export default ManagerDialog;
     
 
     
+

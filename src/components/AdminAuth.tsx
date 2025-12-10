@@ -55,17 +55,21 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
     }
 
     if (role && uploaderId && name) {
-      const truncatedName = name.length > 7 ? name.substring(0, 7) + '...' : name;
+      let displayName = name;
+      if (displayName.length > 7) {
+        displayName = displayName.substring(0, 7) + '...';
+      }
+
       const roleName = role === 'superadmin' ? 'an Admin' : 'a Manager';
       toast({
-        title: `Welcome, ${truncatedName}!`,
+        title: `Welcome, ${name}!`,
         description: `You are now logged in as ${roleName}.`,
       });
       sessionStorage.setItem('isAdminAuthenticated', 'true');
       sessionStorage.setItem('adminRole', role);
       sessionStorage.setItem('uploaderId', uploaderId);
-      sessionStorage.setItem('userName', truncatedName);
-      onAuthenticated(truncatedName, role);
+      sessionStorage.setItem('userName', displayName);
+      onAuthenticated(displayName, role);
     } else {
       setError('Invalid password. Please try again.');
     }
@@ -119,4 +123,5 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
 export default AdminAuth;
 
     
+
 

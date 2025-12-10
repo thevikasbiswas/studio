@@ -133,22 +133,8 @@ function AdminPageContent() {
       setIsAuthenticated(true);
       setUserRole(role);
       
-      const uploaderId = sessionStorage.getItem('uploaderId');
-      if (role === 'superadmin') {
-          setUserName('Vikas');
-      } else if (role === 'manager' && uploaderId) {
-          try {
-              const managers = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
-              const manager = managers.find(m => m.id === uploaderId);
-              let name = manager ? manager.name.split(' ')[0] : 'Manager';
-              if (name.length > 7) name = name.substring(0, 7) + '...';
-              setUserName(name);
-          } catch {
-              let name = 'Manager';
-              if (name.length > 7) name = name.substring(0, 7) + '...';
-              setUserName(name);
-          }
-      }
+      const storedName = sessionStorage.getItem('userName') || (role === 'superadmin' ? 'Vikas' : 'Manager');
+      setUserName(storedName);
 
       fetchPins();
     } else {
@@ -198,6 +184,7 @@ function AdminPageContent() {
     sessionStorage.removeItem('isAdminAuthenticated');
     sessionStorage.removeItem('adminRole');
     sessionStorage.removeItem('uploaderId');
+    sessionStorage.removeItem('userName');
     setUserRole(null);
     setUserName(null);
     setIsAuthenticated(false);
@@ -374,9 +361,9 @@ function AdminPageContent() {
               <>
                 <DropdownMenuLabel className="p-2">
                   <div className="flex items-center gap-2">
-                    <UserCircle className="w-8 h-8 text-gray-400" />
+                    <UserCircle className="w-6 h-6 text-gray-400" />
                     <div className="flex flex-col">
-                      <span className="font-semibold text-sm text-gray-800 truncate" style={{maxWidth: '7rem'}}>{userName}</span>
+                      <span className="font-semibold text-xs text-gray-800 truncate" style={{maxWidth: '7rem'}}>{userName}</span>
                       <span className="text-xs font-normal text-gray-500">
                         {userRole === 'superadmin' ? 'Admin' : 'Manager'}
                       </span>
@@ -407,7 +394,7 @@ function AdminPageContent() {
                 <DropdownMenuGroup>
                     <DropdownMenuItem onSelect={() => setManagerModalOpen(true)} className="text-sm py-2">
                       <Users className="mr-2 h-4 w-4" />
-                      <span>Manager</span>
+                      <span>Managers</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)} className="text-sm py-2">
                       <Settings className="mr-2 h-4 w-4" />
@@ -431,11 +418,7 @@ function AdminPageContent() {
     return <AdminAuth onAuthenticated={(name, role) => {
         setIsAuthenticated(true)
         setUserRole(role);
-        
-        let finalName = name;
-        if (name.length > 7) finalName = name.substring(0, 7) + '...';
-        setUserName(finalName);
-
+        setUserName(name);
         fetchPins();
     }} />;
   }
@@ -634,6 +617,7 @@ export default function AdminPage() {
     
 
     
+
 
 
 
