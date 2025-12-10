@@ -356,14 +356,14 @@ function AdminPageContent() {
             <MoreVertical className="h-5 w-5" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuContent align="end" className="w-48">
            {userName && (
               <>
                 <DropdownMenuLabel className="p-2">
                   <div className="flex items-center gap-3">
-                    <UserCircle className="w-10 h-10 text-gray-400" />
-                    <div className="flex flex-col -space-y-1">
-                      <span className="font-semibold text-lg text-gray-800 truncate" style={{maxWidth: '10rem'}}>{userName}</span>
+                    <UserCircle className="w-12 h-12 text-gray-400" />
+                    <div className="flex flex-col -space-y-0.5">
+                      <span className="font-semibold text-[1.3rem] leading-tight text-gray-800 truncate" style={{maxWidth: '10rem'}}>{userName}</span>
                       <span className="text-sm font-normal text-gray-500">
                         {userRole === 'superadmin' ? 'Admin' : 'Manager'}
                       </span>
@@ -617,6 +617,7 @@ export default function AdminPage() {
     
 
     
+
 
 
 
