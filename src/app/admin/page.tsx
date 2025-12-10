@@ -308,7 +308,7 @@ function AdminPageContent() {
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)}>
               <FileSearch className="mr-2 h-4 w-4" />
-              <span>Search Data</span>
+              <span>Searches</span>
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={toggleFilterView}>
             <FilterIcon className="mr-2 h-4 w-4" />
