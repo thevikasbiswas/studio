@@ -225,7 +225,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={handleCloseEditDialog}>Cancel</Button>
-            <Button onClick={handleUpdateManager}>Save Changes</Button>
+            <Button onClick={handleUpdateManager} className="bg-red-600 text-white hover:bg-red-700">Save Changes</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
