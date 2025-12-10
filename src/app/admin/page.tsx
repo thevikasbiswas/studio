@@ -346,10 +346,10 @@ function AdminPageContent() {
   
   const handleClearFilter = () => {
     if (fromManager) {
-        router.push('/admin'); // Go to admin page...
-        setManagerModalOpen(true); // ...and open the dialog
+        router.push('/admin');
+        setTimeout(() => setManagerModalOpen(true), 0);
     } else {
-        router.push('/admin'); // Just go to the admin page
+        router.push('/admin');
     }
   };
 
@@ -374,15 +374,15 @@ function AdminPageContent() {
             <MoreVertical className="h-5 w-5" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuContent align="end" className="w-56">
            {userName && (
               <>
                 <DropdownMenuItem onSelect={handleProfileClick} className="focus:bg-accent focus:text-accent-foreground cursor-pointer">
-                  <div className="flex items-center gap-0.5">
-                    <UserCircle className="w-[1.6rem] h-[1.6rem] text-gray-400" />
+                  <div className="flex items-center gap-3">
+                    <UserCircle className="w-10 h-10 text-gray-400" />
                     <div className="flex flex-col">
-                      <span className="font-semibold text-xs leading-tight text-gray-800 truncate" style={{maxWidth: '8rem'}}>{userName}</span>
-                      <span className="text-[0.65rem] font-normal text-gray-500">
+                      <span className="font-semibold text-sm leading-tight text-gray-800 truncate" style={{maxWidth: '8rem'}}>{userName}</span>
+                      <span className="text-xs font-normal text-gray-500">
                         {userRole === 'superadmin' ? 'Admin' : 'Manager'}
                       </span>
                     </div>
@@ -392,30 +392,30 @@ function AdminPageContent() {
               </>
             )}
             <DropdownMenuGroup>
-                <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)} className="text-sm py-2 cursor-pointer">
-                  <BarChart className="mr-2 h-4 w-4" />
+                <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)} className="text-base py-2.5 cursor-pointer">
+                  <BarChart className="mr-3 h-5 w-5" />
                   <span>Overview</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={toggleFilterView} className="text-sm py-2 cursor-pointer">
-                  <FilterIcon className="mr-2 h-4 w-4" />
+                <DropdownMenuItem onSelect={toggleFilterView} className="text-base py-2.5 cursor-pointer">
+                  <FilterIcon className="mr-3 h-5 w-5" />
                   <span>Filter</span>
                 </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)} className="text-sm py-2 cursor-pointer">
-                <FileSearch className="mr-2 h-4 w-4" />
+            <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)} className="text-base py-2.5 cursor-pointer">
+                <FileSearch className="mr-3 h-5 w-5" />
                 <span>Searches</span>
             </DropdownMenuItem>
             {userRole === 'superadmin' && (
                 <>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                    <DropdownMenuItem onSelect={() => setManagerModalOpen(true)} className="text-sm py-2 cursor-pointer">
-                      <Users className="mr-2 h-4 w-4" />
+                    <DropdownMenuItem onSelect={() => setManagerModalOpen(true)} className="text-base py-2.5 cursor-pointer">
+                      <Users className="mr-3 h-5 w-5" />
                       <span>Managers</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)} className="text-sm py-2 cursor-pointer">
-                      <Settings className="mr-2 h-4 w-4" />
+                    <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)} className="text-base py-2.5 cursor-pointer">
+                      <Settings className="mr-3 h-5 w-5" />
                       <span>Settings</span>
                     </DropdownMenuItem>
                 </DropdownMenuGroup>
@@ -424,9 +424,9 @@ function AdminPageContent() {
             <DropdownMenuSeparator />
             <DropdownMenuItem 
               onSelect={handleSignOut} 
-              className="text-sm py-2 text-destructive focus:bg-destructive focus:text-destructive-foreground cursor-pointer"
+              className="text-base py-2.5 text-destructive focus:bg-destructive focus:text-destructive-foreground cursor-pointer"
             >
-                <LogOut className="mr-2 h-4 w-4" />
+                <LogOut className="mr-3 h-5 w-5" />
                 <span>Sign Out</span>
             </DropdownMenuItem>
         </DropdownMenuContent>
@@ -643,4 +643,5 @@ export default function AdminPage() {
     
 
     
+
 
