@@ -133,7 +133,7 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
 
   const renderAuthButtons = () => {
     if (isUserLoading) {
-      return <div className="w-24 h-12 flex items-center justify-center"></div>;
+      return <div className="w-24 h-12 bg-gray-200 rounded-full animate-pulse"></div>;
     }
 
     if (!user) {
@@ -167,7 +167,7 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
                 className="h-12 w-auto object-contain"
               />
             ) : (
-              <div className="w-full h-full bg-gray-200 rounded-md"></div>
+              <div className="w-full h-full bg-gray-200 rounded-md animate-pulse"></div>
             )}
           </div>
 
@@ -332,7 +332,7 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
   };
 
   return (
-    <>
+    <div className="flex flex-col flex-1 overflow-hidden">
       {renderFilterBar()}
       <main className="flex-1 overflow-y-auto">
         <div className="px-4 pt-8 pb-12">
@@ -363,6 +363,6 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
           )}
         </div>
       </main>
-    </>
+    </div>
   );
 }

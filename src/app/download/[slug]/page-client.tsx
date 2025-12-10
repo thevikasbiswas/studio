@@ -128,7 +128,7 @@ export function DownloadPageHeader({ slug }: { slug: string }){
 
   const renderAuthButtons = () => {
     if (isUserLoading) {
-      return <div className="w-24 h-12 flex items-center justify-center"></div>;
+      return <div className="w-24 h-12 bg-gray-200 rounded-full animate-pulse"></div>;
     }
     
     return (
@@ -146,12 +146,14 @@ export function DownloadPageHeader({ slug }: { slug: string }){
       <div className="flex items-center gap-4 w-full max-w-7xl mx-auto">
         <Link href="/" passHref>
           <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
-            {siteSettings.logo && (
+            {siteSettings.logo ? (
               <img 
                 src={siteSettings.logo}
                 alt={siteSettings.name || 'Site Logo'}
                 className="h-12 w-auto object-contain"
               />
+            ) : (
+              <div className="w-full h-full bg-gray-200 rounded-md animate-pulse"></div>
             )}
           </div>
         </Link>
@@ -314,10 +316,10 @@ export function DownloadPageMain({ slug }: { slug: string }) {
   
   if (loading) {
     return (
-       <main className="w-full">
+       <main className="w-full flex-1">
           <div className="w-full max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden mt-8 mb-16 h-[85vh]">
-              <div className="flex items-center justify-center h-full">
-                  <p>Loading media...</p>
+              <div className="flex items-center justify-center h-full bg-gray-100 animate-pulse">
+                  <p className="text-gray-500">Loading media...</p>
               </div>
           </div>
       </main>
@@ -371,7 +373,7 @@ export function DownloadPageMain({ slug }: { slug: string }) {
         title="Delete Media"
         description="Are you sure you want to delete this media? This action cannot be undone."
       />
-      <main className="w-full">
+      <main className="w-full flex-1">
         <div className="w-full max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden mt-8 mb-16">
           <div className="grid grid-cols-1 md:grid-cols-2">
             <div className="bg-black flex items-center justify-center max-h-[85vh] md:rounded-l-3xl">
