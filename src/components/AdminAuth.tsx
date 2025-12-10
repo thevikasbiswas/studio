@@ -56,8 +56,8 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
 
     if (role && uploaderId && name) {
       let displayName = name;
-      if (displayName.length > 7) {
-        displayName = displayName.substring(0, 7) + '...';
+      if (displayName.length > 10) {
+        displayName = displayName.substring(0, 10) + '...';
       }
 
       const roleName = role === 'superadmin' ? 'an Admin' : 'a Manager';
@@ -110,7 +110,7 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
           {error && <p className="text-sm text-red-600">{error}</p>}
           <Button
             type="submit"
-            className="w-full bg-red-600 text-white hover:bg-red-700 font-bold py-3"
+            className="w-full bg-primary text-white hover:bg-primary/90 font-bold py-3"
           >
             Continue
           </Button>
@@ -123,5 +123,6 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
 export default AdminAuth;
 
     
+
 
 

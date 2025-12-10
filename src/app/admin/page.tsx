@@ -347,7 +347,7 @@ function AdminPageContent() {
   const renderAuthButtons = () => {
     return (
       <>
-       <Button onClick={() => handleOpenUploadModal()} className="bg-red-600 text-white rounded-full px-6 py-3 text-base font-bold hover:bg-red-700 transition-colors">
+       <Button onClick={() => handleOpenUploadModal()} className="bg-primary text-white rounded-full px-6 py-3 text-base font-bold hover:bg-primary/90 transition-colors">
           Upload
       </Button>
       <DropdownMenu>
@@ -361,9 +361,9 @@ function AdminPageContent() {
               <>
                 <DropdownMenuLabel className="p-2">
                   <div className="flex items-center gap-2">
-                    <UserCircle className="w-6 h-6 text-gray-400" />
+                    <UserCircle className="w-5 h-5 text-gray-400" />
                     <div className="flex flex-col">
-                      <span className="font-semibold text-sm text-gray-800 truncate" style={{maxWidth: '7rem'}}>{userName}</span>
+                      <span className="font-semibold text-xs text-gray-800 truncate" style={{maxWidth: '7rem'}}>{userName}</span>
                       <span className="text-xs font-normal text-gray-500">
                         {userRole === 'superadmin' ? 'Admin' : 'Manager'}
                       </span>
@@ -617,6 +617,7 @@ export default function AdminPage() {
     
 
     
+
 
 
 
