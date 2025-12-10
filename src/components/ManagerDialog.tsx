@@ -174,7 +174,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
   };
 
   const handleManagerClick = (managerId: string) => {
-    router.push(`/admin?uploaderId=${managerId}`);
+    router.push(`/admin?uploaderId=${managerId}&fromManager=true`);
     onOpenChange(false);
   }
 
@@ -430,5 +430,6 @@ export default ManagerDialog;
     
 
     
+
 
 

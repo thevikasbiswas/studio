@@ -77,6 +77,7 @@ function AdminPageContent() {
   const router = useRouter();
   const initialQuery = searchParams.get('q') || '';
   const uploaderFilter = searchParams.get('uploaderId');
+  const fromManager = searchParams.get('fromManager');
 
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isUploadModalOpen, setUploadModalOpen] = useState(false);
@@ -342,9 +343,13 @@ function AdminPageContent() {
     setSiteSettings(settings);
   };
   
-  const handleClearFilterAndOpenManager = () => {
-    router.push('/admin');
-    setManagerModalOpen(true);
+  const handleClearFilter = () => {
+    if (fromManager) {
+        router.push('/admin'); // Go to admin page...
+        setManagerModalOpen(true); // ...and open the dialog
+    } else {
+        router.push('/admin'); // Just go to the admin page
+    }
   };
 
   const handleProfileClick = () => {
@@ -372,11 +377,11 @@ function AdminPageContent() {
            {userName && (
               <>
                 <DropdownMenuItem onSelect={handleProfileClick} className="focus:bg-accent focus:text-accent-foreground cursor-pointer">
-                  <div className="flex items-center gap-2">
-                    <UserCircle className="w-6 h-6 text-gray-400" />
-                    <div className="flex flex-col -space-y-1">
+                  <div className="flex items-center gap-1.5">
+                    <UserCircle className="w-8 h-8 text-gray-400" />
+                    <div className="flex flex-col">
                       <span className="font-semibold text-sm leading-tight text-gray-800 truncate" style={{maxWidth: '8rem'}}>{userName}</span>
-                      <span className="text-[0.75rem] font-normal text-gray-500">
+                      <span className="text-xs font-normal text-gray-500">
                         {userRole === 'superadmin' ? 'Admin' : 'Manager'}
                       </span>
                     </div>
@@ -577,7 +582,7 @@ function AdminPageContent() {
                 <div className="text-center mb-6">
                     <p className="text-sm text-gray-700">
                         Watching {uploaderName}'s work on gallery. 
-                        <Button variant="link" className="text-sm p-0 h-auto ml-2" onClick={handleClearFilterAndOpenManager}>Clear Filter</Button>
+                        <Button variant="link" className="text-sm p-0 h-auto ml-2" onClick={handleClearFilter}>Clear Filter</Button>
                     </p>
                 </div>
             )}
