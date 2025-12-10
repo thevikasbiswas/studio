@@ -239,7 +239,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
               Create, edit, or remove access for content managers.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid md:grid-cols-2 gap-x-8 px-10 pb-10 overflow-hidden h-full">
+          <div className="grid md:grid-cols-2 gap-x-8 px-10 pb-10 overflow-y-hidden h-full">
               
             <div className="space-y-6 py-4 pr-8 border-r border-gray-200">
               <h3 className="font-semibold text-lg">Create New Manager</h3>
@@ -297,7 +297,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
               </Button>
             </div>
             
-            <div className="py-4 space-y-4 flex flex-col">
+            <div className="py-4 space-y-4 flex flex-col h-full overflow-y-hidden">
               <h3 className="font-semibold text-lg">Manager List</h3>
               <ScrollArea className="flex-grow pr-4 -mr-4">
                 <div className="space-y-3 h-full">
