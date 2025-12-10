@@ -269,9 +269,9 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
             </DialogDescription>
           </DialogHeader>
           <ScrollArea className="h-full">
-            <div className="grid md:grid-cols-5 gap-x-10 px-10 pb-10">
+            <div className="grid md:grid-cols-2 gap-x-10 px-10 pb-10">
               
-              <div className="space-y-6 pt-2 md:col-span-2">
+              <div className="space-y-6 pt-2">
                 <h3 className="font-semibold text-lg">Create New Manager</h3>
                 <div className="space-y-4">
                     <div className="space-y-2">
@@ -327,7 +327,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                 </Button>
               </div>
               
-              <div className="space-y-4 mt-8 md:mt-0 md:col-span-3 md:border-l md:border-gray-200 md:pl-10">
+              <div className="space-y-4 mt-8 md:mt-0 md:border-l md:border-gray-200 md:pl-10">
                 <Separator className="md:hidden" />
                 <h3 className="font-semibold text-lg pt-4 md:pt-2">Manager List</h3>
                 <div className="space-y-2">
@@ -401,6 +401,7 @@ export default ManagerDialog;
     
 
     
+
 
 
 
