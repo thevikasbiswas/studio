@@ -186,7 +186,7 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
           </DialogDescription>
         </DialogHeader>
 
-        <div className="px-10 py-6">
+        <div className="px-10 pt-6">
             <div className="grid grid-cols-7 gap-4">
                 {last7Days.map(({ date, day, month, isToday }, index) => (
                 <div 
@@ -213,7 +213,7 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
         </div>
 
         <ScrollArea className="h-full">
-            <div className="px-10 pb-10 pt-6">
+            <div className="px-10 pb-10 pt-4">
                 <div className="grid md:grid-cols-3 gap-8 h-[24rem]">
                     <SearchList
                         title="Recent Searches"
@@ -244,3 +244,4 @@ const SearchDataDialog: React.FC<SearchDataDialogProps> = ({ isOpen, onOpenChang
 export default SearchDataDialog;
     
     
+
