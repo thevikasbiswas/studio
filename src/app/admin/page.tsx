@@ -361,9 +361,9 @@ function AdminPageContent() {
               <>
                 <DropdownMenuLabel className="p-2">
                   <div className="flex items-center gap-3">
-                    <UserCircle className="w-10 h-10 text-gray-400" />
+                    <UserCircle className="w-9 h-9 text-gray-400" />
                     <div className="flex flex-col -space-y-0.5">
-                      <span className="font-semibold text-base leading-tight text-gray-800 truncate" style={{maxWidth: '10rem'}}>{userName}</span>
+                      <span className="font-semibold text-sm leading-tight text-gray-800 truncate" style={{maxWidth: '10rem'}}>{userName}</span>
                       <span className="text-xs font-normal text-gray-500">
                         {userRole === 'superadmin' ? 'Admin' : 'Manager'}
                       </span>
@@ -617,6 +617,7 @@ export default function AdminPage() {
     
 
     
+
 
 
 
