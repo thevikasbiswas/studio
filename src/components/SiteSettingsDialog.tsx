@@ -249,6 +249,12 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
                               )}
                           </div>
                       </div>
+                       <div className="space-y-2 md:col-span-2">
+                          <Label htmlFor="themeColor" className="font-medium">Theme Color</Label>
+                          <p className="text-sm text-muted-foreground">
+                            Choose a primary color for your site. This will affect buttons, links, and other key interface elements.
+                          </p>
+                      </div>
                   </div>
               </div>
               
@@ -305,5 +311,6 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
 };
 
 export default SiteSettingsDialog;
+
 
     
