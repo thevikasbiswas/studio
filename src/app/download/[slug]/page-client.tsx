@@ -139,13 +139,18 @@ export function DownloadPageHeader({ slug }: { slug: string }){
 
   const renderAuthButtons = () => {
     if (!isClient || isUserLoading) {
-      return <div className="w-28 h-12 bg-gray-200 rounded-full animate-pulse"></div>;
+      return (
+        <div className="flex items-center gap-2">
+          <div className="w-28 h-12 bg-gray-200 rounded-full animate-pulse"></div>
+          <div className="w-10 h-10 bg-gray-200 rounded-full animate-pulse"></div>
+        </div>
+      );
     }
 
     if (!user) {
       return (
         <div className="flex items-center gap-2">
-            <a href="https://github.com/sponsors/google" target="_blank" rel="noopener noreferrer" className="group">
+            <a href="https://www.paypal.com" target="_blank" rel="noopener noreferrer" className="group">
               <Button variant="outline" className="bg-white text-black rounded-full px-4 py-3 text-base font-bold hover:bg-gray-100 transition-colors flex items-center gap-2 border-gray-300">
                   <Heart className="w-5 h-5 text-black fill-black group-hover:text-primary group-hover:fill-primary transition-colors" />
                   <span>Donate</span>
