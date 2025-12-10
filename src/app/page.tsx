@@ -24,3 +24,5 @@ export default async function HomePage({ searchParams }: { searchParams: { q?: s
     </div>
   );
 }
+
+    

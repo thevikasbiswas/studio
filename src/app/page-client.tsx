@@ -18,6 +18,7 @@ import {
   Shield,
   FileText,
   Info,
+  BookText,
 } from 'lucide-react';
 import { PinCard } from '@/components/PinCard';
 import { Button } from '@/components/ui/button';
@@ -178,23 +179,22 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-[200px]">
+                 <DropdownMenuGroup>
+                    <DropdownMenuItem onSelect={() => router.push('/admin')} className="text-sm py-1.5 cursor-pointer">
+                      <UserPlus className="mr-3 h-4 w-4" />
+                      <span>Join as creator</span>
+                    </DropdownMenuItem>
+                 </DropdownMenuGroup>
+                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                  <DropdownMenuItem onSelect={() => router.push('/privacy-policy')} className="text-sm py-1.5 cursor-pointer">
-                    <Shield className="mr-3 h-4 w-4" />
-                    <span>Privacy Policy</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => router.push('/terms-of-service')} className="text-sm py-1.5 cursor-pointer">
-                    <FileText className="mr-3 h-4 w-4" />
-                    <span>Terms of Service</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => router.push('/help')} className="text-sm py-1.5 cursor-pointer">
-                    <HelpCircle className="mr-3 h-4 w-4" />
-                    <span>Help/FAQ</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => router.push('/about')} className="text-sm py-1.5 cursor-pointer">
-                    <Info className="mr-3 h-4 w-4" />
-                    <span>About us</span>
-                  </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => window.open('https://creativecommons.org/publicdomain/zero/1.0/', '_blank')} className="text-sm py-1.5 cursor-pointer">
+                      <BookText className="mr-3 h-4 w-4" />
+                      <span>License</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => window.location.href='mailto:support@example.com'} className="text-sm py-1.5 cursor-pointer">
+                      <HelpCircle className="mr-3 h-4 w-4" />
+                      <span>Help</span>
+                    </DropdownMenuItem>
                 </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -212,7 +212,7 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
   return (
     <>
       <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
-      <header className="sticky top-0 z-40 bg-white p-4">
+      <header className="sticky top-0 z-40 bg-white p-4 w-full">
         <div className="flex items-center gap-4 w-full">
           <div onClick={handleLogoClick} className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
              <div className="w-full h-full flex items-center justify-center">
@@ -423,3 +423,5 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
     </div>
   );
 }
+
+    

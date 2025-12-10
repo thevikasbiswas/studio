@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Download, Search, Heart, Send, ArrowDownToLine, Eye, LogIn, MoreVertical, FileText, Info, Shield, HelpCircle, UserPlus, X } from 'lucide-react';
+import { Download, Search, Heart, Send, ArrowDownToLine, Eye, MoreVertical, FileText, Info, Shield, HelpCircle, UserPlus, X, BookText } from 'lucide-react';
 import { notFound, useRouter } from 'next/navigation';
 import { PinCard } from '@/components/PinCard';
 import { useToast } from '@/components/ui/use-toast';
@@ -152,33 +152,35 @@ export function DownloadPageHeader({ slug }: { slug: string }){
     if (!user) {
       return (
         <div className="flex items-center gap-2">
-          <Button onClick={() => setLoginModalOpen(true)} className="bg-primary text-white rounded-full px-6 py-3 text-base font-bold hover:bg-primary/90 transition-colors border-none">
-            Login
-          </Button>
-          <DropdownMenu>
+            <a href="https://www.paypal.com" target="_blank" rel="noopener noreferrer" className="group">
+              <Button variant="outline" className="bg-white text-black rounded-full px-4 py-3 text-base font-bold hover:bg-gray-100 transition-colors flex items-center gap-2 border-gray-300">
+                  <Heart className="w-5 h-5 text-black fill-black group-hover:text-primary group-hover:fill-primary transition-colors" />
+                  <span>Donate</span>
+              </Button>
+            </a>
+            <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="rounded-full focus-visible:ring-0 focus-visible:ring-offset-0">
                   <MoreVertical className="h-5 w-5" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-[200px]">
+                 <DropdownMenuGroup>
+                    <DropdownMenuItem onSelect={() => router.push('/admin')} className="text-sm py-1.5 cursor-pointer">
+                      <UserPlus className="mr-3 h-4 w-4" />
+                      <span>Join as creator</span>
+                    </DropdownMenuItem>
+                 </DropdownMenuGroup>
+                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                  <DropdownMenuItem onSelect={() => router.push('/privacy-policy')} className="text-sm py-1.5 cursor-pointer">
-                    <Shield className="mr-3 h-4 w-4" />
-                    <span>Privacy Policy</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => router.push('/terms-of-service')} className="text-sm py-1.5 cursor-pointer">
-                    <FileText className="mr-3 h-4 w-4" />
-                    <span>Terms of Service</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => router.push('/help')} className="text-sm py-1.5 cursor-pointer">
-                    <HelpCircle className="mr-3 h-4 w-4" />
-                    <span>Help/FAQ</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => router.push('/about')} className="text-sm py-1.5 cursor-pointer">
-                    <Info className="mr-3 h-4 w-4" />
-                    <span>About us</span>
-                  </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => window.open('https://creativecommons.org/publicdomain/zero/1.0/', '_blank')} className="text-sm py-1.5 cursor-pointer">
+                      <BookText className="mr-3 h-4 w-4" />
+                      <span>License</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => window.location.href='mailto:support@example.com'} className="text-sm py-1.5 cursor-pointer">
+                      <HelpCircle className="mr-3 h-4 w-4" />
+                      <span>Help</span>
+                    </DropdownMenuItem>
                 </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -196,8 +198,8 @@ export function DownloadPageHeader({ slug }: { slug: string }){
   return (
     <>
       <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
-      <header className="sticky top-0 z-40 bg-white p-4 w-full border-b">
-        <div className="flex items-center gap-4 w-full max-w-7xl mx-auto">
+      <header className="sticky top-0 z-40 bg-white p-4 w-full">
+        <div className="flex items-center gap-4 w-full">
           <Link href="/" passHref>
             <div className="w-32 h-14 flex items-center justify-center cursor-pointer flex-shrink-0">
               <div className="w-full h-full flex items-center justify-center">
@@ -268,8 +270,9 @@ export function DownloadPageMain({ slug }: { slug: string }) {
         const pinIndex = allPins.findIndex(p => p.slug === slug);
 
         if (pinIndex !== -1) {
-            const foundPin = allPins[pinIndex];
+            const foundPin = { ...allPins[pinIndex] }; // Create a shallow copy
             foundPin.viewCount = (foundPin.viewCount || 0) + 1;
+            allPins[pinIndex] = foundPin;
             
             localStorage.setItem('userPins', JSON.stringify(allPins));
             
@@ -482,5 +485,7 @@ export function DownloadPageMain({ slug }: { slug: string }) {
     </>
   );
 }
+
+    
 
     
