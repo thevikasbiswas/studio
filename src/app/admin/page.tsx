@@ -361,10 +361,10 @@ function AdminPageContent() {
               <>
                 <DropdownMenuLabel className="p-2">
                   <div className="flex items-center gap-1">
-                    <UserCircle className="w-7 h-7 text-gray-400" />
+                    <UserCircle className="w-6 h-6 text-gray-400" />
                     <div className="flex flex-col">
-                      <span className="font-semibold text-[0.8rem] leading-tight text-gray-800 truncate" style={{maxWidth: '10rem'}}>{userName}</span>
-                      <span className="text-[0.7rem] font-normal text-gray-500">
+                      <span className="font-semibold text-[0.72rem] leading-tight text-gray-800 truncate" style={{maxWidth: '10rem'}}>{userName}</span>
+                      <span className="text-[0.63rem] font-normal text-gray-500">
                         {userRole === 'superadmin' ? 'Admin' : 'Manager'}
                       </span>
                     </div>
@@ -374,17 +374,17 @@ function AdminPageContent() {
               </>
             )}
             <DropdownMenuGroup>
-                <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)} className="text-sm py-2">
+                <DropdownMenuItem onSelect={() => setOverviewModalOpen(true)} className="text-base py-2">
                   <BarChart className="mr-2 h-4 w-4" />
                   <span>Overview</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={toggleFilterView} className="text-sm py-2">
+                <DropdownMenuItem onSelect={toggleFilterView} className="text-base py-2">
                   <FilterIcon className="mr-2 h-4 w-4" />
                   <span>Filter</span>
                 </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)} className="text-sm py-2">
+            <DropdownMenuItem onSelect={() => setSearchDataModalOpen(true)} className="text-base py-2">
                 <FileSearch className="mr-2 h-4 w-4" />
                 <span>Searches</span>
             </DropdownMenuItem>
@@ -392,11 +392,11 @@ function AdminPageContent() {
                 <>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                    <DropdownMenuItem onSelect={() => setManagerModalOpen(true)} className="text-sm py-2">
+                    <DropdownMenuItem onSelect={() => setManagerModalOpen(true)} className="text-base py-2">
                       <Users className="mr-2 h-4 w-4" />
                       <span>Managers</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)} className="text-sm py-2">
+                    <DropdownMenuItem onSelect={() => setSettingsModalOpen(true)} className="text-base py-2">
                       <Settings className="mr-2 h-4 w-4" />
                       <span>Settings</span>
                     </DropdownMenuItem>
@@ -404,7 +404,7 @@ function AdminPageContent() {
                 </>
             )}
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={handleSignOut} className="text-sm py-2">
+            <DropdownMenuItem onSelect={handleSignOut} className="text-base py-2">
                 <LogOut className="mr-2 h-4 w-4" />
                 <span>Sign Out</span>
             </DropdownMenuItem>
@@ -617,6 +617,7 @@ export default function AdminPage() {
     
 
     
+
 
 
 
