@@ -168,7 +168,8 @@ const SiteSettingsDialog: React.FC<SiteSettingsDialogProps> = ({
                               </div>
                               <div className="text-xs text-gray-500 max-w-xs">
                                   <p className="font-semibold">Drop a file or click.</p>
-                                  <p>Recommended: a 32x32 .ico, .png, or .svg file.</p>
+                                  <p>Recommended: a 32x32 file.</p>
+                                  <p>.ico, .png, or .svg file.</p>
                               </div>
                           </div>
                       </div>
