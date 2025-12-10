@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
 import { Eye, EyeOff } from 'lucide-react';
-import { GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { useAuth } from '@/firebase';
 
 interface AdminAuthProps {
@@ -50,57 +50,8 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
     }
   }, [onAuthenticated]);
 
-  const handlePasswordLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-
-    let managerPasswords: { id: string, name: string, password: string }[] = [];
-    try {
-        managerPasswords = JSON.parse(localStorage.getItem('managerPasswords') || '[]');
-    } catch(e) {
-        console.error("Could not parse manager passwords", e);
-    }
-    
-    let role = null;
-    let uploaderId = null;
-    let name = null;
-    
-    // Check for superadmin password
-    if (email === 'admin' && password === ADMIN_PASSWORD) {
-        role = 'superadmin';
-        uploaderId = 'superadmin';
-        name = 'Vikas';
-    } else {
-        // Check for manager passwords (using email as a simple password field)
-        const foundManager = managerPasswords.find(m => m.password === email);
-        if (foundManager) {
-            role = 'manager';
-            uploaderId = foundManager.id;
-            name = foundManager.name ? foundManager.name.split(' ')[0] : 'Manager';
-        }
-    }
-    
-    // Check for firebase user
-    if (!role) {
-        try {
-            const userCredential = await signInWithEmailAndPassword(auth, email, password);
-            const user = userCredential.user;
-            role = 'manager';
-            uploaderId = user.uid;
-            name = user.displayName || user.email?.split('@')[0] || 'Manager';
-        } catch (firebaseError: any) {
-             if (firebaseError.code === 'auth/invalid-credential' || firebaseError.code === 'auth/wrong-password' || firebaseError.code === 'auth/user-not-found') {
-                setError('Invalid credentials. Please try again.');
-             } else {
-                setError('An unexpected error occurred.');
-                console.error(firebaseError);
-             }
-             return;
-        }
-    }
-
-
-    if (role && uploaderId && name) {
+  const handleSuccessfulLogin = (user, role) => {
+      const name = user.displayName || user.email?.split('@')[0] || 'Manager';
       let displayName = name;
       if (role === 'manager' && displayName.length > 10) {
         displayName = displayName.substring(0, 10) + '..';
@@ -113,39 +64,53 @@ const AdminAuth: React.FC<AdminAuthProps> = ({ onAuthenticated }) => {
       });
       sessionStorage.setItem('isAdminAuthenticated', 'true');
       sessionStorage.setItem('adminRole', role);
-      sessionStorage.setItem('uploaderId', uploaderId);
+      sessionStorage.setItem('uploaderId', user.uid);
       sessionStorage.setItem('userName', displayName); 
       onAuthenticated(displayName, role);
-    } else {
-      setError('Invalid credentials. Please try again.');
+  };
+
+  const handlePasswordLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+
+    // Special superadmin login
+    if (email === 'admin' && password === ADMIN_PASSWORD) {
+        handleSuccessfulLogin({ uid: 'superadmin', displayName: 'Vikas' }, 'superadmin');
+        return;
+    }
+
+    try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        handleSuccessfulLogin(userCredential.user, 'manager');
+    } catch (signInError: any) {
+        if (signInError.code === 'auth/user-not-found') {
+            // If user doesn't exist, try to sign them up
+            try {
+                const newUserCredential = await createUserWithEmailAndPassword(auth, email, password);
+                handleSuccessfulLogin(newUserCredential.user, 'manager');
+            } catch (signUpError: any) {
+                if (signUpError.code === 'auth/weak-password') {
+                    setError('Password is too weak. It must be at least 6 characters.');
+                } else {
+                    setError('An unexpected error occurred during sign up.');
+                    console.error('Sign up error:', signUpError);
+                }
+            }
+        } else if (signInError.code === 'auth/wrong-password' || signInError.code === 'auth/invalid-credential') {
+            setError('Invalid credentials. Please try again.');
+        } else {
+            setError('An unexpected error occurred during login.');
+            console.error('Sign in error:', signInError);
+        }
     }
   };
+
 
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
     try {
       const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-      
-      const role = 'manager';
-      const uploaderId = user.uid;
-      const name = user.displayName || user.email?.split('@')[0] || 'Manager';
-
-      let displayName = name;
-      if (displayName.length > 10) {
-        displayName = displayName.substring(0, 10) + '..';
-      }
-
-      toast({
-        title: `Welcome, ${name}!`,
-        description: `You are now logged in as a Manager.`,
-      });
-      sessionStorage.setItem('isAdminAuthenticated', 'true');
-      sessionStorage.setItem('adminRole', role);
-      sessionStorage.setItem('uploaderId', uploaderId);
-      sessionStorage.setItem('userName', displayName);
-      onAuthenticated(displayName, role);
-
+      handleSuccessfulLogin(result.user, 'manager');
     } catch (error) {
       console.error('Error signing in with Google', error);
       setError('Failed to sign in with Google. Please try again.');
