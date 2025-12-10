@@ -306,7 +306,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                     <div key={manager.id} className="p-3 bg-gray-100 rounded-lg">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-3">
-                                <Button variant="ghost" size="icon" className="rounded-full h-12 w-12 text-gray-500 hover:bg-gray-200" onClick={() => handleManagerClick(manager.id)}>
+                                <Button variant="ghost" size="icon" className="rounded-full h-12 w-12 text-gray-500 hover:bg-gray-200" onClick={() => handleOpenEditDialog(manager)}>
                                     <UserCircle size={32}/>
                                 </Button>
                                 <div className="flex flex-col">
@@ -319,8 +319,8 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                                 </div>
                             </div>
                             <div className="flex items-center">
-                                <Button variant="ghost" size="icon" className="text-gray-600 hover:text-blue-600 h-8 w-8 flex-shrink-0" onClick={() => handleOpenEditDialog(manager)}>
-                                    <Pencil size={16} />
+                                <Button variant="ghost" size="icon" className="text-gray-600 hover:text-blue-600 h-8 w-8 flex-shrink-0" onClick={() => handleManagerClick(manager.id)}>
+                                    <Eye size={16} />
                                 </Button>
                                 <Button
                                     variant="ghost"
@@ -365,5 +365,3 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
 };
 
 export default ManagerDialog;
-
-    
