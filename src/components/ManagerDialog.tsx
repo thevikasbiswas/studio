@@ -194,8 +194,8 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                     <div key={manager.id} className="p-3 bg-gray-100 rounded-lg">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-3">
-                                <Button variant="ghost" size="icon" className="rounded-full h-8 w-8 text-gray-500 hover:bg-gray-200" onClick={() => handleManagerClick(manager.id)}>
-                                    <UserCircle size={20}/>
+                                <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 text-gray-500 hover:bg-gray-200" onClick={() => handleManagerClick(manager.id)}>
+                                    <UserCircle size={24}/>
                                 </Button>
                                 <p className="font-mono text-sm break-all pr-2">
                                     {manager.password}
