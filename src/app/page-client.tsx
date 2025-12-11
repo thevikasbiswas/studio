@@ -176,9 +176,8 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
       return (
         <div className="flex items-center gap-2">
             <Button
-              variant="outline"
               onClick={() => setLoginModalOpen(true)}
-              className="bg-white text-black rounded-full px-4 py-3 text-base font-bold hover:bg-gray-100 transition-colors border-gray-300"
+              className="rounded-full px-4 py-3 text-base font-bold transition-colors"
             >
               Login
             </Button>

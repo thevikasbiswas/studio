@@ -159,10 +159,9 @@ export function DownloadPageHeader({ slug }: { slug: string }){
     if (!user) {
       return (
         <div className="flex items-center gap-2">
-             <Button
-              variant="outline"
+            <Button
               onClick={() => setLoginModalOpen(true)}
-              className="bg-white text-black rounded-full px-4 py-3 text-base font-bold hover:bg-gray-100 transition-colors border-gray-300"
+              className="rounded-full px-4 py-3 text-base font-bold transition-colors"
             >
               Login
             </Button>
