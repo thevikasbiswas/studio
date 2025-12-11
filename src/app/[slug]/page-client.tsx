@@ -4,7 +4,7 @@
 import React, from 'react';
 import Link from 'next/link';
 import { notFound, useRouter } from 'next/navigation';
-import { Heart, MessageCircle, Send, MoreHorizontal, ChevronDown, ArrowLeft } from 'lucide-react';
+import { Heart, MessageCircle, Send, MoreHorizontal, ChevronDown } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { useUser } from '@/firebase';
 import LoginModal from '@/components/LoginModal';
@@ -219,17 +219,9 @@ export function DownloadPageMain({ slug }: { slug: string }) {
     <>
       <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
       <main className="w-full flex-1 bg-white px-4 md:px-8">
-        <Button 
-            onClick={() => router.back()} 
-            variant="ghost" 
-            size="icon" 
-            className="fixed top-24 left-4 z-50 h-12 w-12 rounded-full bg-white/80 shadow-md hover:bg-white"
-        >
-            <ArrowLeft size={24} />
-        </Button>
-        <div className="container mx-auto">
+        <div className="container mx-auto py-8">
             {/* The main content area which will be floated */}
-            <div className="w-full max-w-4xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden mt-8 mb-4 md:float-left md:mr-8 md:clear-left">
+            <div className="w-full max-w-4xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden mb-4 md:float-left md:mr-8 md:clear-left">
                 <div className="grid grid-cols-1 md:grid-cols-2 min-h-[85vh]">
                     <div className="bg-black flex items-center justify-center">
                         <MediaElement />
