@@ -8,7 +8,7 @@ import { PageHeader } from '../page-client';
 export default async function PinPage({ params }: { params: { slug: string } }) {
   
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       <PageHeader initialQuery="" />
       <Suspense fallback={
         <main className="w-full flex-1 p-4 md:p-8 flex items-center justify-center">
