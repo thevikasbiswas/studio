@@ -5,9 +5,6 @@ import React, { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -135,7 +132,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
                     setEmail(e.target.value);
                     setError('');
                   }}
-                  className="h-12 text-base p-3 rounded-xl border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                  className="h-12 text-base p-3 rounded-xl border-gray-300 focus:border-primary focus:ring-primary"
                   required
                 />
               </div>
@@ -151,7 +148,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
                       setPassword(e.target.value);
                       setError('');
                     }}
-                    className="h-12 text-base p-3 rounded-xl border-gray-300 focus:border-gray-400 focus:ring-gray-400"
+                    className="h-12 text-base p-3 rounded-xl border-gray-300 focus:border-primary focus:ring-primary"
                     required
                   />
                   <Button
@@ -199,5 +196,3 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
 };
 
 export default LoginModal;
-
-    
