@@ -62,7 +62,8 @@ function getAllPins(): Pin[] {
 }
 
 
-function getPin(slug: string, allPins: Pin[]): Pin | undefined {
+function getPin(slug: string): Pin | undefined {
+  const allPins = getAllPins();
   return allPins.find((pin) => pin.slug === slug);
 }
 
@@ -299,15 +300,17 @@ export function DownloadPageMain({ slug }: { slug: string }) {
 
   useEffect(() => {
     if (slug && !hasIncrementedView.current) {
-        const allPins = getAllPins();
-        const pinIndex = allPins.findIndex(p => p.slug === slug);
+        const foundPin = getPin(slug);
+        
+        if (foundPin) {
+            const allPins = getAllPins();
+            const pinIndex = allPins.findIndex(p => p.id === foundPin.id);
 
-        if (pinIndex !== -1) {
-            const foundPin = { ...allPins[pinIndex] };
-            foundPin.viewCount = (foundPin.viewCount || 0) + 1;
-            allPins[pinIndex] = foundPin;
-            
-            localStorage.setItem('userPins', JSON.stringify(allPins));
+            if (pinIndex !== -1) {
+                foundPin.viewCount = (foundPin.viewCount || 0) + 1;
+                allPins[pinIndex] = foundPin;
+                localStorage.setItem('userPins', JSON.stringify(allPins));
+            }
             
             setPin(foundPin);
 
