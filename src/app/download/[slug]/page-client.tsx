@@ -176,6 +176,9 @@ export function DownloadPageHeader({ slug }: { slug: string }){
                   <DropdownMenuItem onSelect={() => setLoginModalOpen(true)} className="text-sm py-1.5 cursor-pointer">
                     Join as creator
                   </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => router.push('/admin')} className="text-sm py-1.5 cursor-pointer">
+                    Join as manager
+                  </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => window.open('https://creativecommons.org/publicdomain/zero/1.0/', '_blank')} className="text-sm py-1.5 cursor-pointer">
                     License
                   </DropdownMenuItem>
@@ -514,7 +517,4 @@ export function DownloadPageMain({ slug }: { slug: string }) {
     </>
   );
 }
-
-    
-
     
