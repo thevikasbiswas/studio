@@ -111,12 +111,12 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
         description="Are you sure you want to permanently delete this media? This action cannot be undone."
       />
     <div 
-        className="relative break-inside-avoid rounded-2xl overflow-hidden cursor-pointer group" 
+        className="relative break-inside-avoid rounded-2xl overflow-hidden group" 
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
     >
         <Link href={`/download/${pin.slug}`} passHref>
-            <MediaElement />
+            <div className="cursor-pointer"><MediaElement /></div>
         </Link>
 
         {pin.mediaType === 'video' && !hovered && (
@@ -126,24 +126,25 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
         )}
         
         {hovered && (
-          <div className="absolute inset-0 bg-black/30 transition-opacity duration-200 p-3 flex flex-col justify-between">
+          <div className="absolute inset-0 bg-black/30 transition-opacity duration-200 p-3 flex flex-col justify-between pointer-events-none">
              <div className="w-full flex justify-end">
-                <div className="flex items-center gap-2">
-                    <Link href={`/download/${pin.slug}`} target="_blank" passHref>
+                <div className="flex items-center gap-2 pointer-events-auto">
+                    <Link href={`/download/${pin.slug}`} target="_blank" passHref legacyBehavior>
                       <Button
+                          asChild
                           variant="ghost"
                           size="icon"
-                          className="p-2 bg-black/50 hover:bg-gray-500 rounded-full text-white transition-colors h-8 w-8"
+                          className="p-2 bg-black/50 hover:bg-green-600 rounded-full text-white transition-colors h-8 w-8"
                           aria-label="Preview media"
                       >
-                          <ExternalLink size={16} />
+                          <a><ExternalLink size={16} /></a>
                       </Button>
                     </Link>
                     <Button
                         onClick={handleEditClick}
                         variant="ghost"
                         size="icon"
-                        className="p-2 bg-black/50 hover:bg-blue-600 rounded-full text-white transition-colors h-8 w-8"
+                        className="p-2 bg-black/50 hover:bg-green-600 rounded-full text-white transition-colors h-8 w-8"
                         aria-label="Edit media"
                         >
                         <Pencil size={16} />
@@ -152,7 +153,7 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
                         onClick={handleDeleteClick}
                         variant="ghost"
                         size="icon"
-                        className="p-2 bg-black/50 hover:bg-red-600 rounded-full text-white transition-colors h-8 w-8"
+                        className="p-2 bg-black/50 hover:bg-green-600 rounded-full text-white transition-colors h-8 w-8"
                         aria-label="Delete media"
                         >
                         <Trash2 size={16} />
