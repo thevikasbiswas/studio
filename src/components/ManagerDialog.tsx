@@ -346,7 +346,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
             </TabsContent>
             
             <TabsContent value="create" className="mt-2 flex-grow overflow-hidden">
-                <ScrollArea className="h-full px-4">
+                <ScrollArea className="h-full px-6">
                   <div className="p-2 space-y-6">
                       <div className="space-y-4">
                         <div className="space-y-2">
@@ -415,5 +415,8 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
 
 export default ManagerDialog;
     
+
+    
+
 
     

@@ -162,7 +162,7 @@ export function DownloadPageHeader({ slug }: { slug: string }){
             <Button
               onClick={() => setLoginModalOpen(true)}
               variant="default"
-              className="rounded-full px-4 py-3 text-base font-bold transition-colors"
+              className="rounded-full px-6 py-3 text-base font-bold transition-colors"
             >
               Login
             </Button>
@@ -218,7 +218,7 @@ export function DownloadPageHeader({ slug }: { slug: string }){
             <span>Upload</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={handleSignOut} className="cursor-pointer">
+          <DropdownMenuItem onSelect={handleSignOut} className="cursor-pointer focus:bg-destructive/10 focus:text-destructive">
             <LogOut className="mr-2 h-4 w-4" />
             <span>Logout</span>
           </DropdownMenuItem>
@@ -517,6 +517,8 @@ export function DownloadPageMain({ slug }: { slug: string }) {
     </>
   );
 }
+    
+
     
 
     
