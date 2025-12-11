@@ -3,7 +3,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { Eye, Trash2, Play, Pencil, Heart, Send, ArrowDownToLine } from 'lucide-react';
+import { Eye, Trash2, Play, Pencil, Heart, Send, ArrowDownToLine, ExternalLink } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import ConfirmationDialog from './ConfirmationDialog';
 import { Button } from './ui/button';
@@ -115,10 +115,8 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
     >
-        <Link href={`/download/${pin.slug}`} passHref legacyBehavior>
-            <a>
-                <MediaElement />
-            </a>
+        <Link href={`/download/${pin.slug}`} passHref>
+            <MediaElement />
         </Link>
 
         {pin.mediaType === 'video' && !hovered && (
@@ -138,7 +136,7 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
                           className="p-2 bg-black/50 hover:bg-gray-500 rounded-full text-white transition-colors h-8 w-8"
                           aria-label="Preview media"
                       >
-                          <Eye size={16} />
+                          <ExternalLink size={16} />
                       </Button>
                     </Link>
                     <Button
