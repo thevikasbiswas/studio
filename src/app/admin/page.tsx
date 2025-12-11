@@ -24,6 +24,7 @@ import {
   Sparkles,
   FileSearch,
   UserCircle,
+  LogIn
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -38,12 +39,13 @@ import { AdminPinCard } from '@/components/AdminPinCard';
 import { Button } from '@/components/ui/button';
 import UploadDialog from '@/components/UploadDialog';
 import { slugify } from '@/lib/utils';
-import AdminAuth from '@/components/AdminAuth';
 import ManagerDialog from '@/components/ManagerDialog';
 import SiteSettingsDialog from '@/components/SiteSettingsDialog';
 import QuickViewDialog from '@/components/QuickViewDialog';
 import SearchDataDialog from '@/components/SearchDataDialog';
 import { saveSearchQuery } from '@/lib/search-history';
+import { useUser } from '@/firebase';
+import LoginModal from '@/components/LoginModal';
 
 
 const getInitialPins = () => {
@@ -79,7 +81,9 @@ function AdminPageContent() {
   const uploaderFilter = searchParams.get('uploaderId');
   const fromManager = searchParams.get('fromManager') === 'true';
 
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const { user, isUserLoading } = useUser();
+  const [isLoginModalOpen, setLoginModalOpen] = useState(false);
+
   const [isUploadModalOpen, setUploadModalOpen] = useState(false);
   const [isManagerModalOpen, setManagerModalOpen] = useState(false);
   const [isSettingsModalOpen, setSettingsModalOpen] = useState(false);
@@ -121,44 +125,41 @@ function AdminPageContent() {
     const terms = new Set<string>();
     pinsData.forEach(pin => {
       terms.add(pin.title.toLowerCase());
-      pin.tags.forEach(tag => terms.add(tag.toLowerCase()));
+      (pin.tags || []).forEach(tag => terms.add(tag.toLowerCase()));
     });
     setSearchableTerms(Array.from(terms));
 
     setInitialLoading(false);
   }, []);
+  
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
-    const role = sessionStorage.getItem('adminRole');
     const authStatus = sessionStorage.getItem('isAdminAuthenticated') === 'true';
-    if (authStatus) {
+    if(authStatus) {
       setIsAuthenticated(true);
+      const role = sessionStorage.getItem('adminRole');
       setUserRole(role);
       setUploaderId(sessionStorage.getItem('uploaderId'));
-      
-      const storedName = sessionStorage.getItem('userName') || (role === 'superadmin' ? 'Vikas' : 'Manager');
+      const storedName = sessionStorage.getItem('userName') || 'User';
       setUserName(storedName);
-
       fetchPins();
     } else {
-      const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
-      if (currentPath.includes('/admin')) {
-          router.push('/admin'); // Force re-check
-      }
-      setInitialLoading(false);
+        setIsAuthenticated(false);
+        setInitialLoading(false);
     }
 
     const settings = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('siteSettings') || '{}') : {};
     setSiteSettings(settings);
-
+    
     const handleClickOutside = (event: MouseEvent) => {
-      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
-        setShowSuggestions(false);
-      }
+        if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
+            setShowSuggestions(false);
+        }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [fetchPins, router]);
+  }, [user, fetchPins, router]);
 
    useEffect(() => {
     if (uploaderFilter) {
@@ -195,6 +196,7 @@ function AdminPageContent() {
     setUserName(null);
     setUploaderId(null);
     setIsAuthenticated(false);
+    router.push('/');
   }
 
   const handleSearchFilterClick = (filter: SearchSortFilter | SearchTypeFilter, group: 'sort' | 'type') => {
@@ -247,8 +249,8 @@ function AdminPageContent() {
         const lowerCaseQuery = submittedQuery.toLowerCase();
         processedPins = processedPins.filter(pin => {
             const titleMatch = pin.title.toLowerCase().includes(lowerCaseQuery);
-            const descriptionMatch = pin.description.toLowerCase().includes(lowerCaseQuery);
-            const tagsMatch = pin.tags.some(tag => tag.toLowerCase().includes(lowerCaseQuery));
+            const descriptionMatch = (pin.description || '').toLowerCase().includes(lowerCaseQuery);
+            const tagsMatch = (pin.tags || []).some(tag => tag.toLowerCase().includes(lowerCaseQuery));
             return titleMatch || descriptionMatch || tagsMatch;
         });
         
@@ -369,10 +371,7 @@ function AdminPageContent() {
   };
   
   const handleLogoClick = () => {
-    handleClearSearch();
-    if(uploaderFilter) {
-      router.push('/admin');
-    }
+    router.push('/');
   }
   
   const renderAuthButtons = () => {
@@ -396,7 +395,7 @@ function AdminPageContent() {
                     <div className="flex flex-col">
                       <span className="font-semibold text-lg leading-tight text-gray-800 truncate" style={{maxWidth: '10rem'}}>{userName}</span>
                       <span className="text-base font-normal text-gray-500">
-                        {userRole === 'superadmin' ? 'Admin' : 'Manager'}
+                        {userRole === 'superadmin' ? 'Admin' : (userRole === 'manager' ? 'Manager' : 'User')}
                       </span>
                     </div>
                   </div>
@@ -521,19 +520,25 @@ function AdminPageContent() {
     );
   };
 
-  if (initialLoading) {
+  if (initialLoading || isUserLoading) {
     return <div className="fixed inset-0 bg-background z-[200] flex items-center justify-center"></div>;
   }
 
   if (!isAuthenticated) {
-    return <AdminAuth onAuthenticated={(name, role) => {
-        router.push('/admin');
-        setIsAuthenticated(true)
-        setUserRole(role);
-        setUserName(name);
-        setUploaderId(sessionStorage.getItem('uploaderId'));
-        fetchPins();
-    }} />;
+    return (
+        <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 text-center">
+            <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
+            <div className="p-8">
+                <LogIn size={48} className="mx-auto text-gray-400 mb-4" />
+                <h1 className="text-2xl font-bold text-gray-800">Access Denied</h1>
+                <p className="text-gray-600 mt-2">You must be logged in to view the admin dashboard.</p>
+                <div className="mt-6 flex justify-center gap-4">
+                    <Button onClick={() => router.push('/')}>Go to Homepage</Button>
+                    <Button variant="outline" onClick={() => setLoginModalOpen(true)}>Login</Button>
+                </div>
+            </div>
+        </div>
+    );
   }
 
   return (
