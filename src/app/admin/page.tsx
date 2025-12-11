@@ -402,8 +402,8 @@ function AdminPageContent() {
            {userName && (
               <>
                 <DropdownMenuItem onSelect={handleProfileClick} className="focus:bg-accent focus:text-accent-foreground cursor-pointer">
-                  <div className="flex items-center gap-3 py-1">
-                    <UserCircle size={28} className="text-gray-400" />
+                  <div className="flex items-center gap-2 py-1">
+                    <UserCircle size={24} className="text-gray-400" />
                     <div>
                       <p className="font-semibold text-sm leading-none">{userName}</p>
                       <p className="text-xs text-gray-500 mt-0.5">
@@ -448,7 +448,7 @@ function AdminPageContent() {
             <DropdownMenuSeparator />
             <DropdownMenuItem 
               onSelect={handleSignOut} 
-              className="text-sm py-1.5 text-red-600 focus:bg-red-50 focus:text-red-600 cursor-pointer"
+              className="text-sm py-1.5 cursor-pointer"
             >
                 <LogOut className="mr-3 h-4 w-4" />
                 <span>Sign Out</span>
@@ -671,4 +671,6 @@ export default function AdminPage() {
   );
 }
     
+    
+
     

@@ -177,6 +177,7 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
         <div className="flex items-center gap-2">
             <Button
               onClick={() => setLoginModalOpen(true)}
+              variant="default"
               className="rounded-full px-4 py-3 text-base font-bold transition-colors"
             >
               Login
@@ -233,7 +234,7 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
             <span>Upload</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={handleSignOut} className="text-red-600 focus:bg-red-50 focus:text-red-600 cursor-pointer">
+          <DropdownMenuItem onSelect={handleSignOut} className="cursor-pointer">
             <LogOut className="mr-2 h-4 w-4" />
             <span>Logout</span>
           </DropdownMenuItem>
@@ -456,6 +457,8 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
     </div>
   );
 }
+    
+
     
 
     
