@@ -297,9 +297,9 @@ export function DownloadPageMain({ slug }: { slug: string }) {
             </div>
 
             {relatedPins.length > 0 && (
-                <div className="w-full pt-8">
+                <div className="w-full pt-8 clear-both">
                     <h2 className="text-xl font-semibold mb-4 text-center">More to explore</h2>
-                    <div className="columns-2 sm:columns-2 md:columns-3 lg:columns-4 xl:columns-5 2xl:columns-6 gap-4">
+                    <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 2xl:columns-6 gap-4">
                         {relatedPins.map((relatedPin) => (
                             <div key={relatedPin.id} className="mb-4 break-inside-avoid">
                                 <PinCard pin={relatedPin} />
