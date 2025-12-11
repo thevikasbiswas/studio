@@ -77,7 +77,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
         handleSuccessfulLogin(userCredential.user, 'user');
     } catch (signInError: any) {
-        if (signInError.code === 'auth/user-not-found') {
+        if (signInError.code === 'auth/user-not-found' || signInError.code === 'auth/invalid-credential') {
             try {
                 const newUserCredential = await createUserWithEmailAndPassword(auth, email, password);
                 handleSuccessfulLogin(newUserCredential.user, 'user');
@@ -89,7 +89,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
                     console.error('Sign up error:', signUpError);
                 }
             }
-        } else if (signInError.code === 'auth/wrong-password' || signInError.code === 'auth/invalid-credential') {
+        } else if (signInError.code === 'auth/wrong-password') {
             setError('Invalid credentials. Please try again.');
         } else {
             setError('An unexpected error occurred during login.');
@@ -102,6 +102,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
     try {
+      auth.tenantId = null;
       const result = await signInWithPopup(auth, provider);
       handleSuccessfulLogin(result.user, 'user');
     } catch (error) {
@@ -144,7 +145,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
                   <Input
                     id="password-modal"
                     type={showPassword ? 'text' : 'password'}
-                    placeholder="Create a password"
+                    placeholder="Create or enter password"
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
@@ -198,3 +199,5 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
 };
 
 export default LoginModal;
+
+    
