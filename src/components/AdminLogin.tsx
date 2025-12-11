@@ -64,8 +64,8 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
         {siteLogo && (
           <img src={siteLogo} alt={`${siteName} Logo`} className="h-14 w-auto mx-auto mb-6" />
         )}
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Admin & Manager Access</h1>
-        <p className="text-gray-600 mb-6">Enter your password to access the dashboard.</p>
+        <h1 className="text-2xl font-bold text-gray-900 mb-2">Clipik Studio Access</h1>
+        <p className="text-gray-600 mb-6">Enter your password to continue.</p>
         
         <form onSubmit={handleLogin} className="space-y-4">
           <div className="relative">
@@ -111,5 +111,3 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
 };
 
 export default AdminLogin;
-
-    
