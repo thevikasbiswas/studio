@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Eye, Trash2, Play, Pencil, Heart, Send, ArrowDownToLine } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import ConfirmationDialog from './ConfirmationDialog';
+import { Button } from './ui/button';
 
 const formatNumber = (num: number): string => {
   if (num >= 1000000) {
@@ -114,10 +115,10 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
     >
-        <Link href={`/download/${pin.slug}`} passHref>
-            <div>
+        <Link href={`/download/${pin.slug}`} passHref legacyBehavior>
+            <a>
                 <MediaElement />
-            </div>
+            </a>
         </Link>
 
         {pin.mediaType === 'video' && !hovered && (
@@ -130,20 +131,34 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
           <div className="absolute inset-0 bg-black/30 transition-opacity duration-200 p-3 flex flex-col justify-between">
              <div className="w-full flex justify-end">
                 <div className="flex items-center gap-2">
-                    <button
+                    <Link href={`/download/${pin.slug}`} target="_blank" passHref>
+                      <Button
+                          variant="ghost"
+                          size="icon"
+                          className="p-2 bg-black/50 hover:bg-gray-500 rounded-full text-white transition-colors h-8 w-8"
+                          aria-label="Preview media"
+                      >
+                          <Eye size={16} />
+                      </Button>
+                    </Link>
+                    <Button
                         onClick={handleEditClick}
-                        className="p-2 bg-black/50 hover:bg-blue-600 rounded-full text-white transition-colors"
+                        variant="ghost"
+                        size="icon"
+                        className="p-2 bg-black/50 hover:bg-blue-600 rounded-full text-white transition-colors h-8 w-8"
                         aria-label="Edit media"
                         >
                         <Pencil size={16} />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         onClick={handleDeleteClick}
-                        className="p-2 bg-black/50 hover:bg-red-600 rounded-full text-white transition-colors"
+                        variant="ghost"
+                        size="icon"
+                        className="p-2 bg-black/50 hover:bg-red-600 rounded-full text-white transition-colors h-8 w-8"
                         aria-label="Delete media"
                         >
                         <Trash2 size={16} />
-                    </button>
+                    </Button>
                 </div>
              </div>
              
