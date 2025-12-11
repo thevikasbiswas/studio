@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -285,8 +286,8 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
             </div>
 
             <TabsContent value="list" className="mt-2 flex-grow overflow-hidden">
-                <ScrollArea className="h-full">
-                    <div className="px-6 pb-6 space-y-2">
+                <ScrollArea className="h-full px-4">
+                    <div className="px-2 pb-6 space-y-2">
                     {managers.length > 0 ? (
                         managers.map((manager) => (
                         <div key={manager.id} className="bg-gray-100 rounded-lg p-3">
@@ -345,8 +346,8 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
             </TabsContent>
             
             <TabsContent value="create" className="mt-2 flex-grow overflow-hidden">
-                <ScrollArea className="h-full">
-                  <div className="p-6 space-y-6">
+                <ScrollArea className="h-full px-4">
+                  <div className="p-2 space-y-6">
                       <div className="space-y-4">
                         <div className="space-y-2">
                           <Label htmlFor="new-name">Full Name</Label>
