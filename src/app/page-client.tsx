@@ -263,7 +263,7 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
           </div>
 
           <form onSubmit={handleSearchSubmit} className="flex-1" ref={searchContainerRef}>
-            <div className="relative flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-full flex items-center px-4 gap-3">
+            <div className="relative flex-1 bg-gray-100 hover:bg-gray-200 transition-colors h-12 rounded-2xl flex items-center px-4 gap-3">
               <Search className="text-gray-500" size={20} />
               <input 
                 type="text" 
@@ -457,4 +457,6 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
     </div>
   );
 }
+    
+
     
