@@ -21,12 +21,14 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Label } from '@/components/ui/label';
 
 interface UploadDialogProps {
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
   onPinUploaded: () => void;
   pinToEdit?: any | null;
   onClose: () => void;
 }
 
-const UploadDialog: React.FC<UploadDialogProps> = ({ onPinUploaded, pinToEdit, onClose }) => {
+const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPinUploaded, pinToEdit, onClose }) => {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [title, setTitle] = useState('');
@@ -44,7 +46,6 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ onPinUploaded, pinToEdit, o
   const { toast } = useToast();
 
   const isEditMode = !!pinToEdit;
-  const isOpen = !!pinToEdit || file !== null;
 
   const resetForm = useCallback(() => {
     setFile(null);
@@ -354,6 +355,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ onPinUploaded, pinToEdit, o
   const handleClose = () => {
     resetForm();
     onClose();
+    onOpenChange(false);
   };
 
   const handleClearPreview = (e: React.MouseEvent) => {
@@ -399,15 +401,17 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ onPinUploaded, pinToEdit, o
                     {preview ? (
                       <>
                         {renderPreview()}
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="absolute top-2 right-2 bg-black/50 hover:bg-black/70 text-white rounded-full h-8 w-8 z-10"
-                          onClick={handleClearPreview}
-                        >
-                          <X size={16} />
-                        </Button>
+                        {!isEditMode && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="absolute top-2 right-2 bg-black/50 hover:bg-black/70 text-white rounded-full h-8 w-8 z-10"
+                            onClick={handleClearPreview}
+                          >
+                            <X size={16} />
+                          </Button>
+                        )}
                       </>
                     ) : (
                       <div className="flex flex-col items-center gap-4 text-gray-600">

@@ -88,6 +88,7 @@ function AdminPageContent() {
   const [isOverviewModalOpen, setOverviewModalOpen] = useState(false);
   const [isSearchDataModalOpen, setSearchDataModalOpen] = useState(false);
   const [pinToEdit, setPinToEdit] = useState<any | null>(null);
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
 
   const [allPins, setAllPins] = useState<any[]>([]);
   const [pinsToDisplay, setPinsToDisplay] = useState<any[]>([]);
@@ -311,6 +312,7 @@ function AdminPageContent() {
 
   const handleOpenUploadModal = (pin: any | null = null) => {
     setPinToEdit(pin);
+    setIsUploadModalOpen(true);
   }
   
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -541,6 +543,8 @@ function AdminPageContent() {
   return (
     <>
       <UploadDialog 
+        isOpen={isUploadModalOpen}
+        onOpenChange={setIsUploadModalOpen}
         pinToEdit={pinToEdit}
         onClose={() => setPinToEdit(null)}
         onPinUploaded={handlePinUploadedOrUpdated}
@@ -673,3 +677,4 @@ export default function AdminPage() {
     
 
     
+
