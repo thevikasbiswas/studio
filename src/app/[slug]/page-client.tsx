@@ -215,8 +215,8 @@ export function DownloadPageMain({ slug }: { slug: string }) {
   return (
     <>
       <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
-      <main className="w-full flex-1">
-        <div className="container mx-auto px-4 py-8">
+      <main className="w-full flex-1 bg-white">
+        <div className="container mx-auto px-4">
             <div className="flex flex-row items-start justify-center gap-8">
                 <aside className="w-[160px] flex-shrink-0 hidden lg:block">
                     <div className="sticky top-24">
@@ -225,7 +225,7 @@ export function DownloadPageMain({ slug }: { slug: string }) {
                 </aside>
 
                 <div className="flex-grow w-full lg:max-w-4xl">
-                    <div className="w-full bg-white shadow-2xl rounded-3xl overflow-hidden">
+                    <div className="w-full bg-white shadow-2xl rounded-3xl overflow-hidden my-8">
                         <div className="grid grid-cols-1 md:grid-cols-2 min-h-[85vh]">
                             <div className="bg-black flex items-center justify-center">
                                 <MediaElement />
