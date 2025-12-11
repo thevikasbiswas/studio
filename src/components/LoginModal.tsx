@@ -29,10 +29,7 @@ const GoogleIcon = () => (
 
 
 const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const { toast } = useToast();
   const auth = useAuth();
   const [siteName, setSiteName] = useState("Clipik");
@@ -65,37 +62,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
 
       onOpenChange(false);
   };
-
-  const handlePasswordLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-
-    try {
-        const userCredential = await signInWithEmailAndPassword(auth, email, password);
-        handleSuccessfulLogin(userCredential.user, 'user');
-    } catch (signInError: any) {
-        if (signInError.code === 'auth/user-not-found' || signInError.code === 'auth/invalid-credential') {
-            try {
-                const newUserCredential = await createUserWithEmailAndPassword(auth, email, password);
-                handleSuccessfulLogin(newUserCredential.user, 'user');
-            } catch (signUpError: any) {
-                if (signUpError.code === 'auth/weak-password') {
-                    setError('Password is too weak. It must be at least 6 characters.');
-                } else {
-                    setError('An unexpected error occurred during sign up.');
-                    console.error('Sign up error:', signUpError);
-                }
-            }
-        } else if (signInError.code === 'auth/wrong-password') {
-            setError('Invalid credentials. Please try again.');
-        } else {
-            setError('An unexpected error occurred during login.');
-            console.error('Sign in error:', signInError);
-        }
-    }
-  };
-
-
+  
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
     try {
@@ -120,64 +87,8 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onOpenChange }) => {
               <h1 className="text-3xl font-bold text-gray-900">Welcome to {siteName}</h1>
             </div>
             
-            <form onSubmit={handlePasswordLogin} className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-sm font-medium text-gray-700" htmlFor="email-modal">Email</label>
-                <Input
-                  id="email-modal"
-                  type="email"
-                  placeholder="Email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    setError('');
-                  }}
-                  className="h-12 text-base p-3 rounded-xl border-gray-300 focus:border-primary focus:ring-primary"
-                  required
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-sm font-medium text-gray-700" htmlFor="password-modal">Password</label>
-                <div className="relative">
-                  <Input
-                    id="password-modal"
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder="Create or enter password"
-                    value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
-                      setError('');
-                    }}
-                    className="h-12 text-base p-3 rounded-xl border-gray-300 focus:border-primary focus:ring-primary"
-                    required
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8"
-                    onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff className="h-5 w-5 text-gray-500" /> : <Eye className="h-5 w-5 text-gray-500" />}
-                  </Button>
-                </div>
-              </div>
-              {error && <p className="text-sm text-red-600 text-center">{error}</p>}
-              <Button
-                type="submit"
-                className="w-full bg-primary text-white hover:bg-primary/90 font-bold h-12 rounded-full text-base"
-              >
-                Continue
-              </Button>
-            </form>
-
-            <div className="relative flex items-center">
-                <div className="flex-grow border-t border-gray-300"></div>
-                <span className="flex-shrink mx-4 text-sm font-semibold text-gray-500">OR</span>
-                <div className="flex-grow border-t border-gray-300"></div>
-            </div>
-
+            {error && <p className="text-sm text-red-600 text-center">{error}</p>}
+            
             <Button
                   onClick={handleGoogleSignIn}
                   variant="outline"
