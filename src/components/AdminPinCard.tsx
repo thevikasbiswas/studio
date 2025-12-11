@@ -117,7 +117,7 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit, userRole, loggedInUplo
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
     >
-        <Link href={`/download/${pin.slug}`}>
+        <Link href={`/${pin.slug}`}>
           <div className="cursor-pointer"><MediaElement /></div>
         </Link>
 
@@ -131,7 +131,7 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit, userRole, loggedInUplo
           <div className="absolute inset-0 bg-black/30 transition-opacity duration-200 p-3 flex flex-col justify-between">
              <div className="w-full flex justify-end">
                 <div className="flex items-center gap-2 pointer-events-auto">
-                    <Link href={`/download/${pin.slug}`} target="_blank" passHref>
+                    <Link href={`/${pin.slug}`} target="_blank" passHref>
                       <Button
                           asChild
                           variant="ghost"
@@ -193,3 +193,5 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit, userRole, loggedInUplo
     </>
   );
 };
+
+    

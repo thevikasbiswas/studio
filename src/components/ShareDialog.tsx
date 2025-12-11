@@ -63,7 +63,7 @@ const XIcon = () => (
 const ShareDialog: React.FC<ShareDialogProps> = ({ isOpen, onOpenChange, pin, toast, onShared }) => {
   if (!pin) return null;
 
-  const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/download/${pin.slug}` : '';
+  const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/${pin.slug}` : '';
   const shareText = `Check out this: ${pin.title}`;
 
   const handleShare = (shareAction: () => void) => {
@@ -144,5 +144,7 @@ const ShareDialog: React.FC<ShareDialogProps> = ({ isOpen, onOpenChange, pin, to
 };
 
 export default ShareDialog;
+
+    
 
     

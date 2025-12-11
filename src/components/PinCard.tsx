@@ -74,7 +74,7 @@ export const PinCard = ({ pin }) => {
   };
 
   return (
-    <Link href={`/download/${pin.slug}`} passHref>
+    <Link href={`/${pin.slug}`} passHref>
       <div 
         className="relative break-inside-avoid rounded-2xl overflow-hidden cursor-pointer group" 
         onMouseEnter={handleMouseEnter}
@@ -96,3 +96,5 @@ export const PinCard = ({ pin }) => {
     </Link>
   );
 };
+
+    
