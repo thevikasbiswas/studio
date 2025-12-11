@@ -221,7 +221,7 @@ export function DownloadPageMain({ slug }: { slug: string }) {
       <main className="w-full flex-1 bg-white px-4 md:px-8">
         <div className="container mx-auto">
           <div>
-            <div className="md:float-left md:mr-8 md:mb-8 clear-left max-w-2xl">
+            <div className="md:float-left md:mr-8 md:mb-8 clear-left max-w-4xl">
               <div className="mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden">
                   <div className="grid grid-cols-1 md:grid-cols-2 min-h-[85vh]">
                       <div className="bg-black flex items-center justify-center">
@@ -291,8 +291,7 @@ export function DownloadPageMain({ slug }: { slug: string }) {
             </div>
 
             {relatedPins.length > 0 && (
-                <div className="overflow-hidden">
-                    <h2 className="text-xl font-semibold mb-4 text-center">More to explore</h2>
+                <div className="w-full">
                     <div className="columns-2 gap-4">
                         {relatedPins.map((relatedPin) => (
                             <div key={relatedPin.id} className="mb-4 break-inside-avoid">

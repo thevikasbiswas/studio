@@ -21,7 +21,6 @@ import {
   BookText,
   Upload,
   LogOut,
-  Mic
 } from 'lucide-react';
 import { PinCard } from '@/components/PinCard';
 import { Button } from '@/components/ui/button';
@@ -275,7 +274,6 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
                 onChange={handleSearchChange}
                 onFocus={() => setShowSuggestions(suggestions.length > 0 && searchQuery.length > 0)}
               />
-               <Mic className="text-gray-500 cursor-pointer" size={20} />
             </div>
             {showSuggestions && (
               <div className="absolute mt-2 w-full max-w-lg lg:max-w-xl xl:max-w-2xl bg-white rounded-lg shadow-lg border z-50">

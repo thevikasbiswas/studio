@@ -25,7 +25,6 @@ import {
   FileSearch,
   UserCircle,
   LogIn,
-  Mic
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -596,7 +595,6 @@ function AdminPageContent() {
                     onChange={handleSearchChange}
                     onFocus={() => setShowSuggestions(suggestions.length > 0 && searchQuery.length > 0)}
                   />
-                   <Mic className="text-gray-500 cursor-pointer" size={20} />
                 </div>
                 {showSuggestions && (
                   <div className="absolute mt-2 w-full max-w-lg lg:max-w-xl xl:max-w-2xl bg-white rounded-lg shadow-lg border z-50">
@@ -685,6 +683,3 @@ export default function AdminPage() {
     
 
     
-
-
-
