@@ -16,8 +16,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import SkyscraperAdCard from '@/components/SkyscraperAdCard';
 import { PinCard } from '@/components/PinCard';
+import VerticalAdCard from '@/components/VerticalAdCard';
 
 // Define the structure of a Pin
 interface Pin {
@@ -218,12 +218,6 @@ export function DownloadPageMain({ slug }: { slug: string }) {
       <main className="w-full flex-1 bg-white">
         <div className="container mx-auto px-4">
             <div className="flex flex-row items-start justify-center gap-8">
-                <aside className="w-[160px] flex-shrink-0 hidden lg:block">
-                    <div className="sticky top-24">
-                        <SkyscraperAdCard />
-                    </div>
-                </aside>
-
                 <div className="flex-grow w-full lg:max-w-4xl">
                     <div className="w-full bg-white shadow-2xl rounded-3xl overflow-hidden">
                         <div className="grid grid-cols-1 md:grid-cols-2 min-h-[85vh]">
@@ -293,9 +287,9 @@ export function DownloadPageMain({ slug }: { slug: string }) {
                     </div>
                 </div>
 
-                <aside className="w-[160px] flex-shrink-0 hidden lg:block">
+                <aside className="w-[300px] flex-shrink-0 hidden lg:block">
                     <div className="sticky top-24">
-                        <SkyscraperAdCard />
+                        <VerticalAdCard />
                     </div>
                 </aside>
             </div>
