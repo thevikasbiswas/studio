@@ -3,7 +3,7 @@
 
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Upload, Sparkles } from 'lucide-react';
+import { Upload, Sparkles, X } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -354,6 +354,15 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     }
     onOpenChange(open);
   };
+  
+  const handleClearPreview = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (preview && preview.startsWith('blob:')) {
+      URL.revokeObjectURL(preview);
+    }
+    setFile(null);
+    setPreview(null);
+  };
 
   const renderPreview = () => {
     if (!preview) return null;
@@ -387,7 +396,20 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
                   >
                     <input {...getInputProps()} />
                     {preview ? (
-                      renderPreview()
+                      <>
+                        {renderPreview()}
+                        {!isEditMode && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="absolute top-2 right-2 bg-black/50 hover:bg-black/70 text-white rounded-full h-8 w-8 z-10"
+                            onClick={handleClearPreview}
+                          >
+                            <X size={16} />
+                          </Button>
+                        )}
+                      </>
                     ) : (
                       <div className="flex flex-col items-center gap-4 text-gray-600">
                         <div className="flex items-center justify-center w-14 h-14 bg-gray-200 rounded-full">
