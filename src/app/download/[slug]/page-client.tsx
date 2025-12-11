@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Download, Search, Heart, Send, ArrowDownToLine, Eye, MoreVertical, FileText, Info, Shield, HelpCircle, UserPlus, X, BookText, LogOut, Upload } from 'lucide-react';
+import { Download, Search, Heart, Send, ArrowDownToLine, Eye, MoreVertical, FileText, Info, Shield, HelpCircle, UserPlus, X, BookText, LogOut, Upload, UserCircle as UserCircleIcon } from 'lucide-react';
 import { notFound, useRouter } from 'next/navigation';
 import { PinCard } from '@/components/PinCard';
 import { useToast } from '@/components/ui/use-toast';
@@ -203,28 +203,28 @@ export function DownloadPageHeader({ slug }: { slug: string }){
     }
     
     return (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          {user.photoURL ? (
-            <img src={user.photoURL} alt="User profile" className="h-10 w-10 rounded-full cursor-pointer" />
-          ) : (
-            <div className="h-10 w-10 rounded-full bg-gray-300 cursor-pointer flex items-center justify-center">
-              <UserPlus className="h-5 w-5 text-white" />
-            </div>
-          )}
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-[200px]">
-          <DropdownMenuItem onSelect={() => router.push('/admin')} className="cursor-pointer">
-            <Upload className="mr-2 h-4 w-4" />
-            <span>Upload</span>
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={handleSignOut} className="text-sm py-1.5 cursor-pointer focus:bg-accent focus:text-accent-foreground">
-            <LogOut className="mr-2 h-4 w-4" />
-            <span>Sign Out</span>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div className="flex items-center gap-2">
+        <Button onClick={() => router.push('/admin')} className="bg-primary text-white rounded-full px-6 py-3 text-base font-bold hover:bg-primary/90 transition-colors">
+          Upload
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            {user.photoURL ? (
+              <img src={user.photoURL} alt="User profile" className="h-10 w-10 rounded-full cursor-pointer" />
+            ) : (
+              <div className="h-10 w-10 rounded-full bg-gray-300 cursor-pointer flex items-center justify-center">
+                <UserCircleIcon className="h-6 w-6 text-white" />
+              </div>
+            )}
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-[200px]">
+            <DropdownMenuItem onSelect={handleSignOut} className="text-sm py-1.5 cursor-pointer focus:bg-accent focus:text-accent-foreground">
+              <LogOut className="mr-2 h-4 w-4" />
+              <span>Sign Out</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
     );
   }
 
@@ -404,7 +404,7 @@ export function DownloadPageMain({ slug }: { slug: string }) {
   if (loading) {
     return (
        <main className="w-full flex-1">
-          <div className="w-full max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden mt-8 mb-16 h-[85vh]">
+          <div className="w-full max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden my-8 h-[85vh]">
               <div className="flex items-center justify-center h-full bg-gray-100 animate-pulse">
                   <p className="text-gray-500">Loading media...</p>
               </div>
@@ -422,7 +422,7 @@ export function DownloadPageMain({ slug }: { slug: string }) {
       return (
         <video 
           src={pin.imageUrl} 
-          className="w-full h-full object-contain md:rounded-l-3xl" 
+          className="max-h-full max-w-full w-auto h-auto object-contain"
           controls 
           autoPlay
           loop 
@@ -434,8 +434,9 @@ export function DownloadPageMain({ slug }: { slug: string }) {
     }
     return (
       <img 
-        src={pin.imageUrl}         alt={pin.title}
-        className="w-full h-full object-contain md:rounded-l-3xl"
+        src={pin.imageUrl} 
+        alt={pin.title}
+        className="max-h-full max-w-full w-auto h-auto object-contain"
         onContextMenu={(e) => e.preventDefault()}
       />
     );
@@ -461,9 +462,9 @@ export function DownloadPageMain({ slug }: { slug: string }) {
         description="Are you sure you want to delete this media? This action cannot be undone."
       />
       <main className="w-full flex-1">
-        <div className="w-full max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden mt-8 mb-16">
-          <div className="grid grid-cols-1 md:grid-cols-2">
-            <div className="bg-black flex items-center justify-center max-h-[85vh] md:rounded-l-3xl">
+        <div className="w-full max-w-6xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden my-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 min-h-[85vh]">
+            <div className="bg-black flex items-center justify-center p-4 md:rounded-l-3xl">
               <MediaElement />
             </div>
 
@@ -480,34 +481,30 @@ export function DownloadPageMain({ slug }: { slug: string }) {
                 </div>
               </div>
               
-              <div className="mt-8 flex items-center justify-between">
+              <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
                   <div className="flex items-center gap-6 text-gray-700">
-                      <div className="flex items-center gap-1.5">
-                        <div className="p-2 rounded-full">
-                            <Eye size={22} />
-                        </div>
+                      <div className="flex items-center gap-1.5" title={`${pin.viewCount || 0} views`}>
+                          <Eye size={22} />
                           <span className="font-medium text-sm">{pin.viewCount || 0}</span>
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <div onClick={handleLikeClick} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
+                      <div className="flex items-center gap-1.5" title={`${pin.likes || 0} likes`}>
+                        <button onClick={handleLikeClick} className="p-2 rounded-full hover:bg-gray-100" aria-label="Like">
                             <Heart size={22} className={`${isLiked ? 'text-primary fill-primary' : 'text-gray-700'}`} />
-                        </div>
+                        </button>
                         <span className="font-medium text-sm">{pin.likes || 0}</span>
                       </div>
-                        <div className="flex items-center gap-1.5">
-                        <div onClick={handleShareClick} className="p-2 rounded-full hover:bg-gray-100 cursor-pointer">
+                      <div className="flex items-center gap-1.5" title={`${pin.shares || 0} shares`}>
+                        <button onClick={handleShareClick} className="p-2 rounded-full hover:bg-gray-100" aria-label="Share">
                             <Send size={22} />
-                        </div>
-                          <span className="font-medium text-sm">{pin.shares || 0}</span>
+                        </button>
+                        <span className="font-medium text-sm">{pin.shares || 0}</span>
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <div className="p-2 rounded-full">
-                            <ArrowDownToLine size={22} />
-                        </div>
+                      <div className="flex items-center gap-1.5" title={`${pin.downloads || 0} downloads`}>
+                          <ArrowDownToLine size={22} />
                           <span className="font-medium text-sm">{pin.downloads || 0}</span>
                       </div>
                   </div>
-                  <button onClick={handleDownload} className="bg-primary text-white font-bold py-3 px-5 rounded-full hover:bg-primary/90 transition-colors">
+                  <button onClick={handleDownload} className="bg-primary text-white font-bold py-3 px-6 rounded-full hover:bg-primary/90 transition-colors w-full sm:w-auto">
                       Download
                   </button>
               </div>
