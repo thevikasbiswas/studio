@@ -218,14 +218,14 @@ export function DownloadPageMain({ slug }: { slug: string }) {
       <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
       <main className="w-full flex-1 bg-white">
         <div className="container mx-auto px-4">
-            <div className="fixed top-20 left-4 z-50 hidden md:block">
-              <Button onClick={() => router.back()} variant="ghost" size="icon" className="bg-white/80 hover:bg-white rounded-full h-12 w-12 shadow-md">
-                <ArrowLeft size={24} />
-              </Button>
-            </div>
             <div className="flex flex-row items-start justify-center gap-8">
+                <aside className="w-[300px] flex-shrink-0 hidden lg:flex justify-end pt-8 pr-4">
+                    <Button onClick={() => router.back()} variant="ghost" size="icon" className="h-auto w-auto">
+                        <ArrowLeft size={32} />
+                    </Button>
+                </aside>
                 <div className="flex-grow w-full lg:max-w-4xl">
-                    <div className="w-full bg-white shadow-2xl rounded-3xl overflow-hidden my-8">
+                    <div className="w-full bg-white shadow-2xl rounded-3xl overflow-hidden">
                         <div className="grid grid-cols-1 md:grid-cols-2 min-h-[85vh]">
                             <div className="bg-black flex items-center justify-center">
                                 <MediaElement />
