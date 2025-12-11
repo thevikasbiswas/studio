@@ -37,6 +37,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuTrigger,
   DropdownMenuClose,
+  DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu"
 import { signOut } from 'firebase/auth';
 
@@ -159,7 +160,6 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
 
   const handleSignOut = async () => {
     await signOut(auth);
-    // You might want to redirect the user or show a toast message here
   };
 
   const renderAuthButtons = () => {
@@ -188,29 +188,30 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
                   <MoreVertical className="h-5 w-5" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-[200px]">
+              <DropdownMenuContent align="end" className="w-[220px]">
+                  <DropdownMenuLabel>Get Started</DropdownMenuLabel>
                   <DropdownMenuItem onSelect={() => setLoginModalOpen(true)} className="text-sm py-1.5 cursor-pointer">
-                    Join as creator
+                    Log in or Join
                   </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => router.push('/admin')} className="text-sm py-1.5 cursor-pointer">
-                    Join as manager
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => window.open('https://creativecommons.org/publicdomain/zero/1.0/', '_blank')} className="text-sm py-1.5 cursor-pointer">
-                    License
+                   <DropdownMenuItem onSelect={() => router.push('/admin')} className="text-sm py-1.5 cursor-pointer">
+                    Admin / Manager Access
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => {}} className="text-sm py-1.5 cursor-pointer">
-                    About us
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => {}} className="text-sm py-1.5 cursor-pointer">
-                    Privacy Policy
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => {}} className="text-sm py-1.5 cursor-pointer">
-                    Terms of Service
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => window.location.href='mailto:support@example.com'} className="text-sm py-1.5 cursor-pointer">
-                    Help / FAQ
-                  </DropdownMenuItem>
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel>Company</DropdownMenuLabel>
+                    <DropdownMenuItem onSelect={() => {}} className="text-sm py-1.5 cursor-pointer">
+                      About us
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => window.open('https://creativecommons.org/publicdomain/zero/1.0/', '_blank')} className="text-sm py-1.5 cursor-pointer">
+                      License
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => {}} className="text-sm py-1.5 cursor-pointer">
+                      Terms of Service
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => {}} className="text-sm py-1.5 cursor-pointer">
+                      Privacy Policy
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
         </div>
@@ -234,9 +235,9 @@ export function PageHeader({ initialQuery }: { initialQuery: string }) {
             <span>Upload</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={handleSignOut} className="cursor-pointer focus:bg-destructive/10 focus:text-destructive">
+          <DropdownMenuItem onSelect={handleSignOut} className="text-sm py-1.5 cursor-pointer focus:bg-accent focus:text-accent-foreground">
             <LogOut className="mr-2 h-4 w-4" />
-            <span>Logout</span>
+            <span>Sign Out</span>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -457,10 +458,4 @@ export function PageMain({ initialQuery }: { initialQuery: string }) {
     </div>
   );
 }
-    
-
-    
-
-    
-
     
