@@ -225,7 +225,7 @@ export function DownloadPageMain({ slug }: { slug: string }) {
             </div>
             <div className="flex flex-row items-start justify-center gap-8">
                 <div className="flex-grow w-full lg:max-w-4xl">
-                    <div className="w-full bg-white shadow-2xl rounded-3xl overflow-hidden">
+                    <div className="w-full bg-white shadow-2xl rounded-3xl overflow-hidden my-8">
                         <div className="grid grid-cols-1 md:grid-cols-2 min-h-[85vh]">
                             <div className="bg-black flex items-center justify-center">
                                 <MediaElement />
@@ -293,10 +293,8 @@ export function DownloadPageMain({ slug }: { slug: string }) {
                     </div>
                 </div>
 
-                <aside className="w-[300px] flex-shrink-0 hidden lg:block">
-                    <div className="sticky top-24">
-                        <VerticalAdCard />
-                    </div>
+                <aside className="w-[300px] flex-shrink-0 hidden lg:block sticky top-24">
+                    <VerticalAdCard />
                 </aside>
             </div>
         </div>
