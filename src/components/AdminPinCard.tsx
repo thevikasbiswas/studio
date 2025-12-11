@@ -134,7 +134,7 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
                           asChild
                           variant="ghost"
                           size="icon"
-                          className="p-2 bg-black/50 hover:bg-green-600 rounded-full text-white transition-colors h-8 w-8"
+                          className="p-2 bg-black/50 hover:bg-green-600/50 rounded-full text-white transition-colors h-8 w-8"
                           aria-label="Preview media"
                       >
                           <span><ExternalLink size={16} /></span>
@@ -144,7 +144,7 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
                         onClick={handleEditClick}
                         variant="ghost"
                         size="icon"
-                        className="p-2 bg-black/50 hover:bg-blue-600 rounded-full text-white transition-colors h-8 w-8"
+                        className="p-2 bg-black/50 hover:bg-blue-600/50 rounded-full text-white transition-colors h-8 w-8"
                         aria-label="Edit media"
                         >
                         <Pencil size={16} />
@@ -153,7 +153,7 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
                         onClick={handleDeleteClick}
                         variant="ghost"
                         size="icon"
-                        className="p-2 bg-black/50 hover:bg-red-600 rounded-full text-white transition-colors h-8 w-8"
+                        className="p-2 bg-black/50 hover:bg-red-600/50 rounded-full text-white transition-colors h-8 w-8"
                         aria-label="Delete media"
                         >
                         <Trash2 size={16} />
