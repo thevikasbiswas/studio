@@ -225,7 +225,7 @@ export function DownloadPageMain({ slug }: { slug: string }) {
                 </aside>
 
                 <div className="flex-grow w-full lg:max-w-4xl">
-                    <div className="w-full bg-white shadow-2xl rounded-3xl overflow-hidden my-8">
+                    <div className="w-full bg-white shadow-2xl rounded-3xl overflow-hidden">
                         <div className="grid grid-cols-1 md:grid-cols-2 min-h-[85vh]">
                             <div className="bg-black flex items-center justify-center">
                                 <MediaElement />
