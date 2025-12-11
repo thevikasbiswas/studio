@@ -45,7 +45,7 @@ import QuickViewDialog from '@/components/QuickViewDialog';
 import SearchDataDialog from '@/components/SearchDataDialog';
 import { saveSearchQuery } from '@/lib/search-history';
 import { useUser } from '@/firebase';
-import LoginModal from '@/components/LoginModal';
+import AdminLogin from '@/components/AdminLogin';
 
 
 const getInitialPins = () => {
@@ -82,7 +82,6 @@ function AdminPageContent() {
   const fromManager = searchParams.get('fromManager') === 'true';
 
   const { user, isUserLoading } = useUser();
-  const [isLoginModalOpen, setLoginModalOpen] = useState(false);
 
   const [isUploadModalOpen, setUploadModalOpen] = useState(false);
   const [isManagerModalOpen, setManagerModalOpen] = useState(false);
@@ -134,6 +133,19 @@ function AdminPageContent() {
   
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
+  const handleSuccessfulLogin = (role: string, id: string, name: string) => {
+    sessionStorage.setItem('isAdminAuthenticated', 'true');
+    sessionStorage.setItem('adminRole', role);
+    sessionStorage.setItem('uploaderId', id);
+    sessionStorage.setItem('userName', name);
+    setIsAuthenticated(true);
+    setUserRole(role);
+    setUploaderId(id);
+    setUserName(name);
+    fetchPins();
+  };
+
+
   useEffect(() => {
     const authStatus = sessionStorage.getItem('isAdminAuthenticated') === 'true';
     if(authStatus) {
@@ -159,7 +171,7 @@ function AdminPageContent() {
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [user, fetchPins, router]);
+  }, [fetchPins]);
 
    useEffect(() => {
     if (uploaderFilter) {
@@ -520,25 +532,12 @@ function AdminPageContent() {
     );
   };
 
-  if (initialLoading || isUserLoading) {
+  if (initialLoading) {
     return <div className="fixed inset-0 bg-background z-[200] flex items-center justify-center"></div>;
   }
 
   if (!isAuthenticated) {
-    return (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 text-center">
-            <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
-            <div className="p-8">
-                <LogIn size={48} className="mx-auto text-gray-400 mb-4" />
-                <h1 className="text-2xl font-bold text-gray-800">Access Denied</h1>
-                <p className="text-gray-600 mt-2">You must be logged in to view the admin dashboard.</p>
-                <div className="mt-6 flex justify-center gap-4">
-                    <Button onClick={() => router.push('/')}>Go to Homepage</Button>
-                    <Button variant="outline" onClick={() => setLoginModalOpen(true)}>Login</Button>
-                </div>
-            </div>
-        </div>
-    );
+    return <AdminLogin onLoginSuccess={handleSuccessfulLogin} />;
   }
 
   return (
@@ -672,13 +671,4 @@ export default function AdminPage() {
   );
 }
     
-    
-
-    
-
-
-
-
-    
-
     
