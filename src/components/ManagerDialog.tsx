@@ -355,6 +355,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                             placeholder="Enter manager's full name"
                             value={newManagerName}
                             onChange={(e) => setNewManagerName(e.target.value)}
+                            className="h-12"
                           />
                         </div>
                         <div className="space-y-2">
@@ -366,15 +367,16 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                               placeholder="Enter new password"
                               value={newPassword}
                               onChange={(e) => setNewPassword(e.target.value)}
+                              className="h-12 pr-10"
                             />
                             <Button
                               type="button"
                               variant="ghost"
                               size="icon"
-                              className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                              className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8"
                               onClick={() => setShowPassword(!showPassword)}
                             >
-                              {showPassword ? <EyeOff size={16} className="text-gray-500" /> : <Eye size={16} className="text-gray-500" />}
+                              {showPassword ? <EyeOff size={20} className="text-gray-500" /> : <Eye size={20} className="text-gray-500" />}
                             </Button>
                           </div>
                         </div>
@@ -386,6 +388,7 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                             placeholder="Confirm new password"
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
+                            className="h-12"
                           />
                         </div>
                       </div>
@@ -393,8 +396,8 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
                         onClick={handleAddManager} 
                         disabled={!isCreateReady}
                         className={cn(
-                            "w-full transition-colors",
-                            isCreateReady && "bg-primary hover:bg-primary/90 text-white"
+                            "w-full h-12 rounded-full text-base font-bold transition-colors",
+                            isCreateReady ? "bg-primary text-white hover:bg-primary/90" : "bg-gray-200 text-gray-400"
                         )}
                       >
                         Create Password
@@ -410,5 +413,6 @@ const ManagerDialog: React.FC<ManagerDialogProps> = ({ isOpen, onOpenChange }) =
 };
 
 export default ManagerDialog;
+    
 
     
