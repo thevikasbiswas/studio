@@ -383,7 +383,7 @@ function AdminPageContent() {
   };
   
   const handleLogoClick = () => {
-    router.push('/');
+    router.push('/admin');
   }
   
   const renderAuthButtons = () => {
@@ -448,7 +448,7 @@ function AdminPageContent() {
             <DropdownMenuSeparator />
             <DropdownMenuItem 
               onSelect={handleSignOut} 
-              className="text-sm py-1.5 cursor-pointer focus:bg-destructive/10 focus:text-destructive"
+              className="text-sm py-1.5 cursor-pointer focus:bg-accent focus:text-accent-foreground"
             >
                 <LogOut className="mr-3 h-4 w-4" />
                 <span>Sign Out</span>
