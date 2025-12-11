@@ -66,7 +66,9 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
     } else {
       resetForm();
     }
-
+  }, [pinToEdit, isEditMode, resetForm]);
+  
+  useEffect(() => {
     if (isOpen) {
         try {
             const existingPins = JSON.parse(localStorage.getItem('userPins') || '[]');
@@ -85,7 +87,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onOpenChange, onPin
             setAllTags([]);
         }
     }
-  }, [pinToEdit, isEditMode, resetForm, isOpen]);
+  }, [isOpen]);
   
   const fileToDataUri = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
