@@ -291,6 +291,7 @@ export function DownloadPageMain({ slug }: { slug: string }) {
 
             {relatedPins.length > 0 && (
                 <div className="w-full">
+                    <h2 className="text-xl font-semibold mb-4 text-center">More to explore</h2>
                     <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 2xl:columns-6 gap-4">
                         {relatedPins.map((relatedPin) => (
                             <div key={relatedPin.id} className="mb-4 break-inside-avoid">
@@ -300,10 +301,9 @@ export function DownloadPageMain({ slug }: { slug: string }) {
                     </div>
                 </div>
             )}
-            <div className="clear-both pt-8">
-              <h2 className="text-xl font-semibold mb-4 text-center">More to explore</h2>
-            </div>
+            <div className="clear-both"></div>
         </div>
       </main>
     </>
-    
+  );
+}
