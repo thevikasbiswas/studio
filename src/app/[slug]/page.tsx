@@ -11,8 +11,8 @@ export default async function PinPage({ params }: { params: { slug: string } }) 
     <div className="min-h-screen bg-white flex flex-col">
       <PageHeader initialQuery="" />
       <Suspense fallback={
-        <main className="w-full flex-1 flex items-center justify-center">
-          <div className="w-full max-w-4xl mx-auto bg-gray-200 animate-pulse rounded-3xl h-[80vh] my-8"></div>
+        <main className="w-full flex-1 flex items-center justify-center p-8">
+          <div className="w-full max-w-4xl mx-auto bg-gray-200 animate-pulse rounded-3xl h-[80vh]"></div>
         </main>
       }>
         <DownloadPageMain slug={params.slug} />
