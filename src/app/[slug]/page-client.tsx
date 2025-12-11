@@ -16,7 +16,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import VerticalAdCard from '@/components/VerticalAdCard';
+import SkyscraperAdCard from '@/components/SkyscraperAdCard';
 import { PinCard } from '@/components/PinCard';
 
 // Define the structure of a Pin
@@ -169,7 +169,7 @@ export function DownloadPageMain({ slug }: { slug: string }) {
   if (loading) {
     return (
        <main className="w-full flex-1 p-4 md:p-8 flex items-center justify-center">
-          <div className="w-full max-w-5xl mx-auto bg-gray-100 animate-pulse rounded-3xl h-[80vh]"></div>
+          <div className="w-full max-w-4xl mx-auto bg-gray-100 animate-pulse rounded-3xl h-[80vh]"></div>
       </main>
     );
   }
@@ -217,8 +217,14 @@ export function DownloadPageMain({ slug }: { slug: string }) {
       <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
       <main className="w-full flex-1">
         <div className="container mx-auto px-4 py-8">
-            <div className="flex flex-col lg:flex-row gap-8 justify-center">
-                <div className="flex-grow w-full lg:max-w-5xl">
+            <div className="flex flex-row items-start justify-center gap-8">
+                <aside className="w-[160px] flex-shrink-0 hidden lg:block">
+                    <div className="sticky top-24">
+                        <SkyscraperAdCard />
+                    </div>
+                </aside>
+
+                <div className="flex-grow w-full lg:max-w-4xl">
                     <div className="w-full bg-white shadow-2xl rounded-3xl overflow-hidden">
                         <div className="grid grid-cols-1 md:grid-cols-2 min-h-[85vh]">
                             <div className="bg-black flex items-center justify-center">
@@ -287,9 +293,9 @@ export function DownloadPageMain({ slug }: { slug: string }) {
                     </div>
                 </div>
 
-                <aside className="w-[300px] flex-shrink-0 hidden lg:block">
+                <aside className="w-[160px] flex-shrink-0 hidden lg:block">
                     <div className="sticky top-24">
-                        <VerticalAdCard />
+                        <SkyscraperAdCard />
                     </div>
                 </aside>
             </div>
