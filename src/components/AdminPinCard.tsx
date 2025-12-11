@@ -115,8 +115,8 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
     >
-        <Link href={`/download/${pin.slug}`} passHref>
-            <div className="cursor-pointer"><MediaElement /></div>
+        <Link href={`/download/${pin.slug}`}>
+          <div className="cursor-pointer"><MediaElement /></div>
         </Link>
 
         {pin.mediaType === 'video' && !hovered && (
@@ -126,10 +126,10 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
         )}
         
         {hovered && (
-          <div className="absolute inset-0 bg-black/30 transition-opacity duration-200 p-3 flex flex-col justify-between pointer-events-none">
+          <div className="absolute inset-0 bg-black/30 transition-opacity duration-200 p-3 flex flex-col justify-between">
              <div className="w-full flex justify-end">
                 <div className="flex items-center gap-2 pointer-events-auto">
-                    <Link href={`/download/${pin.slug}`} target="_blank" passHref legacyBehavior>
+                    <Link href={`/download/${pin.slug}`} target="_blank" passHref>
                       <Button
                           asChild
                           variant="ghost"
@@ -137,14 +137,14 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
                           className="p-2 bg-black/50 hover:bg-green-600 rounded-full text-white transition-colors h-8 w-8"
                           aria-label="Preview media"
                       >
-                          <a><ExternalLink size={16} /></a>
+                          <span><ExternalLink size={16} /></span>
                       </Button>
                     </Link>
                     <Button
                         onClick={handleEditClick}
                         variant="ghost"
                         size="icon"
-                        className="p-2 bg-black/50 hover:bg-green-600 rounded-full text-white transition-colors h-8 w-8"
+                        className="p-2 bg-black/50 hover:bg-blue-600 rounded-full text-white transition-colors h-8 w-8"
                         aria-label="Edit media"
                         >
                         <Pencil size={16} />
@@ -153,7 +153,7 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
                         onClick={handleDeleteClick}
                         variant="ghost"
                         size="icon"
-                        className="p-2 bg-black/50 hover:bg-green-600 rounded-full text-white transition-colors h-8 w-8"
+                        className="p-2 bg-black/50 hover:bg-red-600 rounded-full text-white transition-colors h-8 w-8"
                         aria-label="Delete media"
                         >
                         <Trash2 size={16} />
