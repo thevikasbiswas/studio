@@ -119,7 +119,7 @@ export function DownloadPageMain({ slug }: { slug: string }) {
                 p.id !== foundPin.id &&
                 p.tags.some(tag => foundPin.tags.includes(tag))
             );
-            setRelatedPins(related.slice(0, 40)); // More related pins for the new layout
+            setRelatedPins(related); 
 
             if(foundPin.uploaderId) {
                 setUploader(getUploaderInfo(foundPin.uploaderId));
@@ -220,77 +220,77 @@ export function DownloadPageMain({ slug }: { slug: string }) {
       <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
       <main className="w-full flex-1 bg-white px-4 md:px-8">
         <div className="container mx-auto py-8">
-            {/* The main content area which will be floated */}
-            <div className="w-full max-w-4xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden mb-4 md:float-left md:mr-8 md:clear-left">
-                <div className="grid grid-cols-1 md:grid-cols-2 min-h-[85vh]">
-                    <div className="bg-black flex items-center justify-center">
-                        <MediaElement />
-                    </div>
-                    <div className="p-8 flex flex-col">
-                        <div className="flex items-center justify-between gap-4 mb-6">
-                            <div className="flex items-center gap-2 text-gray-700">
-                                <button onClick={handleLikeClick} className="p-2 rounded-full hover:bg-gray-100 flex items-center gap-2" aria-label="Like">
-                                    <Heart size={24} className={`${isLiked ? 'text-red-500 fill-red-500' : 'text-gray-700'}`} />
-                                    <span className="font-semibold text-sm">{pin.likes || 0}</span>
-                                </button>
-                                <button className="p-2 rounded-full hover:bg-gray-100" aria-label="Comment">
-                                    <MessageCircle size={24} />
-                                </button>
-                                <button className="p-2 rounded-full hover:bg-gray-100" aria-label="Share">
-                                    <Send size={24} />
-                                </button>
-                                <button className="p-2 rounded-full hover:bg-gray-100" aria-label="More options">
-                                    <MoreHorizontal size={24} />
-                                </button>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button variant="outline" className="rounded-full px-4 py-2 font-bold flex items-center gap-2">
-                                            <span>Profile</span>
-                                            <ChevronDown size={16} />
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end">
-                                        <DropdownMenuItem>View Profile</DropdownMenuItem>
-                                        <DropdownMenuItem>Settings</DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                                <Button className="bg-red-600 hover:bg-red-700 text-white font-bold rounded-full px-4 py-2">
-                                    Save
-                                </Button>
-                            </div>
-                        </div>
-                        <div className="flex-grow">
-                            {uploader && (
-                                <div className="flex items-center gap-3 mb-6">
-                                    <img src={uploader.avatar} alt={uploader.name} className="w-10 h-10 rounded-full object-cover" />
-                                    <div>
-                                        <p className="font-semibold">{uploader.name}</p>
-                                    </div>
-                                </div>
-                            )}
-                            <h1 className="text-3xl font-bold mb-2 break-words">{pin.title}</h1>
-                            <p className="text-gray-600 mb-6">{pin.description}</p>
-                        </div>
-                        <div className="mt-auto">
-                            <h3 className="font-semibold mb-2">No comments yet</h3>
-                            <div className="flex items-center gap-2">
-                                <img src="https://picsum.photos/seed/currentUser/32/32" alt="Current user" className="w-8 h-8 rounded-full" />
-                                <input
-                                    type="text"
-                                    placeholder="Add a comment to start the conversation"
-                                    className="flex-grow bg-gray-100 border border-gray-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div className="md:float-left md:mr-8 md:mb-8 clear-left max-w-4xl">
+              <div className="mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden">
+                  <div className="grid grid-cols-1 md:grid-cols-2 min-h-[85vh]">
+                      <div className="bg-black flex items-center justify-center">
+                          <MediaElement />
+                      </div>
+                      <div className="p-8 flex flex-col">
+                          <div className="flex items-center justify-between gap-4 mb-6">
+                              <div className="flex items-center gap-2 text-gray-700">
+                                  <button onClick={handleLikeClick} className="p-2 rounded-full hover:bg-gray-100 flex items-center gap-2" aria-label="Like">
+                                      <Heart size={24} className={`${isLiked ? 'text-red-500 fill-red-500' : 'text-gray-700'}`} />
+                                      <span className="font-semibold text-sm">{pin.likes || 0}</span>
+                                  </button>
+                                  <button className="p-2 rounded-full hover:bg-gray-100" aria-label="Comment">
+                                      <MessageCircle size={24} />
+                                  </button>
+                                  <button className="p-2 rounded-full hover:bg-gray-100" aria-label="Share">
+                                      <Send size={24} />
+                                  </button>
+                                  <button className="p-2 rounded-full hover:bg-gray-100" aria-label="More options">
+                                      <MoreHorizontal size={24} />
+                                  </button>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                  <DropdownMenu>
+                                      <DropdownMenuTrigger asChild>
+                                          <Button variant="outline" className="rounded-full px-4 py-2 font-bold flex items-center gap-2">
+                                              <span>Profile</span>
+                                              <ChevronDown size={16} />
+                                          </Button>
+                                      </DropdownMenuTrigger>
+                                      <DropdownMenuContent align="end">
+                                          <DropdownMenuItem>View Profile</DropdownMenuItem>
+                                          <DropdownMenuItem>Settings</DropdownMenuItem>
+                                      </DropdownMenuContent>
+                                  </DropdownMenu>
+                                  <Button className="bg-red-600 hover:bg-red-700 text-white font-bold rounded-full px-4 py-2">
+                                      Save
+                                  </Button>
+                              </div>
+                          </div>
+                          <div className="flex-grow">
+                              {uploader && (
+                                  <div className="flex items-center gap-3 mb-6">
+                                      <img src={uploader.avatar} alt={uploader.name} className="w-10 h-10 rounded-full object-cover" />
+                                      <div>
+                                          <p className="font-semibold">{uploader.name}</p>
+                                      </div>
+                                  </div>
+                              )}
+                              <h1 className="text-3xl font-bold mb-2 break-words">{pin.title}</h1>
+                              <p className="text-gray-600 mb-6">{pin.description}</p>
+                          </div>
+                          <div className="mt-auto">
+                              <h3 className="font-semibold mb-2">No comments yet</h3>
+                              <div className="flex items-center gap-2">
+                                  <img src="https://picsum.photos/seed/currentUser/32/32" alt="Current user" className="w-8 h-8 rounded-full" />
+                                  <input
+                                      type="text"
+                                      placeholder="Add a comment to start the conversation"
+                                      className="flex-grow bg-gray-100 border border-gray-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+                                  />
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
             </div>
 
             {relatedPins.length > 0 && (
-                <div className="w-full pt-8 clear-both">
-                    <h2 className="text-xl font-semibold mb-4 text-center">More to explore</h2>
+                <div className="w-full">
                     <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 2xl:columns-6 gap-4">
                         {relatedPins.map((relatedPin) => (
                             <div key={relatedPin.id} className="mb-4 break-inside-avoid">
@@ -300,8 +300,10 @@ export function DownloadPageMain({ slug }: { slug: string }) {
                     </div>
                 </div>
             )}
+            <div className="clear-both pt-8">
+              <h2 className="text-xl font-semibold mb-4 text-center">More to explore</h2>
+            </div>
         </div>
       </main>
     </>
-  );
-}
+    
