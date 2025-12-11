@@ -171,7 +171,7 @@ function AdminPageContent() {
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [fetchPins]);
+  }, [fetchPins, isAuthenticated]);
 
    useEffect(() => {
     if (uploaderFilter) {
