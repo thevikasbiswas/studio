@@ -83,12 +83,11 @@ function AdminPageContent() {
 
   const { user, isUserLoading } = useUser();
 
-  const [isUploadModalOpen, setUploadModalOpen] = useState(false);
   const [isManagerModalOpen, setManagerModalOpen] = useState(false);
   const [isSettingsModalOpen, setSettingsModalOpen] = useState(false);
   const [isOverviewModalOpen, setOverviewModalOpen] = useState(false);
   const [isSearchDataModalOpen, setSearchDataModalOpen] = useState(false);
-  const [pinToEdit, setPinToEdit] = useState(null);
+  const [pinToEdit, setPinToEdit] = useState<any | null>(null);
 
   const [allPins, setAllPins] = useState<any[]>([]);
   const [pinsToDisplay, setPinsToDisplay] = useState<any[]>([]);
@@ -310,9 +309,8 @@ function AdminPageContent() {
     fetchPins(); // Refetch all pins
   }
 
-  const handleOpenUploadModal = (pin = null) => {
+  const handleOpenUploadModal = (pin: any | null = null) => {
     setPinToEdit(pin);
-    setUploadModalOpen(true);
   }
   
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -543,10 +541,9 @@ function AdminPageContent() {
   return (
     <>
       <UploadDialog 
-        isOpen={isUploadModalOpen} 
-        onOpenChange={setUploadModalOpen} 
-        onPinUploaded={handlePinUploadedOrUpdated}
         pinToEdit={pinToEdit}
+        onClose={() => setPinToEdit(null)}
+        onPinUploaded={handlePinUploadedOrUpdated}
       />
       <ManagerDialog 
         isOpen={isManagerModalOpen}
