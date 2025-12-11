@@ -4,7 +4,7 @@
 import React, from 'react';
 import Link from 'next/link';
 import { notFound, useRouter } from 'next/navigation';
-import { Heart, MessageCircle, Send, MoreHorizontal, ChevronDown } from 'lucide-react';
+import { Heart, MessageCircle, Send, MoreHorizontal, ChevronDown, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { useUser } from '@/firebase';
 import LoginModal from '@/components/LoginModal';
@@ -90,6 +90,7 @@ export function DownloadPageMain({ slug }: { slug: string }) {
   const [isLoginModalOpen, setLoginModalOpen] = React.useState(false);
   const { toast } = useToast();
   const hasIncrementedView = React.useRef(false);
+  const router = useRouter();
 
   React.useEffect(() => {
     if (slug) {
@@ -217,6 +218,11 @@ export function DownloadPageMain({ slug }: { slug: string }) {
       <LoginModal isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
       <main className="w-full flex-1 bg-white">
         <div className="container mx-auto px-4">
+            <div className="fixed top-20 left-4 z-50 hidden md:block">
+              <Button onClick={() => router.back()} variant="ghost" size="icon" className="bg-white/80 hover:bg-white rounded-full h-12 w-12 shadow-md">
+                <ArrowLeft size={24} />
+              </Button>
+            </div>
             <div className="flex flex-row items-start justify-center gap-8">
                 <div className="flex-grow w-full lg:max-w-4xl">
                     <div className="w-full bg-white shadow-2xl rounded-3xl overflow-hidden">
