@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Download, Search, Heart, Send, ArrowDownToLine, Eye, MoreVertical, FileText, Info, Shield, HelpCircle, UserPlus, X, BookText, LogOut, Upload, UserCircle as UserCircleIcon } from 'lucide-react';
+import { Download, Search, Heart, Send, ArrowDownToLine, Eye, MoreVertical, FileText, Info, Shield, HelpCircle, UserPlus, X, BookText, LogOut, Upload, UserCircle as UserCircleIcon, Mic } from 'lucide-react';
 import { notFound, useRouter } from 'next/navigation';
 import { PinCard } from '@/components/PinCard';
 import { useToast } from '@/components/ui/use-toast';
@@ -261,6 +261,7 @@ export function DownloadPageHeader({ slug }: { slug: string }){
                 onChange={handleSearchChange}
                 onFocus={() => setShowSuggestions(suggestions.length > 0 && searchQuery.length > 0)}
               />
+               <Mic className="text-gray-500 cursor-pointer" size={20} />
             </div>
             {showSuggestions && (
               <div className="absolute mt-2 w-full max-w-lg lg:max-w-xl xl:max-w-2xl bg-white rounded-lg shadow-lg border z-50">
