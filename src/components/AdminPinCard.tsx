@@ -20,7 +20,7 @@ const formatNumber = (num: number): string => {
   return num.toString();
 };
 
-export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
+export const AdminPinCard = ({ pin, onPinDeleted, onEdit, userRole, loggedInUploaderId }) => {
   const [hovered, setHovered] = useState(false);
   const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -101,6 +101,8 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
     );
   };
 
+  const canManage = userRole === 'superadmin' || pin.uploaderId === loggedInUploaderId;
+
   return (
     <>
     <ConfirmationDialog
@@ -140,24 +142,28 @@ export const AdminPinCard = ({ pin, onPinDeleted, onEdit }) => {
                           <span><ExternalLink size={16} /></span>
                       </Button>
                     </Link>
-                    <Button
-                        onClick={handleEditClick}
-                        variant="ghost"
-                        size="icon"
-                        className="p-2 bg-black/50 hover:bg-blue-600/70 rounded-full text-white hover:text-white transition-colors h-8 w-8"
-                        aria-label="Edit media"
-                        >
-                        <Pencil size={16} />
-                    </Button>
-                    <Button
-                        onClick={handleDeleteClick}
-                        variant="ghost"
-                        size="icon"
-                        className="p-2 bg-black/50 hover:bg-red-600/70 rounded-full text-white hover:text-white transition-colors h-8 w-8"
-                        aria-label="Delete media"
-                        >
-                        <Trash2 size={16} />
-                    </Button>
+                    {canManage && (
+                      <>
+                        <Button
+                            onClick={handleEditClick}
+                            variant="ghost"
+                            size="icon"
+                            className="p-2 bg-black/50 hover:bg-blue-600/70 rounded-full text-white hover:text-white transition-colors h-8 w-8"
+                            aria-label="Edit media"
+                            >
+                            <Pencil size={16} />
+                        </Button>
+                        <Button
+                            onClick={handleDeleteClick}
+                            variant="ghost"
+                            size="icon"
+                            className="p-2 bg-black/50 hover:bg-red-600/70 rounded-full text-white hover:text-white transition-colors h-8 w-8"
+                            aria-label="Delete media"
+                            >
+                            <Trash2 size={16} />
+                        </Button>
+                      </>
+                    )}
                 </div>
              </div>
              

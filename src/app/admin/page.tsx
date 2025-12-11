@@ -629,7 +629,13 @@ function AdminPageContent() {
                 <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 2xl:columns-6 gap-4">
                   {pinsToDisplay.map((pin) => (
                     <div key={pin.id} className="mb-4 break-inside-avoid">
-                      <AdminPinCard pin={pin} onPinDeleted={handlePinDeleted} onEdit={() => handleOpenUploadModal(pin)} />
+                      <AdminPinCard 
+                        pin={pin} 
+                        onPinDeleted={handlePinDeleted} 
+                        onEdit={() => handleOpenUploadModal(pin)}
+                        userRole={userRole}
+                        loggedInUploaderId={uploaderId}
+                      />
                     </div>
                   ))}
                 </div>
@@ -677,4 +683,5 @@ export default function AdminPage() {
     
 
     
+
 
