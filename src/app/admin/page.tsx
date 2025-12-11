@@ -171,7 +171,7 @@ function AdminPageContent() {
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [fetchPins]);
+  }, [fetchPins, isAuthenticated]);
 
    useEffect(() => {
     if (uploaderFilter) {
@@ -403,12 +403,12 @@ function AdminPageContent() {
               <>
                 <DropdownMenuItem onSelect={handleProfileClick} className="focus:bg-accent focus:text-accent-foreground cursor-pointer">
                   <div className="flex items-center gap-3 py-1">
-                    <UserCircle className="w-10 h-10 text-gray-400" />
-                    <div className="flex flex-col">
-                      <span className="font-semibold text-lg leading-tight text-gray-800 truncate" style={{maxWidth: '10rem'}}>{userName}</span>
-                      <span className="text-base font-normal text-gray-500">
+                    <UserCircle size={28} className="text-gray-400" />
+                    <div>
+                      <p className="font-semibold text-sm leading-none">{userName}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">
                         {userRole === 'superadmin' ? 'Admin' : (userRole === 'manager' ? 'Manager' : 'User')}
-                      </span>
+                      </p>
                     </div>
                   </div>
                 </DropdownMenuItem>
